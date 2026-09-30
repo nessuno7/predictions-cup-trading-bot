@@ -1,8 +1,10 @@
-"""Map every Super Market market of the tournament to the equivalent Kalshi market.
+"""Map every Super Market market of the tournament to the equivalent Kalshi and Polymarket markets.
 
 Writes data/market_map.csv, one row per Super Market market:
     sm_market_id, sm_exchange_id, race, state, district, party, title,
-    kalshi_event, kalshi_ticker, kalshi_candidate, polymarket_id, note
+    kalshi_event, kalshi_ticker, kalshi_candidate,
+    polymarket_event, polymarket_id, polymarket_token_yes, polymarket_candidate,
+    note, polymarket_note
 
 Matching is structural, not fuzzy: the Super Market title is parsed into
 (race, state/district, party) and the Kalshi event is found by its *title*
@@ -10,7 +12,14 @@ Matching is structural, not fuzzy: the Super Market title is parsed into
 reliable (e.g. SENATELA-26 is the Kentucky race). `note` is empty on a clean
 match; anything else needs a look by hand.
 
-Kalshi's public market-data API needs no key.
+Polymarket is matched the same way, on the Gamma API midterm events
+("Ohio Senate Election Winner", "AZ-06 House Election Winner", "Which party will
+win the Senate in 2026?"). Each event is a group of Yes/No markets, one per party
+or candidate: polymarket_id is the Gamma market id and polymarket_token_yes the
+CLOB token of its "Yes" outcome (the one to use for order book and prices).
+polymarket_note plays the role of note for Polymarket.
+
+Kalshi's and Polymarket's public market-data APIs need no key.
 Run from the project root: python data/build_market_map.py
 """
 import csv
@@ -27,6 +36,8 @@ from supermarket_client import SuperMarket  # noqa: E402
 
 OUT = Path(__file__).resolve().parent / "market_map.csv"
 KALSHI = "https://api.elections.kalshi.com/trade-api/v2"
+POLYMARKET = "https://gamma-api.polymarket.com"
+POLYMARKET_TAGS = ("midterms", "senate-midterms", "governor-midterms", "house-elections")
 TOURNAMENT_SLUG = "midterm-elections"
 YEAR = "26"
 
@@ -168,6 +179,109 @@ def pick_in_event(event, party):
     return "", "", f"independent: pick by hand among [{names}]" if others else "no independent on Kalshi"
 
 
+def polymarket_get(path, **params):
+    url = f"{POLYMARKET}{path}?{urllib.parse.urlencode(params)}"
+    # Gamma rejects urllib's default User-Agent.
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def polymarket_midterm_events():
+    """Every open Polymarket event with one of POLYMARKET_TAGS, once each.
+
+    Tagging is not consistent ("California Governor Election Winner" is not tagged
+    "midterms"), hence several tags. Gamma caps a page at 100.
+    """
+    seen = set()
+    for tag in POLYMARKET_TAGS:
+        offset = 0
+        while True:
+            page = polymarket_get("/events", tag_slug=tag, closed="false",
+                                  limit=100, offset=offset)
+            for ev in page:
+                if ev["id"] not in seen:
+                    seen.add(ev["id"])
+                    yield ev
+            if len(page) < 100:
+                break
+            offset += len(page)
+
+
+def race_key_of_polymarket_event(event):
+    """Polymarket event -> (race, state, district), else None.
+
+    Only the "... Election Winner" events: "(Individual)" / "(by individual)"
+    variants, margins, turnout and first-round events are other questions.
+    """
+    title = event.get("title", "").strip()
+    m = re.match(r"^Which party will win the (Senate|House) in 20(\d\d)\?$", title)
+    if m:
+        return (f"{m.group(1).lower()}_control", "US", "") if m.group(2) == YEAR else None
+    m = re.match(r"^([A-Z]{2})-(\d+|AL) House Election Winner$", title)
+    if m:
+        return "house", m.group(1), "1" if m.group(2) == "AL" else str(int(m.group(2)))
+    m = re.match(r"^(.+?) (Senate|Governor) Election Winner$", title)
+    if m and m.group(1) in STATES:
+        return m.group(2).lower(), STATES[m.group(1)], ""
+    return None
+
+
+def party_of_polymarket_market(mk):
+    """'D' / 'R' / 'I' for a party market, None for a named candidate or 'Other'."""
+    question, label = mk.get("question", ""), mk.get("groupItemTitle") or ""
+    if re.search(r"\bDemocrat(s|ic)?\b", question) or label.endswith("(D)"):
+        return "D"
+    if re.search(r"\bRepublicans?\b", question) or label.endswith("(R)"):
+        return "R"
+    if re.search(r"\bindependent\b", question, re.IGNORECASE) or label.endswith("(I)"):
+        return "I"
+    return None
+
+
+def pick_polymarket_market(events, party, kalshi_candidate=""):
+    """(event, market, note) for `party` among the Polymarket events of one race.
+
+    Only live markets count: every event also carries inactive placeholders
+    ("Person A", "Other") for candidates that may be added later. Top-two races
+    (California) only have candidate markets: there the party's market is the one
+    of the candidate Kalshi names for it.
+    """
+    picks = []
+    for ev in events:
+        live = [mk for mk in ev.get("markets", []) if mk.get("active") and not mk.get("closed")]
+        found = [mk for mk in live if party_of_polymarket_market(mk) == party]
+        picks.append((ev, found, live))
+    good = [(ev, found[0]) for ev, found, _ in picks if len(found) == 1]
+    if len(good) == 1:
+        ev, mk = good[0]
+        label = mk.get("groupItemTitle") or ""
+        note = "independent: check candidate" if party == "I" and label != "Independent" else ""
+        return ev, mk, note
+    if len(good) > 1:
+        return None, None, "several Polymarket events: " + ", ".join(ev["slug"] for ev, _ in good)
+    by_name = [(ev, mk) for ev, _, live in picks for mk in live
+               if kalshi_candidate and same_name(mk.get("groupItemTitle") or "", kalshi_candidate)]
+    if len(by_name) == 1:
+        return (*by_name[0], "candidate market, picked by Kalshi candidate name")
+    notes = []
+    for ev, found, live in picks:
+        if found:
+            notes.append(f"{ev['slug']}: {len(found)} markets for party {party}")
+        elif not any(party_of_polymarket_market(mk) for mk in live):
+            names = ", ".join(mk.get("groupItemTitle") or "?" for mk in live)
+            notes.append(f"{ev['slug']}: candidate markets only [{names}]")
+        else:
+            notes.append(f"{ev['slug']}: no market for party {party}")
+    return None, None, "; ".join(notes)
+
+
+def same_name(label, name):
+    """'Sen. Dan Sullivan' / 'Xavier Becerra (D)' vs 'Xavier Becerra'."""
+    clean = lambda s: re.sub(r"^(Sen|Rep|Gov)\. |\s*\([A-Z]\)$", "", s.strip()).lower()
+    return clean(label) == clean(name)
+
+
 def main():
     sm = SuperMarket()
     markets = [m for m in sm.iter_markets(status=None)
@@ -186,16 +300,24 @@ def main():
         events.setdefault(key, evs)
     print(f"Kalshi: {len(events)} 20{YEAR} races found")
 
+    pm_events = {}  # race key -> [event]
+    for ev in polymarket_midterm_events():
+        key = race_key_of_polymarket_event(ev)
+        if key:
+            pm_events.setdefault(key, []).append(ev)
+    print(f"Polymarket: {len(pm_events)} 20{YEAR} races found")
+
     rows = []
     for m in markets:
         exchange_id = m["exchanges"][0]["id"] if m.get("exchanges") else ""
         row = {"sm_market_id": m["id"], "sm_exchange_id": exchange_id, "race": "",
                "state": "", "district": "", "party": "", "title": m["title"],
                "kalshi_event": "", "kalshi_ticker": "", "kalshi_candidate": "",
-               "polymarket_id": "", "note": ""}
+               "polymarket_event": "", "polymarket_id": "", "polymarket_token_yes": "",
+               "polymarket_candidate": "", "note": "", "polymarket_note": ""}
         parsed = parse_sm_title(m["title"])
         if not parsed:
-            row["note"] = "title not parsed"
+            row["note"] = row["polymarket_note"] = "title not parsed"
             rows.append(row)
             continue
         race, state, district, party = parsed
@@ -210,6 +332,17 @@ def main():
                 row.update(kalshi_event=ev["event_ticker"], kalshi_ticker=ticker,
                            kalshi_candidate=candidate)
             row["note"] = note
+
+        found = pm_events.get((race, state, district), [])
+        if not found:
+            row["polymarket_note"] = "no Polymarket event"
+        else:
+            ev, mk, note = pick_polymarket_market(found, party, row["kalshi_candidate"])
+            if ev:
+                row.update(polymarket_event=ev["slug"], polymarket_id=mk["id"],
+                           polymarket_token_yes=json.loads(mk["clobTokenIds"])[0],
+                           polymarket_candidate=(mk.get("groupItemTitle") or "").strip())
+            row["polymarket_note"] = note
         rows.append(row)
 
     rows.sort(key=lambda r: (r["race"], r["state"], int(r["district"] or 0), r["party"]))
@@ -218,11 +351,14 @@ def main():
         writer.writeheader()
         writer.writerows(rows)
 
-    matched = sum(1 for r in rows if r["kalshi_ticker"])
-    print(f"Matched {matched}/{len(rows)} to Kalshi -> {OUT.relative_to(ROOT)}")
-    for r in rows:
-        if r["note"]:
-            print(f"  [{r['sm_market_id']}] {r['title']}: {r['note']}")
+    print(f"-> {OUT.relative_to(ROOT)}")
+    for name, col, note in (("Kalshi", "kalshi_ticker", "note"),
+                            ("Polymarket", "polymarket_id", "polymarket_note")):
+        matched = sum(1 for r in rows if r[col])
+        print(f"Matched {matched}/{len(rows)} to {name}")
+        for r in rows:
+            if r[note]:
+                print(f"  [{r['sm_market_id']}] {r['title']}: {r[note]}")
 
 
 if __name__ == "__main__":

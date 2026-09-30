@@ -31,12 +31,12 @@ I ticket completati vengono spostati in CHANGELOG.md.
 - **Descrizione:** script che collega client, executor, inventory, bot, logging e shutdown pulito.
 - **Note:** dipende da TICKET-004.
 
-## [TICKET-017] Mappa mercati Super Market → Kalshi / Polymarket
-- **Stato:** In corso
-- **Priorità:** Alta
+## [TICKET-020] Polymarket per le gare dell'Alaska
+- **Stato:** Da fare
+- **Priorità:** Bassa
 - **Creato:** 2026-09-30
-- **Descrizione:** file con, per ogni mercato/exchange del torneo, il ticker Kalshi e l'id Polymarket equivalenti. Prima Kalshi, poi Polymarket. Primo passo di TICKET-006.
-- **Note:** parte Kalshi fatta (`data/build_market_map.py` → `data/market_map.csv`, 237/237). Manca la colonna `polymarket_id` (Gamma API `https://gamma-api.polymarket.com`).
+- **Descrizione:** 4 mercati senza Polymarket in `data/market_map.csv`: Alaska Governor e Alaska Senate, D e R (sm 368, 369, 377, 378). Su Polymarket queste gare hanno solo mercati per candidato (primarie top-4), e Kalshi dà solo il partito, quindi il nome non si ricava in automatico.
+- **Note:** decidere a mano quale candidato rappresenta ciascun partito (es. Senate: Mary Peltola D, Dan Sullivan R) oppure sommare i candidati dello stesso partito. `alaska-governor-election-winner` ha 22 candidati.
 
 ## [TICKET-006] Fair value da Kalshi/Polymarket + EDA
 - **Stato:** Da fare
