@@ -1,43 +1,154 @@
-"""fair_value with a fake KalshiQuotes."""
-from types import SimpleNamespace
+"""fair_value / order_books with hand-made books, no network."""
+import math
 
 import pytest
 
-from fair_value import FairValue, kalshi_price
+from fair_value import (Estimate, FairValue, FilterState, Params, estimate, logit, sigmoid,
+                        venue_observation)
+from order_books import OrderBooks, VenueBook, kalshi_book, polymarket_book
+
+NOW = 1_000_000.0
 
 
-def quote(yes_bid=None, yes_ask=None, last=None):
-    mid = None if yes_bid is None or yes_ask is None else (yes_bid + yes_ask) / 2
-    return SimpleNamespace(yes_bid=yes_bid, yes_ask=yes_ask, last=last, yes_mid=mid)
+def book(bid, ask, bid_size=100.0, ask_size=100.0, venue="kalshi", ts=NOW, near=None):
+    near = bid_size + ask_size if near is None else near
+    return VenueBook(venue, bid, bid_size, ask, ask_size, near, ts)
 
 
-class FakeKalshi:
-    def __init__(self, quotes):
-        self.quotes = quotes
+# ---------------------------------------------------------------- order_books parsers
 
-    def for_exchange(self, exchange_id):
-        return self.quotes.get(str(exchange_id))
+def test_kalshi_no_bid_becomes_yes_ask():
+    ob = {"yes_dollars": [["0.5800", "10.00"], ["0.6000", "7.00"]],
+          "no_dollars": [["0.3500", "3.00"], ["0.3800", "5.00"]]}
+    b = kalshi_book(ob, NOW)
+    assert (b.bid, b.bid_size) == (0.60, 7.0)
+    assert b.ask == pytest.approx(0.62) and b.ask_size == 5.0
+    assert b.near_size == 7 + 10 + 5  # the YES ask at 0.65 is 3¢ away
+
+
+def test_polymarket_levels_in_any_order_and_own_timestamp():
+    ob = {"bids": [{"price": "0.01", "size": "900"}, {"price": "0.40", "size": "20"}],
+          "asks": [{"price": "0.99", "size": "900"}, {"price": "0.42", "size": "30"}],
+          "timestamp": "1790801285133"}
+    b = polymarket_book(ob, NOW)
+    assert (b.bid, b.bid_size, b.ask, b.ask_size) == (0.40, 20.0, 0.42, 30.0)
+    assert b.timestamp == pytest.approx(1790801285.133)
+
+
+def test_empty_side_means_no_book():
+    assert kalshi_book({"yes_dollars": [["0.5", "1"]], "no_dollars": []}, NOW) is None
+    assert polymarket_book({"bids": [], "asks": [{"price": "0.5", "size": "1"}]}, NOW) is None
+
+
+def test_one_venue_down_keeps_the_other(tmp_path):
+    path = tmp_path / "map.csv"
+    path.write_text("sm_exchange_id,kalshi_ticker,polymarket_token_yes\n959,K-1,tok1\n",
+                    encoding="utf-8")
+    ob = OrderBooks(map_path=path)
+    ob._fetch_kalshi = lambda keys: {"K-1": book(0.5, 0.52)}
+
+    def down(keys):
+        raise OSError("polymarket down")
+    ob._fetch_polymarket = down
+    got = ob.many(["959", "unmapped"])
+    assert [b.venue for b in got["959"]] == ["kalshi"]
+    assert "unmapped" not in got
+    assert "polymarket" in ob.errors
+
+
+# ---------------------------------------------------------------- one venue
+
+def test_microprice_leans_away_from_the_heavy_side():
+    # Much more size on the bid -> buyers queued -> price closer to the ask.
+    x, spread, w, micro = venue_observation(book(0.40, 0.42, bid_size=300, ask_size=100), NOW, Params())
+    assert micro == pytest.approx((0.40 * 100 + 0.42 * 300) / 400)
+    assert spread == pytest.approx(logit(0.42) - logit(0.40))
+    assert w == pytest.approx(1 / spread ** 2)
+    assert x == pytest.approx(logit(micro))
+
+
+def test_stale_and_bad_books_are_dropped():
+    p = Params(stale_after=60)
+    assert venue_observation(book(0.4, 0.42, ts=NOW - 61), NOW, p).startswith("stale")
+    assert venue_observation(book(0.42, 0.42), NOW, p) == "bad book"
+    assert venue_observation(book(0.4, 0.42, bid_size=0), NOW, p) == "bad book"
+
+
+def test_clipped_book_weight_is_capped():
+    x, spread, w, _ = venue_observation(book(0.995, 0.998), NOW, Params())
+    assert spread == Params().min_logit_spread
+    assert x == pytest.approx(logit(0.99))
+
+
+def test_trust_and_depth_scale_the_weight():
+    p = Params(depth_target=400, trust={"kalshi": 1.0, "polymarket": 0.5})
+    _, spread, w, _ = venue_observation(book(0.4, 0.42, venue="polymarket", near=200), NOW, p)
+    assert w == pytest.approx(0.5 * 0.5 / spread ** 2)
+
+
+# ---------------------------------------------------------------- filter
+
+def test_first_call_starts_from_the_observation():
+    state = FilterState()
+    est = estimate([book(0.59, 0.61)], state, now=NOW)
+    assert isinstance(est, Estimate)
+    assert est.fv_prob == pytest.approx(0.60)
+    assert state.x == pytest.approx(logit(0.60)) and state.P == pytest.approx(est.diagnostics["R"])
+    lo, hi = est.uncertainty
+    assert lo < 0.60 < hi
+
+
+def test_tighter_venue_gets_more_weight():
+    est = estimate([book(0.58, 0.62), book(0.64, 0.65, venue="polymarket")], FilterState(), now=NOW)
+    assert 0.645 - 0.02 < est.fv_prob < 0.645  # much nearer to the 1¢ book than the 4¢ one
+
+
+def test_small_move_is_smoothed_big_move_is_a_jump():
+    p = Params(q=1e-6)
+    state = FilterState()
+    estimate([book(0.59, 0.61)], state, now=NOW, params=p)
+    small = estimate([book(0.60, 0.62)], state, now=NOW + 15, params=p)
+    assert 0.60 < small.fv_prob < 0.61 and not small.diagnostics["jump"]
+
+    big = estimate([book(0.79, 0.81)], state, now=NOW + 30, params=p)
+    assert big.diagnostics["jump"]
+    assert big.fv_prob == pytest.approx(0.80, abs=0.01)
+
+
+def test_no_venue_returns_previous_with_more_variance():
+    p = Params(q=1e-4)
+    state = FilterState()
+    first = estimate([book(0.59, 0.61)], state, now=NOW, params=p)
+    P0 = state.P
+    later = estimate([book(0.59, 0.61, ts=NOW)], state, now=NOW + 100, params=p)  # stale book
+    assert later.diagnostics["stale"]
+    assert later.fv_prob == pytest.approx(first.fv_prob)
+    assert state.P == pytest.approx(P0 + 1e-4 * 100)
+    assert later.uncertainty[1] - later.uncertainty[0] > first.uncertainty[1] - first.uncertainty[0]
+
+
+def test_nothing_ever_seen_is_none():
+    est = estimate([], FilterState(), now=NOW)
+    assert est.fv_prob is None and est.uncertainty is None and est.diagnostics["stale"]
+
+
+# ---------------------------------------------------------------- FairValue
+
+class FakeBooks:
+    def __init__(self, books):
+        self.books = books
 
     def many(self, exchange_ids):
-        return {str(e): self.quotes[str(e)] for e in exchange_ids if str(e) in self.quotes}
+        return {str(e): self.books[str(e)] for e in exchange_ids if str(e) in self.books}
 
 
-def test_mid_when_both_sides():
-    assert kalshi_price(quote(0.59, 0.61, last=0.7)) == pytest.approx(0.60)
-
-
-def test_last_when_a_side_is_empty():
-    assert kalshi_price(quote(None, 0.03, last=0.02)) == 0.02
-
-
-def test_none_when_nothing_known():
-    assert kalshi_price(quote()) is None
-    assert kalshi_price(None) is None
-
-
-def test_fair_value_by_exchange():
-    fv = FairValue(FakeKalshi({"959": quote(0.59, 0.61), "1077": quote(None, None, 0.1)}))
-    assert fv("959") == pytest.approx(0.60)
+def test_fair_value_keeps_a_state_per_exchange():
+    import time
+    fv = FairValue(FakeBooks({"959": [book(0.59, 0.61, ts=time.time())],
+                              "1077": [book(0.09, 0.11, ts=time.time())]}))
+    assert fv.many(["959", 1077, "x"]) == {"959": pytest.approx(0.60),
+                                          "1077": pytest.approx(0.10, abs=1e-3), "x": None}
     assert fv(959) == pytest.approx(0.60)
-    assert fv("unknown") is None
-    assert fv.many(["959", 1077, "x"]) == {"959": pytest.approx(0.60), "1077": 0.1, "x": None}
+    assert set(fv.states) == {"959", "1077", "x"}
+    assert sigmoid(fv.states["959"].x) == pytest.approx(0.60)
+    assert not math.isnan(fv.states["1077"].P)

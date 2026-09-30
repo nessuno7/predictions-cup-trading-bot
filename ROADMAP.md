@@ -31,12 +31,19 @@ I ticket completati vengono spostati in CHANGELOG.md.
 - **Descrizione:** script che collega client, executor, inventory, bot, logging e shutdown pulito.
 - **Note:** dipende da TICKET-004.
 
-## [TICKET-020] Polymarket per le gare dell'Alaska
+## [TICKET-021] Polymarket per le gare dell'Alaska
 - **Stato:** Da fare
 - **Priorità:** Bassa
 - **Creato:** 2026-09-30
 - **Descrizione:** 4 mercati senza Polymarket in `data/market_map.csv`: Alaska Governor e Alaska Senate, D e R (sm 368, 369, 377, 378). Su Polymarket queste gare hanno solo mercati per candidato (primarie top-4), e Kalshi dà solo il partito, quindi il nome non si ricava in automatico.
 - **Note:** decidere a mano quale candidato rappresenta ciascun partito (es. Senate: Mary Peltola D, Dan Sullivan R) oppure sommare i candidati dello stesso partito. `alaska-governor-election-winner` ha 22 candidati.
+
+## [TICKET-023] Taratura del fair value e controllo delle regole di risoluzione
+- **Stato:** Da fare
+- **Priorità:** Media
+- **Creato:** 2026-09-30
+- **Descrizione:** prima di tradare sul fair value di TICKET-022: (1) confermare che le regole di risoluzione di Kalshi e Polymarket coincidono con la tab "Info" del mercato SIG, altrimenti escludere o correggere la venue; (2) registrare snapshot dei book e scegliere `Q`, scala di `R`, `k` e soglia di staleness rigiocandoli.
+- **Note:** i valori di default in `src/fair_value.py` sono una prima stima, non tarati. Regola d'uso: tradare solo se |prezzo SIG − fv_prob| supera lo spread SIG più la banda di incertezza; allargare le quote dopo un flag di salto.
 
 ## [TICKET-006] Fair value da Kalshi/Polymarket + EDA
 - **Stato:** Da fare

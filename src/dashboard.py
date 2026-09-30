@@ -150,7 +150,7 @@ class Portfolio:
         try:
             return self.fair_value.many(exchange_ids)
         except Exception:
-            return {}  # Kalshi down: the column just shows "—"
+            return {}  # books unavailable: the column just shows "—"
 
     # Chart points: API history (mark) until our first saved snapshot, then ours.
     def series(self):
@@ -256,7 +256,7 @@ def main():
     ap.add_argument("--port", type=int, default=8050)
     ap.add_argument("--slug", default=DEFAULT_SLUG)
     ap.add_argument("--no-fair-value", action="store_true",
-                    help="skip the Kalshi fair-value column")
+                    help="skip the fair-value column (Kalshi + Polymarket books)")
     args = ap.parse_args()
 
     fv = None
