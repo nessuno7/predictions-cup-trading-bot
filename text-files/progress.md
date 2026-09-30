@@ -16,6 +16,7 @@ sig_trading/
 │   ├── supermarket_realtime.py  WebSocket feed
 │   ├── executor.py              order executor shared by all bots
 │   ├── inventory.py             positions, orders, exposure limits
+│   ├── files/                   runtime state (inventory.pkl), not committed
 │   └── supermarket_example.py   original API example (unchanged reference)
 ├── tests/
 │   ├── test_01..06_*.py         live tests against the real API
@@ -77,13 +78,14 @@ sig_trading/
   - It also works on an existing order id.
 - **Order tracking:** every order is tracked from executor reports. `sync()` replaces local state with REST data and records disagreements in `last_discrepancies`. Orders placed while a sync is running are protected from being wrongly closed.
 - **Tables:** `to_dataframe()`, `orders_dataframe()`, and an optional CSV snapshot.
+- **Disk state:** positions, orders, classes and limits are pickled to `src/files/inventory.pkl` after every report and sync (atomic write) and loaded at start-up; `state_path=None` keeps it in memory only. Pickle was the fastest to read back (~6 ms for 300 contracts / 3000 orders vs ~13 ms JSON or msgpack). REST still wins: the first `sync()` corrects whatever was loaded.
 - **`reservation_price()`:** an empty stub for now (returns `None`).
 
 ## Test status
 
 | Suite | Count | Status |
 |---|---|---|
-| Offline (`tests/offline/`) | 112 | all pass, no key needed |
+| Offline (`tests/offline/`) | 117 | all pass, no key needed |
 | Live, read-only | 31 | all pass with the real key |
 | Live, places orders | 12 | skipped: needs `SUPERMARKET_LIVE_TRADING=1` **and** an open tournament |
 

@@ -254,3 +254,51 @@ def test_csv_written(tmp_path, classed):
     classed.csv_path = tmp_path / "inv.csv"
     classed._maybe_write_csv(force=True)
     assert "PA_dem" in classed.csv_path.read_text()
+
+
+# ---------------------------------------------------------------------- disk state
+
+def test_state_survives_restart(tmp_path):
+    path = tmp_path / "inv.pkl"
+    inv = InventoryManager(FakeSM(), state_path=path)
+    inv.assign_class("PA_dem", {"36": +1, "42": -1})
+    inv.set_limit("PA_dem", 500)
+    r = OrderRequest.place("b", "36", "yes", "buy", 10, 0.5)
+    inv.on_report(accepted(r, "o1"))
+    inv.on_report(fill("o1", 4, "f1"))
+
+    again = InventoryManager(FakeSM(), state_path=path)
+    assert again.inventory("36") == 4
+    assert again.class_of("42") == "PA_dem" and again.class_inventory("PA_dem") == 4
+    assert again.limits == {"PA_dem": 500}
+    assert again.orders()[0].order_id == "o1" and again.orders()[0].remaining == 6
+    again.on_report(fill("o1", 4, "f1"))  # same fill replayed after restart
+    assert again.inventory("36") == 4
+
+
+async def test_sync_writes_state(tmp_path):
+    path = tmp_path / "inv.pkl"
+    sm = FakeSM()
+    sm.positions = {"positions": [{"exchangeId": "36", "quantity": -7}]}
+    await InventoryManager(sm, state_path=path).sync()
+    assert InventoryManager(FakeSM(), state_path=path).inventory("36") == -7
+
+
+def test_default_state_path_is_used(tmp_path):
+    import inventory
+    InventoryManager(FakeSM()).save()
+    assert inventory.STATE_PATH.parent == tmp_path and inventory.STATE_PATH.exists()
+
+
+def test_memory_only_writes_nothing(tmp_path):
+    import inventory
+    inv = InventoryManager(FakeSM(), state_path=None)
+    inv.on_report(accepted(OrderRequest.place("b", "36", "yes", "buy", 1, 0.5), "o1"))
+    assert not inventory.STATE_PATH.exists()
+
+
+def test_unreadable_state_starts_empty(tmp_path):
+    path = tmp_path / "inv.pkl"
+    path.write_bytes(b"not a pickle")
+    inv = InventoryManager(FakeSM(), state_path=path)
+    assert inv.inventory("36") == 0 and inv.orders() == []

@@ -1,6 +1,7 @@
 # CHANGELOG
 
 ## 2026-09-30
+- [TICKET-016] Stato dell'inventario salvato su disco — `InventoryManager` salva posizioni, ordini, classi e limiti in `src/files/inventory.pkl` (pickle, scelto con benchmark sulla velocità di lettura) dopo ogni report e sync, e li ricarica all'avvio. 5 nuovi test offline; i test usano un file temporaneo. File: src/inventory.py, tests/conftest.py, tests/offline/test_inventory_offline.py, .gitignore
 - [TICKET-001] Setup repository e gestione ticket — creati ROADMAP.md e CHANGELOG.md dalle note in `text-files/`, `.gitignore` esclude anche `__pycache__/` e `.pytest_cache/`, primo commit. File: ROADMAP.md, CHANGELOG.md, .gitignore, text-files/progress.md
 - Revisione del client contro `text-files/API-docs.md` — `get_prices` spezza liste oltre 100 id; `get_price_history`/`get_trades` con `from_`; `list_exchanges`, `get_relationships`, `get_relationship_graph` usano il torneo del client; risposta non-JSON → `INVALID_RESPONSE`; lettura di `priceLimit`; fill NO con `quantity` negativa contati in valore assoluto. File: src/supermarket_client.py
 - Posizioni lette secondo i docs (`quantity` con segno +YES/−NO): `get_position`, `close_position` e il sync dell'inventario ora vedono le posizioni. File: src/supermarket_client.py, src/inventory.py

@@ -25,6 +25,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from helpers import data_of  # noqa: E402
 from supermarket_client import SuperMarket, SuperMarketError, load_env  # noqa: E402
+import inventory  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def _inventory_state_in_tmp(tmp_path, monkeypatch):
+    """Keep tests from reading or overwriting the real src/files/inventory.pkl."""
+    monkeypatch.setattr(inventory, "STATE_PATH", tmp_path / "inventory.pkl")
 
 
 @pytest.fixture(scope="session")

@@ -20,13 +20,21 @@ from text-files/ideas.txt is applied per class (and optionally per contract):
 
 REST is the source of truth: sync() replaces local state; executor reports (fills, order
 updates) keep it current in between.
+
+State (positions, orders, classes, limits) is also kept on disk in src/files/inventory.pkl
+(pickle: the fastest of the formats tried to read back as Python objects). It is loaded at
+start-up and rewritten after every report and sync, so a restart begins from the last known
+state instead of empty; the first sync() then corrects it from REST.
 """
 import asyncio
 import logging
 import math
+import os
+import pickle
 import time
 from collections import deque
 from dataclasses import asdict, dataclass, field
+from pathlib import Path
 from typing import Optional
 
 from executor import OrderRequest, _item_order_id, _order_ids_in
@@ -35,6 +43,9 @@ from supermarket_client import position_rows, position_side_qty
 log = logging.getLogger("supermarket.inventory")
 
 UNLIMITED = math.inf
+STATE_PATH = Path(__file__).resolve().parent / "files" / "inventory.pkl"
+STATE_VERSION = 1
+_DEFAULT = object()
 
 
 def order_sign(side, action):
@@ -74,7 +85,7 @@ class OrderRecord:
 
 class InventoryManager:
     def __init__(self, client, tournament_id=None, slug=None, sync_interval=30.0,
-                 default_limit=None, csv_path=None):
+                 default_limit=None, csv_path=None, state_path=_DEFAULT):
         """
         client:        SuperMarket (sync; called via asyncio.to_thread)
         tournament_id: context for open-order reads
@@ -82,6 +93,7 @@ class InventoryManager:
         default_limit: MAX_POSITION for classes / unclassed contracts without their own
                        limit; None = no cap
         csv_path:      if set, the per-contract table is written here after updates
+        state_path:    pickle file for the state (default STATE_PATH); None = memory only
         """
         self.sm = client
         self.tournament_id = tournament_id
@@ -106,6 +118,10 @@ class InventoryManager:
         self._sync_wanted = None
         self._last_csv = 0.0
         self._executor = None
+
+        self.state_path = Path(STATE_PATH if state_path is _DEFAULT else state_path)             if state_path is not None else None
+        if self.state_path is not None and self.state_path.exists():
+            self.load()
 
     # ------------------------------------------------------------------ config
 
@@ -327,6 +343,7 @@ class InventoryManager:
             self._update_order(report.order_id, data, verified=(kind == "reconciled"))
         elif kind in ("settlement", "refund"):
             self.request_sync()
+        self.save()
 
     def _record_order(self, order_id, params, bot_id, reply):
         if order_id is None:
@@ -479,7 +496,59 @@ class InventoryManager:
         if self._dirty_during_sync:
             self.request_sync()  # a fill landed mid-sync; the snapshot may predate it
         self._maybe_write_csv(force=True)
+        self.save()
         return discrepancies
+
+    # ------------------------------------------------------------------ disk state
+
+    def save(self):
+        """Write the state to state_path (atomically: temp file, then rename)."""
+        if self.state_path is None:
+            return
+        state = {
+            "version": STATE_VERSION,
+            "saved_at": time.time(),
+            "positions": self._pos,
+            "verified_at": self._verified_at,
+            "orders": [asdict(o) for o in self._orders.values()],
+            "classes": self._members,
+            "limits": self.limits,
+            "last_sync_at": self.last_sync_at,
+            "seen_fills": list(self._seen_fills),
+        }
+        tmp = self.state_path.with_name(self.state_path.name + ".tmp")
+        try:
+            self.state_path.parent.mkdir(parents=True, exist_ok=True)
+            with open(tmp, "wb") as f:
+                pickle.dump(state, f, protocol=pickle.HIGHEST_PROTOCOL)
+            os.replace(tmp, self.state_path)
+        except Exception as e:
+            log.warning("could not write %s: %s", self.state_path, e)
+
+    def load(self):
+        """Replace the state with the one in state_path. Only load files this class wrote:
+        unpickling runs code. Returns False (state untouched) if it can't be read."""
+        try:
+            with open(self.state_path, "rb") as f:
+                state = pickle.load(f)
+            if state.get("version") != STATE_VERSION:
+                raise ValueError(f"unknown state version {state.get('version')}")
+            orders = {o["order_id"]: OrderRecord(**o) for o in state["orders"]}
+        except Exception as e:
+            log.warning("could not load %s, starting empty: %s", self.state_path, e)
+            return False
+        self._pos = state["positions"]
+        self._verified_at = state["verified_at"]
+        self._orders = orders
+        self._members, self._class_of = {}, {}
+        for name, members in state["classes"].items():
+            self.assign_class(name, members)
+        self.limits = state["limits"]
+        self.last_sync_at = state["last_sync_at"]
+        self._seen_fills.clear()
+        self._seen_fills.extend(tuple(k) for k in state["seen_fills"])
+        self._seen_fill_set = set(self._seen_fills)
+        return True
 
     def _maybe_write_csv(self, force=False):
         if not self.csv_path:
