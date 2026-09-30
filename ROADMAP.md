@@ -31,6 +31,13 @@ I ticket completati vengono spostati in CHANGELOG.md.
 - **Descrizione:** script che collega client, executor, inventory, bot, logging e shutdown pulito.
 - **Note:** dipende da TICKET-004.
 
+## [TICKET-017] Mappa mercati Super Market → Kalshi / Polymarket
+- **Stato:** In corso
+- **Priorità:** Alta
+- **Creato:** 2026-09-30
+- **Descrizione:** file con, per ogni mercato/exchange del torneo, il ticker Kalshi e l'id Polymarket equivalenti. Prima Kalshi, poi Polymarket. Primo passo di TICKET-006.
+- **Note:** parte Kalshi fatta (`data/build_market_map.py` → `data/market_map.csv`, 237/237). Manca la colonna `polymarket_id` (Gamma API `https://gamma-api.polymarket.com`).
+
 ## [TICKET-006] Fair value da Kalshi/Polymarket + EDA
 - **Stato:** Da fare
 - **Priorità:** Media
