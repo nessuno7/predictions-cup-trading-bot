@@ -1,6 +1,7 @@
 # CHANGELOG
 
 ## 2026-09-30
+- [TICKET-018] Quote Kalshi YES/NO per ogni mercato — `KalshiQuotes` legge `data/market_map.csv` e restituisce bid/ask YES e NO, last e size del mercato Kalshi equivalente per exchange id (`for_exchange`), market id (`for_market`) o tutti insieme (`all`, una chiamata bulk ogni 100 ticker), con cache `ttl`. `python src/kalshi_quotes.py` stampa la tabella. 6 test offline. File: src/kalshi_quotes.py, tests/offline/test_kalshi_quotes_offline.py
 - [TICKET-017] Mappa Super Market → Kalshi (parte 1) — `data/build_market_map.py` legge i 237 mercati del torneo e le event Kalshi aperte (API pubblica), abbina per gara/stato/distretto/partito dal titolo (i ticker Kalshi non sono affidabili: SENATELA-26 è il Kentucky, GOVPARTYNH-28 è il 2026) e scrive `data/market_map.csv`. 237/237 abbinati; colonna `polymarket_id` ancora vuota. File: data/build_market_map.py, data/market_map.csv
 - [TICKET-016] Stato dell'inventario salvato su disco — `InventoryManager` salva posizioni, ordini, classi e limiti in `src/files/inventory.pkl` (pickle, scelto con benchmark sulla velocità di lettura) dopo ogni report e sync, e li ricarica all'avvio. 5 nuovi test offline; i test usano un file temporaneo. File: src/inventory.py, tests/conftest.py, tests/offline/test_inventory_offline.py, .gitignore
 - [TICKET-001] Setup repository e gestione ticket — creati ROADMAP.md e CHANGELOG.md dalle note in `text-files/`, `.gitignore` esclude anche `__pycache__/` e `.pytest_cache/`, primo commit. File: ROADMAP.md, CHANGELOG.md, .gitignore, text-files/progress.md
