@@ -1,0 +1,50 @@
+What kinds of contracts are there:
+Democrat or Republic for governor
+Democrat or republic for senate 
+Democrat or Republic for district
+
+
+
+How does payout work:
+you buy a share for price = probability (eg, yes at 65%, buy yes share at 0.65$, if yes happens earn 1$)
+
+Thus: 
+code to check whether current bets are already making profit (eg bought 0.50$ share, not at 0.60$)
+this give 0.10$ guaranteed profit
+
+
+things to track for the overall portfolio:
+Net exposure for each contract:
+inventory[market_id] = shares_yes - shares_no_equivalent
+This will be computed with REST data to ensure true data
+
+
+Set a hard max for exposure in the market:
+if abs(inventory[market] + proposed_fill) > MAX_POSITION[market]:
+    reject or shrink the order
+
+Reservation price:
+reservation_price = fair_value - inventory * risk_aversion * volatility²
+bid = reservation_price - spread/2
+ask = reservation_price + spread/2
+
+fair_value is my own quote and i should proabbly pull it from other prediciton markets
+eg kalshi and polyakert -> start reseraching the markets in kaslhi and polymakret and set up
+a fair value api reference 
+
+also try to calculate fair vlue bsing on the crrent stadning and some EDA on past values
+must find way to poll real time data.
+
+
+
+Ideas for the code:
+executor class, just one executor, awaits chnages in the order queue
+strategy bot, read the data from the REST and makes trades, sends them to executor, awaits its repsosne to decide next action
+strategy bot must send all data needed to make the apo call to set the order
+
+executor class must also manage the token refresh (expires every 3 hours) and it must refresh it henervr the queue is empty
+
+inventory class that keeps track of the invetory after eveyr sucesfull trade, updating the parameters in the csv/ in memory pandas dict
+
+
+

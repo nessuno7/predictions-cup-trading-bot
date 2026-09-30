@@ -1,0 +1,545 @@
+"""Inventory manager: positions and orders, verified against REST, plus exposure limits.
+
+Inventory is in YES-equivalent shares per contract (exchange):
+    inventory = shares_yes - shares_no
+    buy YES +q | sell YES -q | buy NO -q | sell NO +q
+
+Contracts are grouped into relationship classes whose risk adds up, each member with a
+sign (+1 if its YES means the same thing for the class, -1 if the opposite). The hard cap
+from text-files/ideas.txt is applied per class (and optionally per contract):
+
+    abs(class_inventory + resting + proposed_fill) <= MAX_POSITION
+
+    inv = InventoryManager(sm, default_limit=300)
+    inv.assign_class("PA_dem", {"36": +1, "41": +1, "42": -1})
+    inv.set_limit("PA_dem", 500)
+    inv.attach(executor)
+    asyncio.create_task(inv.run())
+    check = inv.max_exposure(OrderRequest.place("arb", "36", "yes", "buy", 400, 0.42))
+    if not check["allowed"]: shrink to check["max_quantity"]
+
+REST is the source of truth: sync() replaces local state; executor reports (fills, order
+updates) keep it current in between.
+"""
+import asyncio
+import logging
+import math
+import time
+from collections import deque
+from dataclasses import asdict, dataclass, field
+from typing import Optional
+
+from executor import OrderRequest, _item_order_id, _order_ids_in
+from supermarket_client import position_rows, position_side_qty
+
+log = logging.getLogger("supermarket.inventory")
+
+UNLIMITED = math.inf
+
+
+def order_sign(side, action):
+    """+1 if the order adds YES-equivalent shares, -1 if it removes them."""
+    s = 1 if str(side).lower() == "yes" else -1
+    return s if str(action).lower() == "buy" else -s
+
+
+@dataclass
+class OrderRecord:
+    order_id: str
+    exchange_id: str
+    side: str
+    action: str
+    quantity: float
+    price: Optional[float] = None
+    bot_id: Optional[str] = None
+    filled: float = 0.0
+    status: str = "open"
+    verified: bool = False
+    verified_at: Optional[float] = None
+    created_at: float = field(default_factory=time.time)
+
+    @property
+    def remaining(self):
+        return max(self.quantity - self.filled, 0.0)
+
+    @property
+    def is_open(self):
+        return self.status == "open" and self.remaining > 0
+
+    @property
+    def delta(self):
+        """Signed YES-equivalent shares this order adds if the rest of it fills."""
+        return order_sign(self.side, self.action) * self.remaining
+
+
+class InventoryManager:
+    def __init__(self, client, tournament_id=None, slug=None, sync_interval=30.0,
+                 default_limit=None, csv_path=None):
+        """
+        client:        SuperMarket (sync; called via asyncio.to_thread)
+        tournament_id: context for open-order reads
+        slug:          tournament slug for portfolio reads (None = key's default tournament)
+        default_limit: MAX_POSITION for classes / unclassed contracts without their own
+                       limit; None = no cap
+        csv_path:      if set, the per-contract table is written here after updates
+        """
+        self.sm = client
+        self.tournament_id = tournament_id
+        self.slug = slug
+        self.sync_interval = sync_interval
+        self.default_limit = default_limit
+        self.csv_path = csv_path
+
+        self._pos = {}               # exchange_id -> {"yes": float, "no": float}
+        self._verified_at = {}       # exchange_id -> time of last REST confirmation
+        self._orders = {}            # order_id -> OrderRecord
+        self._class_of = {}          # exchange_id -> class name
+        self._members = {}           # class name -> {exchange_id: sign}
+        self.limits = {}             # class name or exchange_id -> MAX_POSITION
+
+        self.last_sync_at = None
+        self.last_discrepancies = []
+        self._seen_fills = deque(maxlen=10000)
+        self._seen_fill_set = set()
+        self._syncing = False
+        self._dirty_during_sync = False
+        self._sync_wanted = None
+        self._last_csv = 0.0
+        self._executor = None
+
+    # ------------------------------------------------------------------ config
+
+    def assign_class(self, name, members):
+        """members: {exchange_id: +1 | -1}. A contract belongs to at most one class."""
+        for ex, sign in members.items():
+            ex = str(ex)
+            if sign not in (1, -1):
+                raise ValueError(f"sign for {ex} must be +1 or -1")
+            old = self._class_of.get(ex)
+            if old and old != name:
+                log.warning("contract %s moved from class %s to %s", ex, old, name)
+                self._members[old].pop(ex, None)
+            self._class_of[ex] = name
+            self._members.setdefault(name, {})[ex] = sign
+
+    def set_limit(self, key, max_position):
+        """Cap for a class name, or for a single contract (exchange_id)."""
+        self.limits[str(key)] = max_position
+
+    def attach(self, executor):
+        self._executor = executor
+        executor.add_listener(self.on_report)
+
+    # ------------------------------------------------------------------ reads
+
+    def inventory(self, exchange_id):
+        p = self._pos.get(str(exchange_id))
+        return p["yes"] - p["no"] if p else 0.0
+
+    def class_of(self, exchange_id):
+        return self._class_of.get(str(exchange_id))
+
+    def class_inventory(self, name):
+        return sum(sign * self.inventory(ex) for ex, sign in self._members.get(name, {}).items())
+
+    def orders(self, exchange_id=None, bot_id=None, open_only=True):
+        return [o for o in self._orders.values()
+                if (not open_only or o.is_open)
+                and (exchange_id is None or o.exchange_id == str(exchange_id))
+                and (bot_id is None or o.bot_id == bot_id)]
+
+    def contract(self, exchange_id):
+        ex = str(exchange_id)
+        p = self._pos.get(ex, {"yes": 0.0, "no": 0.0})
+        resting = [o.delta for o in self.orders(ex)]
+        return {
+            "exchange_id": ex,
+            "class": self._class_of.get(ex),
+            "yes": p["yes"], "no": p["no"], "net": p["yes"] - p["no"],
+            "resting_buy_net": sum(d for d in resting if d > 0),
+            "resting_sell_net": sum(d for d in resting if d < 0),
+            "open_orders": len(resting),
+            "limit": self._contract_limit(ex),
+            "verified_at": self._verified_at.get(ex),
+        }
+
+    def to_dataframe(self):
+        import pandas as pd
+        exs = sorted(set(self._pos) | {o.exchange_id for o in self.orders()} | set(self._class_of))
+        return pd.DataFrame([self.contract(ex) for ex in exs])
+
+    def orders_dataframe(self, open_only=False):
+        import pandas as pd
+        return pd.DataFrame([asdict(o) for o in self.orders(open_only=open_only)])
+
+    # ------------------------------------------------------------------ exposure
+
+    def max_exposure(self, order, include_resting=True):
+        """Room left under the caps for an order.
+
+        order: an OrderRequest ("place" or "multi_leg") for a prospective order, or an
+               order_id of an order already tracked (its remaining quantity is evaluated
+               and it is left out of `resting`).
+
+        Single order returns: class, limit, class_inventory, resting, direction,
+        max_quantity, allowed, binding. Multi-leg returns legs, buckets, max_scale
+        (largest multiple of all legs that fits) and allowed. The legs are evaluated
+        together, so a hedged pair inside one class nets out.
+        """
+        exclude = None
+        if isinstance(order, OrderRequest):
+            if order.op == "place":
+                p = order.params
+                legs = [(str(p["exchange_id"]), p["side"], p["action"], float(p["quantity"]))]
+            elif order.op == "multi_leg":
+                legs = [(str(l["exchange_id"]), l["side"], l["action"], float(l["quantity"]))
+                        for l in order.params["legs"]]
+            else:
+                raise ValueError(f"max_exposure needs a place / multi_leg request, not {order.op}")
+            multi = order.op == "multi_leg"
+        else:
+            rec = self._orders.get(str(order))
+            if rec is None:
+                raise KeyError(f"unknown order {order}")
+            legs = [(rec.exchange_id, rec.side, rec.action, rec.remaining)]
+            exclude, multi = rec.order_id, False
+
+        buckets = self._evaluate(legs, exclude, include_resting)
+        scale = min((b["max_scale"] for b in buckets), default=UNLIMITED)
+
+        if multi:
+            return {"legs": [{"exchange_id": ex, "side": s, "action": a, "quantity": q}
+                             for ex, s, a, q in legs],
+                    "buckets": buckets, "max_scale": scale, "allowed": scale >= 1 - 1e-9}
+
+        ex, side, action, qty = legs[0]
+        cls = next(b for b in buckets if b["kind"] == "class")
+        binding = min(buckets, key=lambda b: b["max_scale"])
+        max_qty = round(scale * qty, 9) if qty > 0 else (UNLIMITED if scale == UNLIMITED else 0.0)
+        return {
+            "class": cls["name"],
+            "limit": cls["limit"],
+            "class_inventory": cls["inventory"],
+            "resting": cls["resting"],
+            "direction": cls["direction"],
+            "max_quantity": max_qty,
+            "allowed": qty <= max_qty + 1e-9,
+            "binding": binding["kind"],
+        }
+
+    def _evaluate(self, legs, exclude, include_resting):
+        """Each cap ("bucket") the legs touch, with the largest multiple of the legs that
+        keeps abs(base + k * delta) <= limit, where base is inventory plus resting orders
+        pushing the same way (worst case)."""
+        buckets = {}
+        for ex, side, action, qty in legs:
+            d = order_sign(side, action) * qty
+            cls = self._class_of.get(ex)
+            if cls is not None:
+                key = ("class", cls)
+                buckets.setdefault(key, {"members": self._members[cls],
+                                         "limit": self._limit_for(cls), "delta": 0.0})
+                buckets[key]["delta"] += self._members[cls][ex] * d
+                if ex in self.limits:  # explicit per-contract cap on a classed contract
+                    ckey = ("contract", ex)
+                    buckets.setdefault(ckey, {"members": {ex: 1},
+                                              "limit": self.limits[ex], "delta": 0.0})
+                    buckets[ckey]["delta"] += d
+            else:  # unclassed contract is its own class
+                key = ("class", ex)
+                buckets.setdefault(key, {"members": {ex: 1},
+                                         "limit": self._limit_for(ex), "delta": 0.0})
+                buckets[key]["delta"] += d
+
+        out = []
+        for (kind, name), b in buckets.items():
+            members, limit, delta = b["members"], b["limit"], b["delta"]
+            inv = sum(s * self.inventory(ex) for ex, s in members.items())
+            resting = 0.0
+            if include_resting and delta != 0:
+                for o in self._orders.values():
+                    if o.is_open and o.order_id != exclude and o.exchange_id in members:
+                        r = members[o.exchange_id] * o.delta
+                        if r * delta > 0:  # only orders pushing the same way
+                            resting += r
+            base = inv + resting
+            if delta == 0 or limit == UNLIMITED:
+                k = UNLIMITED
+            elif delta > 0:
+                k = max((limit - base) / delta, 0.0)
+            else:
+                k = max((limit + base) / -delta, 0.0)
+            out.append({"kind": kind, "name": name, "limit": limit, "inventory": inv,
+                        "resting": resting, "delta": delta,
+                        "direction": (delta > 0) - (delta < 0), "max_scale": k})
+        return out
+
+    def _limit_for(self, key):
+        lim = self.limits.get(key, self.default_limit)
+        return UNLIMITED if lim is None else lim
+
+    def _contract_limit(self, ex):
+        cls = self._class_of.get(ex)
+        return self._limit_for(cls if cls is not None else ex)
+
+    # ------------------------------------------------------------------ pricing
+
+    def reservation_price(self, exchange_id, fair_value, risk_aversion, volatility):
+        """Inventory-adjusted fair value to quote around (not implemented yet).
+
+        Planned (text-files/ideas.txt):
+            reservation_price = fair_value - inventory * risk_aversion * volatility**2
+            bid = reservation_price - spread / 2
+            ask = reservation_price + spread / 2
+        `inventory` should probably be the class inventory (see class_of /
+        class_inventory), since that's where the risk actually sits.
+        """
+        return None
+
+    # ------------------------------------------------------------------ executor reports
+
+    def on_report(self, report):
+        kind, req = report.kind, report.request
+        if kind == "accepted" and req is not None:
+            if req.op == "place":
+                self._record_order(report.order_id, req.params, req.bot_id, report.data)
+            elif req.op == "multi_leg":
+                ids = [oid for oid, _ in _order_ids_in(report.data)]
+                legs = req.params["legs"]
+                if len(ids) == len(legs):
+                    for oid, leg in zip(ids, legs):
+                        self._record_order(oid, leg, req.bot_id, None)
+                else:
+                    log.info("multi-leg reply had %d ids for %d legs; syncing", len(ids), len(legs))
+                    self.request_sync()
+            elif req.op == "cancel":
+                rec = self._orders.get(str(req.params["order_id"]))
+                if rec:
+                    rec.status = "cancelled"
+            elif req.op == "cancel_all":
+                self.request_sync()
+        elif kind == "fill":
+            self._apply_fill(report.order_id, report.data or {})
+        elif kind in ("order_update", "reconciled"):
+            data = report.data or {}
+            if isinstance(data, dict) and isinstance(data.get("data"), dict):
+                data = data["data"]
+            self._update_order(report.order_id, data, verified=(kind == "reconciled"))
+        elif kind in ("settlement", "refund"):
+            self.request_sync()
+
+    def _record_order(self, order_id, params, bot_id, reply):
+        if order_id is None:
+            self.request_sync()
+            return
+        oid = str(order_id)
+        rec = self._orders.get(oid)
+        if rec is None:
+            rec = OrderRecord(oid, str(params["exchange_id"]), str(params["side"]).lower(),
+                              str(params["action"]).lower(), float(params["quantity"]),
+                              params.get("price"), bot_id)
+            self._orders[oid] = rec
+        if isinstance(reply, dict) and reply.get("open") is False:
+            rec.status = "done"  # filled or killed at once; fills still arrive by websocket
+
+    def _apply_fill(self, order_id, item):
+        fid = item.get("fillId", item.get("tradeId", item.get("id")))
+        if fid is not None:
+            key = (str(order_id), str(fid))
+            if key in self._seen_fill_set:
+                return
+            if len(self._seen_fills) == self._seen_fills.maxlen:
+                self._seen_fill_set.discard(self._seen_fills[0])
+            self._seen_fills.append(key)
+            self._seen_fill_set.add(key)
+
+        rec = self._orders.get(str(order_id)) if order_id is not None else None
+        qty = _num(item, "quantity", "size", "shares", "filledQuantity")
+        # Docs: Fill.quantity is negative for NO. The direction comes from `action`,
+        # so use the magnitude, and the sign only when nothing else names the side.
+        sign_side = "no" if qty is not None and qty < 0 else ""
+        side = str(item.get("side") or (rec.side if rec else "") or sign_side).lower()
+        action = str(item.get("action") or (rec.action if rec else "")).lower()
+        ex = item.get("exchangeId", item.get("exchange_id")) or (rec.exchange_id if rec else None)
+        qty = abs(qty) if qty is not None else None
+        if not ex or side not in ("yes", "no") or action not in ("buy", "sell") or qty is None:
+            log.info("fill for unknown order %s; syncing from REST", order_id)
+            self.request_sync()
+            return
+
+        p = self._pos.setdefault(str(ex), {"yes": 0.0, "no": 0.0})
+        p[side] += qty if action == "buy" else -qty
+        if rec:
+            rec.filled += qty
+            if rec.remaining <= 0:
+                rec.status = "filled"
+        if self._syncing:
+            self._dirty_during_sync = True
+        self._maybe_write_csv()
+
+    def _update_order(self, order_id, item, verified=False):
+        if order_id is None:
+            return
+        rec = self._orders.get(str(order_id))
+        if rec is None:
+            self.request_sync()
+            return
+        status = item.get("status")
+        filled = _num(item, "filledQuantity", "quantityFilled", "quantityTraded", "filled")
+        remaining = _num(item, "remainingQuantity", "quantityRemaining", "remaining")
+        if filled is not None:
+            rec.filled = max(rec.filled, filled)
+        elif remaining is not None:
+            rec.filled = max(rec.filled, rec.quantity - remaining)
+        if status:
+            status = str(status).lower()
+            rec.status = "open" if status in ("open", "partial", "partially_filled", "resting") else status
+        if item.get("open") is False and rec.status == "open":
+            rec.status = "closed"
+        if verified:
+            rec.verified, rec.verified_at = True, time.time()
+
+    # ------------------------------------------------------------------ REST sync
+
+    def request_sync(self):
+        if self._sync_wanted is not None:
+            self._sync_wanted.set()
+
+    async def run(self, min_gap=1.0):
+        """Sync now, then every sync_interval or when something asks for it."""
+        self._sync_wanted = asyncio.Event()
+        while True:
+            try:
+                await self.sync()
+            except Exception as e:
+                log.warning("inventory sync failed: %s", e)
+            try:
+                await asyncio.wait_for(self._sync_wanted.wait(), self.sync_interval)
+            except asyncio.TimeoutError:
+                pass
+            self._sync_wanted.clear()
+            await asyncio.sleep(min_gap)  # coalesce bursts of requests
+
+    async def sync(self):
+        """Replace positions and open orders with REST data. Returns the discrepancies."""
+        started = time.time()
+        self._syncing, self._dirty_during_sync = True, False
+        try:
+            pos_raw, orders_raw = await asyncio.gather(
+                asyncio.to_thread(self.sm.get_positions, self.slug),
+                asyncio.to_thread(self.sm.get_open_orders, tournament_id=self.tournament_id))
+        finally:
+            self._syncing = False
+
+        discrepancies = []
+        new_pos = _parse_positions(pos_raw)
+        for ex in set(new_pos) | set(self._pos):
+            local = self.inventory(ex)
+            rest = new_pos.get(ex, {"yes": 0.0, "no": 0.0})
+            rest_net = rest["yes"] - rest["no"]
+            if abs(local - rest_net) > 1e-9:
+                discrepancies.append({"type": "position", "exchange_id": ex,
+                                      "local": local, "rest": rest_net})
+        self._pos = new_pos
+        now = time.time()
+        for ex in new_pos:
+            self._verified_at[ex] = now
+
+        rest_ids = set()
+        for raw in orders_raw or []:
+            parsed = _parse_order(raw)
+            if parsed is None:
+                continue
+            oid = parsed["order_id"]
+            rest_ids.add(oid)
+            rec = self._orders.get(oid)
+            if rec is None:
+                owner = self._executor.order_owner.get(oid) if self._executor else None
+                rec = OrderRecord(**parsed, bot_id=owner, created_at=started)
+                self._orders[oid] = rec
+                discrepancies.append({"type": "order_missing_locally", "order_id": oid})
+            else:
+                if abs(rec.filled - parsed["filled"]) > 1e-9:
+                    discrepancies.append({"type": "order_filled", "order_id": oid,
+                                          "local": rec.filled, "rest": parsed["filled"]})
+                rec.filled, rec.quantity = parsed["filled"], parsed["quantity"]
+                rec.status = "open"
+            rec.verified, rec.verified_at = True, now
+
+        for rec in self._orders.values():
+            # Orders created after this sync began may not be in the snapshot yet.
+            if rec.is_open and rec.order_id not in rest_ids and rec.created_at < started:
+                rec.status = "closed"
+                discrepancies.append({"type": "order_not_open_on_rest", "order_id": rec.order_id})
+
+        self.last_sync_at = now
+        self.last_discrepancies = discrepancies
+        for d in discrepancies:
+            log.info("inventory discrepancy: %s", d)
+        if self._dirty_during_sync:
+            self.request_sync()  # a fill landed mid-sync; the snapshot may predate it
+        self._maybe_write_csv(force=True)
+        return discrepancies
+
+    def _maybe_write_csv(self, force=False):
+        if not self.csv_path:
+            return
+        now = time.monotonic()
+        if not force and now - self._last_csv < 1.0:
+            return
+        self._last_csv = now
+        try:
+            self.to_dataframe().to_csv(self.csv_path, index=False)
+        except Exception as e:
+            log.warning("could not write %s: %s", self.csv_path, e)
+
+
+# ---------------------------------------------------------------------- parsing
+# Positions / orders schemas aren't documented: these accept the common field names.
+# Fix them once real payloads have been seen.
+
+def _num(d, *keys):
+    for k in keys:
+        v = d.get(k)
+        if isinstance(v, (int, float)) and not isinstance(v, bool):
+            return float(v)
+    return None
+
+
+def _parse_positions(resp):
+    """Docs: {positions: [{exchangeId, quantity (+YES / -NO), ...}], summary}."""
+    out = {}
+    for row in position_rows(resp):
+        ex = row.get("exchangeId", row.get("exchange_id"))
+        if ex is None:
+            continue
+        p = out.setdefault(str(ex), {"yes": 0.0, "no": 0.0})
+        yes = _num(row, "yesShares", "yesQuantity", "sharesYes")
+        no = _num(row, "noShares", "noQuantity", "sharesNo")
+        if yes is not None or no is not None:
+            p["yes"] += yes or 0.0
+            p["no"] += no or 0.0
+            continue
+        side, qty = position_side_qty(row)
+        p[side] += qty
+    return out
+
+
+def _parse_order(raw):
+    if not isinstance(raw, dict):
+        return None
+    oid = _item_order_id(raw, allow_id=True)
+    ex = raw.get("exchangeId", raw.get("exchange_id"))
+    side, action = raw.get("side"), raw.get("action")
+    qty = _num(raw, "quantity", "originalQuantity", "size")
+    if oid is None or ex is None or side is None or action is None or qty is None:
+        log.warning("unparseable order from REST: %s", raw)
+        return None
+    filled = _num(raw, "filledQuantity", "quantityFilled", "quantityTraded", "filled")
+    if filled is None:
+        remaining = _num(raw, "remainingQuantity", "quantityRemaining", "remaining")
+        filled = qty - remaining if remaining is not None else 0.0
+    return {"order_id": oid, "exchange_id": str(ex), "side": str(side).lower(),
+            "action": str(action).lower(), "quantity": qty,
+            "price": raw.get("priceLimit", raw.get("price")),  # docs: Order.priceLimit
+            "filled": filled}

@@ -1,0 +1,96 @@
+# ROADMAP
+
+Ticket aperti. Fonti: `text-files/progress.md`, `text-files/ideas.txt`, `text-files/API-docs.md`.
+I ticket completati vengono spostati in CHANGELOG.md.
+
+## [TICKET-002] Verificare i parser sul live appena apre il torneo
+- **Stato:** Bloccato
+- **Priorità:** Alta
+- **Creato:** 2026-09-30
+- **Descrizione:** eseguire `SUPERMARKET_LIVE_TRADING=1 python -m pytest -m trading` e sistemare i parser che falliscono. Da verificare: risposta batch in caso di successo (dove sta `orderId`), `orderId` nei fill/order update WebSocket e valori di `status`, un order id per gamba nelle multi-leg, nomi dei campi di posizioni/ordini usati da `InventoryManager.sync()`, nome evento del canale relationship-violation, oggetto `delivery` nei broadcast, segno di `quantity` su posizioni e fill, `priceLimit` sugli ordini.
+- **Note:** il torneo `midterm-elections` è `draft` fino al 2026-10-01 16:00 UTC; prima ogni ordine dà `403 "Tournament has not started yet"`.
+
+## [TICKET-003] Controllo "già in profitto": cost basis e mark-to-market
+- **Stato:** Da fare
+- **Priorità:** Alta
+- **Creato:** 2026-09-30
+- **Descrizione:** per ogni contratto tenere quote e costo totale pagato (YES e NO separati), aggiornarli a ogni fill (sulle vendite togliere il costo in proporzione alle quote vendute, non il ricavato) e calcolare: P&L realizzato, P&L non realizzato valutato al best bid, profitto bloccato dalle coppie YES+NO (pagano 1$). Segnalare le posizioni già in profitto al netto delle fee. Da `ideas.txt`: "bought 0.50$ share, now at 0.60$".
+- **Note:** `Position` (API-docs §schemi) ha già `avgCost`, `costBasis`, `currentPrice`, `unrealizedPnl` e `lots {side, quantity, entryPrice}`: `sync()` può leggere il costo da lì invece di perderlo. `quantity` è netto (+YES/−NO), quindi verificare se l'exchange compensa YES e NO da solo. `_apply_fill` oggi scarta il prezzo del fill.
+
+## [TICKET-004] Strategy bot: classe base + bot di arbitraggio sulle relazioni
+- **Stato:** Da fare
+- **Priorità:** Alta
+- **Creato:** 2026-09-30
+- **Descrizione:** classe base per i bot (legge dati REST, crea `OrderRequest` con tutti i dati per la chiamata, attende la risposta dell'executor per decidere il passo dopo). Primo bot: reagisce alle violazioni di relazione, chiama `max_exposure` e invia.
+- **Note:** l'executor inoltra solo ordini, non dati di mercato né violazioni: o il bot usa un suo `RealtimeFeed`, o si aggiunge quel routing.
+
+## [TICKET-005] Script main
+- **Stato:** Da fare
+- **Priorità:** Media
+- **Creato:** 2026-09-30
+- **Descrizione:** script che collega client, executor, inventory, bot, logging e shutdown pulito.
+- **Note:** dipende da TICKET-004.
+
+## [TICKET-006] Fair value da Kalshi/Polymarket + EDA
+- **Stato:** Da fare
+- **Priorità:** Media
+- **Creato:** 2026-09-30
+- **Descrizione:** studiare i mercati equivalenti (governatore, senato, distretti D/R) su Kalshi e Polymarket e creare un riferimento di fair value via API. In aggiunta, stimare il fair value dai dati correnti e da un'EDA sui prezzi passati (`get_price_history`). Trovare un modo per avere i dati in tempo reale.
+
+## [TICKET-007] reservation_price()
+- **Stato:** Da fare
+- **Priorità:** Media
+- **Creato:** 2026-09-30
+- **Descrizione:** `reservation_price = fair_value - inventory * risk_aversion * volatility²`, `bid/ask = reservation_price ∓ spread/2`, con stima della volatilità. Probabilmente usare l'inventario della classe.
+- **Note:** dipende da TICKET-006. Stub in `src/inventory.py`.
+
+## [TICKET-008] Classi di relazione automatiche da GET /relationships
+- **Stato:** Da fare
+- **Priorità:** Media
+- **Creato:** 2026-09-30
+- **Descrizione:** costruire le classi di `InventoryManager` (con segni ±1) dalle relazioni dell'API invece di `assign_class` a mano.
+- **Note:** serve prima vedere il formato reale della risposta.
+
+## [TICKET-009] Wrapper per gli endpoint mancanti
+- **Stato:** Da fare
+- **Priorità:** Media
+- **Creato:** 2026-09-30
+- **Descrizione:** `GET /tournaments/{slug}/markets`, `GET /tournaments/{slug}/markets/{id}` (ha `overround` e `hasArbitrageOpportunity`, utile per l'arbitraggio), `/tournaments/{slug}/seasons`, `/tournaments/{slug}/me/smart-score`.
+
+## [TICKET-010] relationshipConstraint sulle multi-leg
+- **Stato:** Da fare
+- **Priorità:** Media
+- **Creato:** 2026-09-30
+- **Descrizione:** supportare `relationshipConstraint` (uuid di una relazione attiva a cui devono appartenere tutte le gambe). Verificare la regola "una gamba per exchange per torneo": `test_multi_leg` mette YES e NO sullo stesso exchange.
+
+## [TICKET-011] Parametri di query mancanti
+- **Stato:** Da fare
+- **Priorità:** Bassa
+- **Creato:** 2026-09-30
+- **Descrizione:** `get_pnl(period=)` (ora sempre "quarter"), `list_tournaments(status, limit, offset, marketId)`, leaderboard (`period, limit, offset, groupId, season, sort`).
+
+## [TICKET-012] Paginazione a offset
+- **Stato:** Da fare
+- **Priorità:** Bassa
+- **Creato:** 2026-09-30
+- **Descrizione:** `/tournaments`, `/tournaments/{slug}/leaderboard` e `/leaderboards` paginano per `offset`, ma `paginate()` segue solo i cursor. `get_transactions`/`get_settlements` restituiscono solo la prima pagina.
+
+## [TICKET-013] Canale realtime tournament:{tournament_id}
+- **Stato:** Da fare
+- **Priorità:** Bassa
+- **Creato:** 2026-09-30
+- **Descrizione:** helper `subscribe_tournament` e classificazione dei suoi eventi (ora etichettati `other`).
+
+## [TICKET-014] expirationDate sugli ordini
+- **Stato:** Da fare
+- **Priorità:** Bassa
+- **Creato:** 2026-09-30
+- **Descrizione:** supportare una data ISO-8601 futura sugli ordini limit (solo limit) in `place_order`, batch e multi-leg.
+- **Note:** ancora da decidere se serve.
+
+## [TICKET-015] Controlli di rischio (opzionale)
+- **Stato:** Da fare
+- **Priorità:** Bassa
+- **Creato:** 2026-09-30
+- **Descrizione:** kill switch automatico e limiti globali.
+- **Note:** non richiesto per ora.

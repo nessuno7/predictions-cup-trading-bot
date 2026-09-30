@@ -1,0 +1,14 @@
+# CHANGELOG
+
+## 2026-09-30
+- [TICKET-001] Setup repository e gestione ticket — creati ROADMAP.md e CHANGELOG.md dalle note in `text-files/`, `.gitignore` esclude anche `__pycache__/` e `.pytest_cache/`, primo commit. File: ROADMAP.md, CHANGELOG.md, .gitignore, text-files/progress.md
+- Revisione del client contro `text-files/API-docs.md` — `get_prices` spezza liste oltre 100 id; `get_price_history`/`get_trades` con `from_`; `list_exchanges`, `get_relationships`, `get_relationship_graph` usano il torneo del client; risposta non-JSON → `INVALID_RESPONSE`; lettura di `priceLimit`; fill NO con `quantity` negativa contati in valore assoluto. File: src/supermarket_client.py
+- Posizioni lette secondo i docs (`quantity` con segno +YES/−NO): `get_position`, `close_position` e il sync dell'inventario ora vedono le posizioni. File: src/supermarket_client.py, src/inventory.py
+- Realtime: rilevamento dei batch persi da `payload.delivery.revision`/`previousRevision`. File: src/supermarket_realtime.py
+
+## 2026-09-29
+- Run dei test di trading — nessun ordine possibile: `midterm-elections` è `draft` fino al 2026-10-01 16:00 UTC. I test di ordini ora controllano stato/date del torneo e fanno skip. Confermati dal live: formato di errore batch (422, `data.error`), errore multi-leg (403 con `details.leg`), campi del torneo (saldo iniziale 100.000). File: tests/test_05_orders.py, tests/test_06_executor_inventory.py, src/executor.py
+- Executor unico per tutti i bot, InventoryManager (inventario per contratto e per classe, `max_exposure`, sync REST), feed WebSocket, suite di test offline e live. File: src/executor.py, src/inventory.py, src/supermarket_realtime.py, tests/
+
+## 2026-09-27
+- Client REST `SuperMarket` e primi test live (auth, market data, portfolio). File: src/supermarket_client.py, tests/test_01..03_*.py
