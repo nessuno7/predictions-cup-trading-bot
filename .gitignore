@@ -4,3 +4,4 @@ __pycache__/
 .pytest_cache/
 src/files/*.pkl
 src/files/*.tmp
+src/files/*.jsonl

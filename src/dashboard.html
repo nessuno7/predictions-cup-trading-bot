@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio</title>
+<style>
+  :root {
+    --bg: #0b0d11;
+    --panel: #12151b;
+    --panel-2: #171b22;
+    --border: #232833;
+    --grid: #1d222b;
+    --ink: #e8eaee;
+    --ink-2: #a3a9b5;
+    --ink-3: #6b7280;
+    --up: #2fbf5b;
+    --up-bg: rgba(47, 191, 91, .12);
+    --down: #ef4d56;
+    --down-bg: rgba(239, 77, 86, .12);
+    --flat: #8b93a1;
+    --accent: #5b8cff;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); }
+  body {
+    font: 14px/1.45 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 24px 60px; }
+
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 28px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; }
+  .pill { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+          padding: 3px 8px; border-radius: 999px; background: var(--panel-2); color: var(--ink-2); border: 1px solid var(--border); }
+  .pill.active { color: var(--up); background: var(--up-bg); border-color: transparent; }
+  .status { display: flex; align-items: center; gap: 8px; color: var(--ink-3); font-size: 12px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--up); box-shadow: 0 0 0 0 rgba(47,191,91,.6); animation: pulse 2s infinite; }
+  .dot.stale { background: var(--down); animation: none; }
+  @keyframes pulse { 70% { box-shadow: 0 0 0 8px rgba(47,191,91,0); } 100% { box-shadow: 0 0 0 0 rgba(47,191,91,0); } }
+
+  .error { display: none; margin-bottom: 16px; padding: 10px 14px; border-radius: 10px;
+           background: var(--down-bg); color: var(--down); font-size: 13px; }
+
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; }
+
+  .hero { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; padding: 24px 24px 8px; }
+  .label { color: var(--ink-3); font-size: 12px; font-weight: 500; letter-spacing: .02em; }
+  .value-row { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-top: 6px; }
+  .big { font-size: 48px; font-weight: 650; letter-spacing: -.02em; line-height: 1; }
+  .big .unit { font-size: 15px; font-weight: 500; color: var(--ink-3); margin-left: 6px; letter-spacing: 0; }
+  .chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 8px;
+          font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .chip small { font-weight: 500; opacity: .8; }
+  .up   { color: var(--up); }
+  .down { color: var(--down); }
+  .flat { color: var(--flat); }
+  .chip.up { background: var(--up-bg); } .chip.down { background: var(--down-bg); } .chip.flat { background: var(--panel-2); }
+
+  .totals { display: flex; gap: 12px; }
+  .total { background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; min-width: 150px; }
+  .total .num { font-size: 22px; font-weight: 650; margin-top: 4px; letter-spacing: -.01em; }
+
+  .toolbar { display: flex; justify-content: flex-end; gap: 4px; padding: 12px 24px 0; }
+  .toolbar button { background: none; border: 0; color: var(--ink-3); font: inherit; font-size: 12px; font-weight: 600;
+                    padding: 6px 10px; border-radius: 8px; cursor: pointer; }
+  .toolbar button:hover { color: var(--ink); }
+  .toolbar button.on { background: var(--panel-2); color: var(--ink); }
+
+  .chart { position: relative; height: 320px; padding: 8px 8px 12px; }
+  .chart svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .chart .empty { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ink-3); }
+  .axis text { fill: var(--ink-3); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .tip { position: absolute; pointer-events: none; background: var(--panel-2); border: 1px solid var(--border);
+         border-radius: 10px; padding: 8px 10px; font-size: 12px; white-space: nowrap; display: none;
+         box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+  .tip b { font-size: 14px; display: block; font-variant-numeric: tabular-nums; }
+  .tip span { color: var(--ink-3); }
+
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--border); }
+  .stat { padding: 16px 24px; }
+  .stat + .stat { border-left: 1px solid var(--border); }
+  .stat .num { font-size: 17px; font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+  h2 { font-size: 15px; font-weight: 600; margin: 36px 0 12px; display: flex; align-items: center; gap: 8px; }
+  h2 .count { color: var(--ink-3); font-weight: 500; }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th { text-align: right; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+       color: var(--ink-3); padding: 12px 16px; border-bottom: 1px solid var(--border); cursor: pointer; user-select: none; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  th:hover { color: var(--ink-2); }
+  th.sorted::after { content: " ↓"; } th.sorted.asc::after { content: " ↑"; }
+  td { text-align: right; padding: 13px 16px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: var(--panel-2); }
+  .mkt { max-width: 340px; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+  .mkt small { display: block; color: var(--ink-3); font-weight: 400; font-size: 12px; }
+  .side { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 6px; letter-spacing: .03em; }
+  .side.yes { color: var(--accent); background: rgba(91,140,255,.12); }
+  .side.no  { color: #d59bff; background: rgba(213,155,255,.12); }
+  .muted { color: var(--ink-3); }
+  .warn { color: #f5a524; cursor: help; margin-left: 4px; }
+  .pnl-cell { font-weight: 600; }
+  .empty-row td { text-align: center; color: var(--ink-3); padding: 40px 16px; }
+  .foot { margin-top: 14px; color: var(--ink-3); font-size: 12px; }
+
+  @media (max-width: 760px) {
+    .wrap { padding: 20px 16px 48px; }
+    .big { font-size: 38px; }
+    .totals { width: 100%; } .total { flex: 1; min-width: 0; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .stat:nth-child(3) { border-left: 0; }
+    .stat:nth-child(n+3) { border-top: 1px solid var(--border); }
+    .chart { height: 240px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><span id="tname">Portfolio</span><span class="pill" id="tstatus">—</span></div>
+    <div class="status"><span class="dot" id="dot"></span><span id="updated">connecting…</span></div>
+  </header>
+
+  <div class="error" id="error"></div>
+
+  <section class="card">
+    <div class="hero">
+      <div>
+        <div class="label">Portfolio value · if sold now</div>
+        <div class="value-row">
+          <div class="big"><span id="value">—</span><span class="unit" id="unit"></span></div>
+          <div class="chip flat" id="day">—</div>
+        </div>
+      </div>
+      <div class="totals">
+        <div class="total"><div class="label">Total return</div><div class="num flat" id="totpct">—</div></div>
+        <div class="total"><div class="label">Total P&amp;L</div><div class="num flat" id="totabs">—</div></div>
+      </div>
+    </div>
+
+    <div class="toolbar" id="ranges">
+      <button data-r="1D">1D</button><button data-r="1W">1W</button>
+      <button data-r="1M">1M</button><button data-r="ALL" class="on">All</button>
+    </div>
+    <div class="chart" id="chart">
+      <svg id="svg" preserveAspectRatio="none"></svg>
+      <div class="tip" id="tip"></div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="label">Cash</div><div class="num" id="cash">—</div></div>
+      <div class="stat"><div class="label">Positions value</div><div class="num" id="hold">—</div></div>
+      <div class="stat"><div class="label">Cost basis</div><div class="num" id="cost">—</div></div>
+      <div class="stat"><div class="label">Unrealized P&amp;L</div><div class="num" id="upnl">—</div></div>
+    </div>
+  </section>
+
+  <h2>Open positions <span class="count" id="npos"></span></h2>
+  <section class="card table-wrap">
+    <table>
+      <thead><tr>
+        <th data-k="title">Market</th>
+        <th data-k="side">Side</th>
+        <th data-k="shares">Shares</th>
+        <th data-k="avgCost">Avg cost</th>
+        <th data-k="exitPrice">Sell price</th>
+        <th data-k="fairValue">Kalshi FV</th>
+        <th data-k="costBasis">Cost</th>
+        <th data-k="value" class="sorted">Value</th>
+        <th data-k="pnl">P&amp;L</th>
+        <th data-k="pnlPct">P&amp;L %</th>
+      </tr></thead>
+      <tbody id="rows"><tr class="empty-row"><td colspan="10">Loading…</td></tr></tbody>
+    </table>
+  </section>
+  <div class="foot">Values are liquidation values: each position is sold into the live order book level by level; shares the book can't absorb count as 0.
+    Sell price is the best price for one share. Chart points before the dashboard started come from the API history (mark-to-market).</div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const nf2 = new Intl.NumberFormat(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const nf0 = new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 });
+const money = v => v == null ? "—" : nf2.format(v);
+const signed = v => v == null ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "") + nf2.format(Math.abs(v));
+const pct = v => v == null ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "") + (Math.abs(v) * 100).toFixed(2) + "%";
+const cents = v => v == null ? "—" : (v * 100).toFixed(1) + "¢";
+const tone = v => v == null || Math.abs(v) < 1e-9 ? "flat" : v > 0 ? "up" : "down";
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+let state = null, range = "ALL", sortKey = "value", sortAsc = false, lastOk = 0;
+
+function setTone(el, v) { el.classList.remove("up", "down", "flat"); el.classList.add(tone(v)); }
+
+function renderHeader(s) {
+  const t = s.tournament || {};
+  $("tname").textContent = t.name || "Portfolio";
+  $("tstatus").textContent = t.status || "—";
+  $("tstatus").classList.toggle("active", t.status === "active");
+  $("unit").textContent = t.currencyName || "";
+  $("value").textContent = money(s.value);
+
+  const day = $("day");
+  const dayPct = s.dayOpen ? s.dayChange / s.dayOpen : null;
+  day.innerHTML = `${signed(s.dayChange)} <small>(${pct(dayPct)}) today</small>`;
+  setTone(day, s.dayChange);
+
+  $("totpct").textContent = pct(s.totalPct); setTone($("totpct"), s.totalChange);
+  $("totabs").textContent = signed(s.totalChange); setTone($("totabs"), s.totalChange);
+
+  $("cash").textContent = money(s.cash);
+  $("hold").textContent = money(s.holdings);
+  $("cost").textContent = money(s.costBasis);
+  const upnl = s.holdings - s.costBasis;
+  $("upnl").textContent = signed(upnl); setTone($("upnl"), upnl);
+}
+
+// ---------------------------------------------------------------- chart
+function rangePoints(series) {
+  const pts = series.map(p => ({ t: new Date(p.t).getTime(), v: p.v, src: p.src }));
+  if (range === "ALL" || !pts.length) return pts;
+  const span = { "1D": 864e5, "1W": 7 * 864e5, "1M": 30 * 864e5 }[range];
+  const from = Date.now() - span;
+  const inside = pts.filter(p => p.t >= from);
+  const before = pts.filter(p => p.t < from).pop();   // carry the value in from the left edge
+  return before ? [{ ...before, t: from }, ...inside] : inside;
+}
+
+function niceTicks(lo, hi, n = 4) {
+  const span = hi - lo || Math.abs(hi) || 1;
+  const step0 = span / n, mag = Math.pow(10, Math.floor(Math.log10(step0)));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= step0);
+  const ticks = [];
+  for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) ticks.push(v);
+  return ticks;
+}
+
+function renderChart() {
+  const svg = $("svg"), box = $("chart");
+  const pts = state ? rangePoints(state.series || []) : [];
+  const W = svg.clientWidth, H = svg.clientHeight;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  box.querySelector(".empty")?.remove();
+  if (pts.length < 2) {
+    svg.innerHTML = "";
+    box.insertAdjacentHTML("beforeend", '<div class="empty">Not enough history yet</div>');
+    return;
+  }
+  const padL = 8, padR = 64, padT = 12, padB = 26;
+  const t0 = pts[0].t, t1 = pts[pts.length - 1].t;
+  const vals = pts.map(p => p.v);
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  if (hi - lo < 1e-6) { lo -= Math.max(1, Math.abs(lo) * 0.001); hi += Math.max(1, Math.abs(hi) * 0.001); }
+  const padV = (hi - lo) * 0.12; lo -= padV; hi += padV;
+  const x = t => padL + (t - t0) / (t1 - t0 || 1) * (W - padL - padR);
+  const y = v => padT + (1 - (v - lo) / (hi - lo)) * (H - padT - padB);
+
+  const change = pts[pts.length - 1].v - pts[0].v;
+  const col = `var(--${tone(change)})`;
+  const line = pts.map((p, i) => `${i ? "L" : "M"}${x(p.t).toFixed(1)},${y(p.v).toFixed(1)}`).join("");
+  const area = `${line}L${x(t1).toFixed(1)},${H - padB}L${x(t0).toFixed(1)},${H - padB}Z`;
+
+  const yt = niceTicks(lo, hi).map(v =>
+    `<line x1="${padL}" x2="${W - padR}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/>` +
+    `<text x="${W - padR + 10}" y="${y(v) + 4}">${nf0.format(v)}</text>`).join("");
+  const nx = Math.max(2, Math.floor((W - padL - padR) / 130));
+  const short = (t1 - t0) < 2 * 864e5;
+  const fmt = new Intl.DateTimeFormat(undefined, short ? { hour: "2-digit", minute: "2-digit" } : { month: "short", day: "numeric" });
+  let xt = "", prev = null;
+  for (let i = 0; i <= nx; i++) {
+    const t = t0 + (t1 - t0) * i / nx, label = fmt.format(t);
+    if (label === prev) continue;   // several ticks can fall on the same day
+    prev = label;
+    const anchor = i === 0 ? "start" : i === nx ? "end" : "middle";
+    xt += `<text x="${x(t)}" y="${H - 6}" text-anchor="${anchor}">${label}</text>`;
+  }
+  const base = y(pts[0].v);
+
+  svg.innerHTML = `
+    <defs><linearGradient id="fill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="${col}" stop-opacity=".28"/><stop offset="1" stop-color="${col}" stop-opacity="0"/>
+    </linearGradient></defs>
+    <g class="axis">${yt}${xt}</g>
+    <line x1="${padL}" x2="${W - padR}" y1="${base}" y2="${base}" stroke="var(--ink-3)" stroke-dasharray="2 4" opacity=".6"/>
+    <path d="${area}" fill="url(#fill)"/>
+    <path d="${line}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${x(t1)}" cy="${y(pts[pts.length - 1].v)}" r="4" fill="${col}" stroke="var(--panel)" stroke-width="2"/>
+    <g id="hover" style="display:none">
+      <line id="hx" y1="${padT}" y2="${H - padB}" stroke="var(--ink-3)"/>
+      <circle id="hc" r="5" fill="${col}" stroke="var(--panel)" stroke-width="2"/>
+    </g>
+    <rect x="${padL}" y="0" width="${W - padL - padR}" height="${H}" fill="transparent" id="hit"/>`;
+
+  const tip = $("tip"), hover = svg.querySelector("#hover");
+  const tfmt = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+  const hit = svg.querySelector("#hit");
+  hit.addEventListener("pointermove", e => {
+    const r = svg.getBoundingClientRect();
+    const mx = (e.clientX - r.left) * (W / r.width);
+    const t = t0 + (mx - padL) / (W - padL - padR) * (t1 - t0);
+    let p = pts[0];
+    for (const q of pts) if (Math.abs(q.t - t) < Math.abs(p.t - t)) p = q;
+    const px = x(p.t), py = y(p.v);
+    hover.style.display = "";
+    svg.querySelector("#hx").setAttribute("x1", px); svg.querySelector("#hx").setAttribute("x2", px);
+    svg.querySelector("#hc").setAttribute("cx", px); svg.querySelector("#hc").setAttribute("cy", py);
+    const d = p.v - pts[0].v;
+    tip.innerHTML = `<b>${money(p.v)}</b><span class="${tone(d)}">${signed(d)} (${pct(d / pts[0].v)})</span><br>` +
+                    `<span>${tfmt.format(p.t)} · ${p.src === "mark" ? "mark-to-market" : "liquidation"}</span>`;
+    tip.style.display = "block";
+    const left = px / W * r.width + 8;
+    tip.style.left = Math.min(left + 16, r.width - tip.offsetWidth - 8) + "px";
+    tip.style.top = Math.max(0, py / H * r.height - 60) + "px";
+  });
+  hit.addEventListener("pointerleave", () => { hover.style.display = "none"; tip.style.display = "none"; });
+}
+
+// ---------------------------------------------------------------- positions
+function renderPositions() {
+  const rows = [...(state?.positions || [])];
+  $("npos").textContent = rows.length ? rows.length : "";
+  if (!rows.length) {
+    const t = state?.tournament || {};
+    const msg = t.status === "draft" && t.startDate
+      ? `No open positions — trading opens ${new Date(t.startDate).toLocaleString()}`
+      : "No open positions";
+    $("rows").innerHTML = `<tr class="empty-row"><td colspan="10">${esc(msg)}</td></tr>`;
+    return;
+  }
+  rows.sort((a, b) => {
+    const A = a[sortKey], B = b[sortKey];
+    if (A == null) return 1; if (B == null) return -1;
+    const c = typeof A === "string" ? A.localeCompare(B) : A - B;
+    return sortAsc ? c : -c;
+  });
+  $("rows").innerHTML = rows.map(p => `
+    <tr>
+      <td class="mkt" title="${esc(p.title)}">${esc(p.title)}${p.option ? `<small>${esc(p.option)}</small>` : ""}</td>
+      <td><span class="side ${p.side}">${p.side.toUpperCase()}</span></td>
+      <td>${nf0.format(p.shares)}</td>
+      <td>${cents(p.avgCost)}</td>
+      <td>${cents(p.exitPrice)}${p.unfilled > 0 ? `<span class="warn" title="Book too thin: ${nf0.format(p.unfilled)} shares can't be sold now and count as 0">⚠</span>` : ""}</td>
+      <td class="muted">${cents(p.fairValue)}</td>
+      <td>${money(p.costBasis)}</td>
+      <td>${money(p.value)}</td>
+      <td class="pnl-cell ${tone(p.pnl)}">${signed(p.pnl)}</td>
+      <td class="pnl-cell ${tone(p.pnl)}">${pct(p.pnlPct)}</td>
+    </tr>`).join("");
+}
+
+document.querySelectorAll("th[data-k]").forEach(th => th.addEventListener("click", () => {
+  const k = th.dataset.k;
+  sortAsc = sortKey === k ? !sortAsc : (k === "title" || k === "side");
+  sortKey = k;
+  document.querySelectorAll("th").forEach(h => h.classList.remove("sorted", "asc"));
+  th.classList.add("sorted"); th.classList.toggle("asc", sortAsc);
+  renderPositions();
+}));
+
+$("ranges").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  range = b.dataset.r;
+  document.querySelectorAll("#ranges button").forEach(x => x.classList.toggle("on", x === b));
+  renderChart();
+});
+try { const r = localStorage.getItem("range"); if (r) document.querySelector(`#ranges [data-r="${r}"]`)?.click(); } catch {}
+$("ranges").addEventListener("click", () => { try { localStorage.setItem("range", range); } catch {} });
+
+// ---------------------------------------------------------------- polling
+async function poll() {
+  try {
+    const r = await fetch("/api/state", { cache: "no-store" });
+    if (r.ok) {
+      const s = await r.json();
+      state = s; lastOk = Date.now();
+      renderHeader(s); renderChart(); renderPositions();
+      $("error").style.display = s.error ? "block" : "none";
+      $("error").textContent = s.error ? "Last refresh failed, showing previous data: " + s.error : "";
+    }
+  } catch (e) { /* server down: the dot turns red below */ }
+  const age = (Date.now() - lastOk) / 1000;
+  $("dot").classList.toggle("stale", !lastOk || age > 60);
+  $("updated").textContent = state?.time ? "updated " + new Date(state.time).toLocaleTimeString() : "connecting…";
+}
+poll(); setInterval(poll, 5000);
+addEventListener("resize", () => state && renderChart());
+</script>
+</body>
+</html>
