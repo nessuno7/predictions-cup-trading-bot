@@ -3,6 +3,13 @@
 Ticket aperti. Fonti: `text-files/progress.md`, `text-files/ideas.txt`, `text-files/API-docs.md`.
 I ticket completati vengono spostati in CHANGELOG.md.
 
+## [TICKET-025] Rate limiter lato client per l'API Super Market
+- **Stato:** Da fare
+- **Priorità:** Alta
+- **Creato:** 2026-09-30
+- **Descrizione:** oggi `SuperMarket.request` reagisce solo dopo un 429 e poi dorme `Retry-After` (60 s) fino a 4 volte: un burst può bloccare tutti i thread, cancel compresi, per minuti. Serve un limiter condiviso che faccia aspettare le richieste prima del limite, con una riserva per i cancel.
+- **Note:** misure del 2026-09-30 (`GET /account`, una connessione keep-alive): **100 richieste per finestra fissa di 60 s**, la finestra parte dalla prima richiesta (non allineata al minuto) e si azzera tutta insieme: sbloccato a +60,2 s dall'inizio anche se il 429 diceva `Retry-After: 60` 40 s prima; seconda raffica di nuovo 100. Nessun header `X-RateLimit-*` sulle risposte 200. Limite per API key (docs §4), quindi dashboard, inventory, executor e bot si dividono lo stesso budget anche se girano in processi diversi. Da verificare dopo l'apertura: se gli ordini contano nello stesso budget (probabile), se gli endpoint hanno limiti diversi. Realtime: `POST /realtime/token` costa 1 richiesta ogni 3 h; **max 100 canali per connessione WebSocket** (`ChannelRateLimitReached: Too many channels` al 101°), quindi i 237 `market:{id}` non ci stanno in una connessione: usare `tournament:{id}` (joinato ok) o più connessioni. `market_batch` manda solo `bookDirty[]`, non il book: ogni refresh del book costa una REST.
+
 ## [TICKET-002] Verificare i parser sul live appena apre il torneo
 - **Stato:** Bloccato
 - **Priorità:** Alta
