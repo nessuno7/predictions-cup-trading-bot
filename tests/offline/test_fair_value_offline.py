@@ -152,3 +152,88 @@ def test_fair_value_keeps_a_state_per_exchange():
     assert set(fv.states) == {"959", "1077", "x"}
     assert sigmoid(fv.states["959"].x) == pytest.approx(0.60)
     assert not math.isnan(fv.states["1077"].P)
+
+
+# ---------------------------------------------------------------- microprice audit (TICKET-024)
+
+def micro_of(b):
+    return venue_observation(b, NOW, Params())[3]
+
+
+@pytest.mark.parametrize("bid_size, ask_size, expected", [
+    (100, 300, 0.41),  # more size on the ask -> leans toward the bid
+    (300, 100, 0.43),  # more size on the bid -> leans toward the ask
+    (100, 100, 0.42),  # equal sizes -> the mid
+])
+def test_microprice_weights_each_price_by_the_opposite_size(bid_size, ask_size, expected):
+    assert micro_of(book(0.40, 0.44, bid_size, ask_size)) == pytest.approx(expected)
+
+
+def test_kalshi_raw_book_to_microprice():
+    # Best YES bid 40¢ x 100, best NO bid 56¢ x 300 -> YES ask 0.44 x 300 -> 0.41.
+    ob = {"yes_dollars": [["0.3800", "999.00"], ["0.4000", "100.00"]],
+          "no_dollars": [["0.5000", "777.00"], ["0.5600", "300.00"]]}
+    b = kalshi_book(ob, NOW)
+    assert (b.bid, b.bid_size) == (0.40, 100.0)
+    assert b.ask == pytest.approx(0.44)
+    assert b.ask_size == 300.0  # the NO bid's size, not the YES bid's
+    assert micro_of(b) == pytest.approx(0.41)
+
+
+@pytest.mark.parametrize("order", [lambda xs: xs, lambda xs: xs[::-1]])
+def test_best_is_highest_bid_and_lowest_ask_whatever_the_api_order(order):
+    # Polymarket sends bids ascending and asks descending (best last); Kalshi sends
+    # both sides ascending. The parsers must not rely on either.
+    bids = [{"price": "0.38", "size": "50"}, {"price": "0.40", "size": "100"}]
+    asks = [{"price": "0.47", "size": "50"}, {"price": "0.44", "size": "300"}]
+    b = polymarket_book({"bids": order(bids), "asks": order(asks)}, NOW)
+    assert (b.bid, b.bid_size, b.ask, b.ask_size) == (0.40, 100.0, 0.44, 300.0)
+    k = kalshi_book({"yes_dollars": order([["0.38", "50"], ["0.40", "100"]]),
+                     "no_dollars": order([["0.53", "50"], ["0.56", "300"]])}, NOW)
+    assert (k.bid, k.bid_size, k.ask_size) == (0.40, 100.0, 300.0)
+    assert k.ask == pytest.approx(0.44)
+
+
+def test_prices_are_probabilities_not_cents():
+    # Both APIs send dollars ("0.4000"); a book in cents would fail 0 < bid < ask < 1.
+    assert venue_observation(book(40, 44), NOW, Params()) == "bad book"
+
+
+def test_zero_size_level_is_not_the_best():
+    # A level with no size is not a real quote: the next real one is the best.
+    b = polymarket_book({"bids": [{"price": "0.41", "size": "0"}, {"price": "0.40", "size": "100"}],
+                         "asks": [{"price": "0.44", "size": "300"}]}, NOW)
+    assert (b.bid, b.bid_size) == (0.40, 100.0)
+
+
+@pytest.mark.parametrize("raw", [
+    {"bids": [], "asks": [{"price": "0.44", "size": "300"}]},                 # empty bid side
+    {"bids": [{"price": "0.40", "size": "100"}], "asks": []},                 # empty ask side
+    {"bids": [{"price": "0.40", "size": "0"}], "asks": [{"price": "0.44", "size": "300"}]},  # zero size
+    {},                                                                       # nothing at all
+])
+def test_empty_or_zero_size_side_drops_the_venue(raw):
+    assert polymarket_book(raw, NOW) is None
+    # ...and the other venue still gives the estimate.
+    est = estimate([book(0.40, 0.44)], FilterState(), now=NOW)
+    assert est.fv_prob == pytest.approx(0.42, abs=1e-3)
+
+
+@pytest.mark.parametrize("bad, reason", [
+    (book(0.44, 0.40, venue="polymarket"), "bad book"),              # crossed
+    (book(0.42, 0.42, venue="polymarket"), "bad book"),              # locked
+    (book(0.40, 0.44, bid_size=0, venue="polymarket"), "bad book"),  # zero size that got through
+    (book(0.40, 0.44, ask_size=0, venue="polymarket"), "bad book"),
+])
+def test_crossed_locked_or_zero_size_book_is_dropped_not_crashed(bad, reason):
+    est = estimate([book(0.40, 0.44), bad], FilterState(), now=NOW)
+    assert est.diagnostics["venues"]["polymarket"] == {"dropped": reason}
+    assert est.fv_prob == pytest.approx(0.42, abs=1e-3)
+    alone = estimate([bad], FilterState(), now=NOW)
+    assert alone.fv_prob is None and alone.diagnostics["stale"]
+
+
+def test_crossed_kalshi_raw_book_is_dropped():
+    # YES bid 0.50 and NO bid 0.56 -> YES ask 0.44 < bid.
+    b = kalshi_book({"yes_dollars": [["0.50", "10"]], "no_dollars": [["0.56", "10"]]}, NOW)
+    assert venue_observation(b, NOW, Params()) == "bad book"

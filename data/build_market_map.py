@@ -276,6 +276,11 @@ def pick_polymarket_market(events, party, kalshi_candidate=""):
     return None, None, "; ".join(notes)
 
 
+def yes_token(mk):
+    """CLOB token id of the market's "Yes" outcome, matched by label, not position."""
+    tokens = dict(zip(json.loads(mk["outcomes"]), json.loads(mk["clobTokenIds"])))
+    return tokens["Yes"]
+
 def same_name(label, name):
     """'Sen. Dan Sullivan' / 'Xavier Becerra (D)' vs 'Xavier Becerra'."""
     clean = lambda s: re.sub(r"^(Sen|Rep|Gov)\. |\s*\([A-Z]\)$", "", s.strip()).lower()
@@ -340,7 +345,7 @@ def main():
             ev, mk, note = pick_polymarket_market(found, party, row["kalshi_candidate"])
             if ev:
                 row.update(polymarket_event=ev["slug"], polymarket_id=mk["id"],
-                           polymarket_token_yes=json.loads(mk["clobTokenIds"])[0],
+                           polymarket_token_yes=yes_token(mk),
                            polymarket_candidate=(mk.get("groupItemTitle") or "").strip())
             row["polymarket_note"] = note
         rows.append(row)

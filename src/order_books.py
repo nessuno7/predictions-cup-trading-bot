@@ -13,7 +13,9 @@ Every book is normalized to the YES side in probabilities [0, 1]:
     Polymarket: best bid / ask of the YES token's book.
 A venue whose book has an empty side is left out. Books are not cached: the fair
 value filter wants fresh ones and drops those older than its staleness limit.
-Run: python src/order_books.py  (prints every market)
+Run: python src/order_books.py          (prints every market)
+     python src/order_books.py 842      (spot-check one exchange: raw levels, the
+                                         parsed top, microprice, venue web pages)
 """
 import csv
 import json
@@ -154,7 +156,57 @@ class OrderBooks:
             return json.loads(resp.read().decode("utf-8"))
 
 
+def spot_check(exchange_id, ob=None):
+    """Print, per venue, the raw top levels as the API sends them, the parsed best
+    bid / ask with sizes and the microprice, to compare with the venue's website."""
+    from fair_value import Params, venue_observation  # here: fair_value imports this module
+
+    ob = ob or OrderBooks()
+    row = ob.by_exchange[str(exchange_id)]
+    print(f"exchange {exchange_id}: {row['title']}")
+    now = time.time()
+
+    ticker = row.get("kalshi_ticker")
+    if ticker:
+        raw = ob._get(f"{ob.kalshi_url}/markets/orderbooks?tickers={ticker}")["orderbooks"][0]
+        fp = raw.get("orderbook_fp") or {}
+        print(f"\n  Kalshi {ticker}  https://kalshi.com/markets/{ticker.split('-')[0].lower()}")
+        print(f"    raw yes_dollars (last 3, API order): {fp.get('yes_dollars', [])[-3:]}")
+        print(f"    raw no_dollars  (last 3, API order): {fp.get('no_dollars', [])[-3:]}")
+        _print_top(kalshi_book(fp, now, ob.window), now, venue_observation, Params())
+
+    token = row.get("polymarket_token_yes")
+    if token:
+        raw = ob._get(f"{ob.polymarket_url}/books", [{"token_id": token}])[0]
+        print(f"\n  Polymarket YES token ...{token[-8:]}  "
+              f"https://polymarket.com/event/{row['polymarket_event']}  ({row['polymarket_candidate']})")
+        print(f"    raw bids (last 3, API order): {[(l['price'], l['size']) for l in raw['bids'][-3:]]}")
+        print(f"    raw asks (last 3, API order): {[(l['price'], l['size']) for l in raw['asks'][-3:]]}")
+        _print_top(polymarket_book(raw, now, ob.window), now, venue_observation, Params())
+
+
+def _print_top(book, now, venue_observation, params):
+    if book is None:
+        print("    -> dropped: a side is empty")
+        return
+    print(f"    -> YES bid {book.bid:.4f} x {book.bid_size:,.2f}   "
+          f"YES ask {book.ask:.4f} x {book.ask_size:,.2f}")
+    obs = venue_observation(book, now, params)
+    if isinstance(obs, str):
+        print(f"    -> dropped: {obs}")
+        return
+    micro = obs[3]
+    print(f"    -> micro = ({book.bid:.4f}*{book.ask_size:,.2f} + {book.ask:.4f}*{book.bid_size:,.2f})"
+          f" / ({book.bid_size:,.2f} + {book.ask_size:,.2f}) = {micro:.4f}"
+          f"   (mid {(book.bid + book.ask) / 2:.4f})")
+
+
 if __name__ == "__main__":
+    import sys
+
+    if len(sys.argv) > 1:
+        spot_check(sys.argv[1])
+        sys.exit()
     ob = OrderBooks()
     books = ob.many(list(ob.by_exchange))
     print(f"{'exch':>5}  {'venue':<10} {'bid':>6} {'size':>9}  {'ask':>6} {'size':>9}  title")
