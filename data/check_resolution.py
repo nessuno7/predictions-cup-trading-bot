@@ -88,14 +88,10 @@ def check(r, node, ext):
     cd = node.get("contract_details") or {}
 
     if r["state"] in RUNOFF_STATES and not r["race"].endswith("control"):
-        issues.append("runoff: Georgia needs 50%+1, runoff 2026-12-01. The SIG Info text "
-                      "('which party wins', certified results) reads like the eventual "
-                      "winner, but the contract is tied to the General stage "
-                      "(raceStage General, its own stageId), whose certified result has no "
-                      "winner in a runoff. Kept excluded until SIG confirms; "
-                      "Kalshi/Polymarket follow the runoff winner")
-        km, pm = ("no" if has_k else km), ("no" if has_p else pm)
-        ek, ep = has_k, has_p
+        # Nicola, 2026-10-01: SIG pays the party that actually wins the seat, runoff
+        # included, like Kalshi / Polymarket (the API's raceStage "General" is not used)
+        issues.append("runoff: Georgia needs 50%+1, runoff 2026-12-01; SIG pays the "
+                      "eventual winner (confirmed by Nicola), same as Kalshi/Polymarket")
     if key in RCV:
         issues.append("RCV: final-round winner on all three (SIG waits for certified "
                       "results); only later (Maine ~1 week, Alaska ~2026-11-18)")
@@ -103,11 +99,9 @@ def check(r, node, ext):
         issues.append("slow count (California): resolution weeks after election day on all "
                       "venues; same winner")
     if r["race"] == "senate_control":
-        issues.append("50-50 Senate / independents: SIG 'party holding the majority of "
-                      "seats' vs Kalshi (President pro tempore) and Polymarket (VP breaks "
-                      "a 50-50 tie, caucusing independents counted); same result unless "
-                      "50-50 or decided by independents; settled manually on media calls")
-        km, pm = "partial", "partial"
+        issues.append("50-50 Senate / independents: SIG settles control as the media call it "
+                      "(confirmed by Nicola), same as Kalshi (President pro tempore) and "
+                      "Polymarket (VP tie-break, caucusing independents)")
     if r["race"] == "house_control":
         issues.append("manual settlement on media calls; Kalshi falls back to the Speaker on "
                       "2027-02-01, Polymarket counts caucusing independents")
