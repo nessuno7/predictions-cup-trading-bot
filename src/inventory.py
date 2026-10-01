@@ -74,6 +74,11 @@ log = logging.getLogger("supermarket.inventory")
 UNLIMITED = math.inf
 NATIONAL = "NATIONAL"   # set_limit(NATIONAL, E_MAX): cap on |E|, $ per point of national swing
 PENDING = "pending:"    # order_id prefix of add_pending() records
+# TICKET-059: a pending order is kept (counted as resting) while its request is in flight,
+# at most PENDING_MAX_AGE s, and for UNCERTAIN_TTL s after a reply that leaves its fate
+# unknown; a REST order that matches it takes its place.
+PENDING_MAX_AGE = 300.0
+UNCERTAIN_TTL = 120.0
 STATE_PATH = Path(__file__).resolve().parent / "files" / "inventory.pkl"
 STATE_VERSION = 1
 _DEFAULT = object()
@@ -99,6 +104,7 @@ class OrderRecord:
     verified: bool = False
     verified_at: Optional[float] = None
     created_at: float = field(default_factory=time.time)
+    uncertain_until: Optional[float] = None   # pending whose placement may have landed
 
     @property
     def remaining(self):
@@ -575,6 +581,17 @@ class InventoryManager:
 
     def on_report(self, report):
         kind, req = report.kind, report.request
+        if (kind == "rejected" and req is not None and req.op == "place"
+                and getattr(report.error, "uncertain", False)
+                and PENDING + req.request_id in self._orders):
+            rec = self._orders[PENDING + req.request_id]
+            rec.uncertain_until = time.time() + UNCERTAIN_TTL
+            log.warning("order outcome unknown (%s): %s %s %s on %s kept as pending for "
+                        "%.0f s; syncing", report.error.code, rec.action, rec.quantity,
+                        rec.side, rec.exchange_id, UNCERTAIN_TTL)
+            self.request_sync()
+            self.save()
+            return
         if req is not None and kind in ("accepted", "rejected"):
             self._orders.pop(PENDING + req.request_id, None)
         if kind == "accepted" and req is not None:
@@ -799,9 +816,19 @@ class InventoryManager:
             rec = self._orders.get(oid)
             if rec is None:
                 owner = self._executor.order_owner.get(oid) if self._executor else None
+                pend = self._match_pending(parsed)
+                if pend is not None:
+                    # the order of an in-flight / uncertain request: it replaces the pending
+                    del self._orders[pend.order_id]
+                    owner = owner or pend.bot_id
+                    if self._executor is not None and owner:
+                        self._executor._track(oid, owner, True)
                 rec = OrderRecord(**parsed, bot_id=owner, created_at=started)
                 self._orders[oid] = rec
-                discrepancies.append({"type": "order_missing_locally", "order_id": oid})
+                d = {"type": "order_missing_locally", "order_id": oid}
+                if pend is not None:
+                    d["matched_pending"] = pend.order_id
+                discrepancies.append(d)
             else:
                 if abs(rec.filled - parsed["filled"]) > 1e-9:
                     discrepancies.append({"type": "order_filled", "order_id": oid,
@@ -810,8 +837,17 @@ class InventoryManager:
                 rec.status = "open"
             rec.verified, rec.verified_at = True, now
 
+        for oid in [o for o in self._orders if o.startswith(PENDING)]:
+            rec = self._orders[oid]
+            until = getattr(rec, "uncertain_until", None)
+            if (until is not None and now > until) or now - rec.created_at > PENDING_MAX_AGE:
+                del self._orders[oid]
+                discrepancies.append({"type": "pending_expired", "order_id": oid})
         for rec in self._orders.values():
-            # Orders created after this sync began may not be in the snapshot yet.
+            # Orders created after this sync began may not be in the snapshot yet; pending
+            # records wait for their reply (TICKET-059).
+            if rec.order_id.startswith(PENDING):
+                continue
             if rec.is_open and rec.order_id not in rest_ids and rec.created_at < started:
                 rec.status = "closed"
                 discrepancies.append({"type": "order_not_open_on_rest", "order_id": rec.order_id})
@@ -828,6 +864,20 @@ class InventoryManager:
         self._maybe_write_csv(force=True)
         self.save()
         return discrepancies
+
+    def _match_pending(self, parsed):
+        """The oldest pending record with the same exchange, side, action, quantity and
+        limit as a REST order we don't know, or None."""
+        best = None
+        for rec in self._orders.values():
+            if (rec.order_id.startswith(PENDING) and rec.exchange_id == parsed["exchange_id"]
+                    and rec.side == parsed["side"] and rec.action == parsed["action"]
+                    and abs(rec.quantity - parsed["quantity"]) < 1e-9
+                    and rec.price is not None and parsed["price"] is not None
+                    and abs(rec.price - float(parsed["price"])) < 1e-9
+                    and (best is None or rec.created_at < best.created_at)):
+                best = rec
+        return best
 
     def _merge_costs(self, new_pos, rest_costs):
         """Cost per side: REST if it says, else our average cost x new shares, else the

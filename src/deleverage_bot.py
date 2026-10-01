@@ -79,15 +79,21 @@ class DeleverageBot(StrategyBot):
         if schedule_phase(now, self.cfg) == "closed":
             return sent
         excess = self.cap.excess(now)
-        orders, info = deleverage_plan(self.holdings(), excess, now, self.cfg)
-        self.last_plan = info
+        # TICKET-058: resting buys go first; positions are sold only for the part of the
+        # excess that cancelling every resting order could not free.
+        resting_cancels = self.resting_cancels(excess)
+        sell_excess = max(excess - self.cap.resting_collateral(), 0.0)
+        orders, info = deleverage_plan(self.holdings(), sell_excess, now, self.cfg)
+        self.last_plan = dict(info, excess=excess, resting_cancels=len(resting_cancels))
         if excess > 0:
-            log.info("committed %.0f above the cap %.0f by %.0f: %d sell order(s) planned, "
-                     "%.0f freed if filled, %.0f left", self.cap.committed(),
-                     self.cap.phase_limit(now), excess, len(orders), info["freed"], info["left"])
+            log.info("committed %.0f above the cap %.0f by %.0f: %d resting buy(s) to "
+                     "cancel, %d sell order(s) planned for %.0f, %.0f freed if filled, "
+                     "%.0f left", self.cap.committed(), self.cap.schedule_limit(now), excess,
+                     len(resting_cancels), len(orders), sell_excess, info["freed"],
+                     info["left"])
         want = {(o.exchange_id, o.side): o for o in orders}
         mine = [o for o in self.inv.orders(bot_id=self.bot_id)]
-        cancels, keep = [], set()
+        cancels, keep = list(resting_cancels), set()
         for o in mine:
             w = want.get((o.exchange_id, o.side))
             if (w is not None and o.price is not None and abs(o.price - w.price) < 1e-9
@@ -111,6 +117,23 @@ class DeleverageBot(StrategyBot):
         sent = self.send(cancels + places)
         await self.liquidity_step(now)
         return sent
+
+    def resting_cancels(self, excess):
+        """Cancels for other bots' resting buys, largest collateral first, until they free
+        `excess` (orders still on their way are left to their reply)."""
+        out, freed = [], 0.0
+        if excess <= 0:
+            return out
+        buys = sorted((o for o in self.inv.orders()
+                       if o.action == "buy" and o.bot_id != self.bot_id
+                       and not o.order_id.startswith(PENDING)),
+                      key=lambda o: -self.inv.order_collateral(o))
+        for o in buys:
+            if freed >= excess - 1e-9:
+                break
+            out.append(OrderRequest.cancel(self.bot_id, o.order_id))
+            freed += self.inv.order_collateral(o)
+        return out
 
     async def run(self, interval=None):
         await super().run(self.cfg["deleverage_seconds"] if interval is None else interval)

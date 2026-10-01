@@ -84,10 +84,11 @@ def write_stage(n, path=None):
 class Ramp:
     """Current stage for the bots. fixed: a stage that ignores the file (dry run, tests)."""
 
-    def __init__(self, path=None, fixed=None, cfg=None, clock=time.time):
+    def __init__(self, path=None, fixed=None, cfg=None, clock=time.time, pause_path=None):
         self.cfg = cfg or CONFIG["ramp"]
         self.path = Path(path) if path else stage_path(self.cfg)
         self.fixed = fixed
+        self.pause_path = Path(pause_path) if pause_path else None   # kill switch file
         self.clock = clock
         self._last = None
         # warm-up
@@ -104,9 +105,17 @@ class Ramp:
             self._last = n
         return stage_params(n, self.cfg)
 
+    def paused(self):
+        return self.pause_path is not None and self.pause_path.exists()
+
     def allows(self, bot_id):
         s = self.stage()
-        return s.orders and bot_id in s.bots
+        return s.orders and bot_id in s.bots and not self.paused()
+
+    def halted(self):
+        """No bot may place orders: pause file present or a stage without orders. Checked
+        again by the client right before a placement goes on the wire (TICKET-057)."""
+        return self.paused() or not self.stage().orders
 
     # ---- start-up warm-up
 

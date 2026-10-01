@@ -256,8 +256,10 @@ def build(args, limiter=None):
     arb = RelationshipArbBot(ex, inv, cap, tournament_id=real.tournament_id, limiter=lim)
     delev = DeleverageBot(ex, inv, cap, client=client, limiter=lim)
     # live: the stage file (only `--stage N` writes it); dry run: fixed, default 3
-    ramp = (ramp_mod.Ramp() if args.live
+    ramp = (ramp_mod.Ramp(pause_path=tb.PAUSE_PATH) if args.live
             else ramp_mod.Ramp(fixed=3 if args.stage is None else args.stage))
+    if args.live:
+        real.place_guard = lambda: not ramp.halted()   # TICKET-057
     for b in (bot, arb, delev):
         b.ramp = ramp
     start = tournament.get("startDate")

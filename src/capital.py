@@ -143,9 +143,16 @@ class CapitalManager:
         """Committed-capital cap in SUSQies now."""
         return self.cap_share(now) * self.cfg["starting_balance"]
 
+    def schedule_limit(self, now=None):
+        """The schedule's cap alone, without the go-live ramp's share_cap."""
+        now = self.clock() if now is None else now
+        return cap_share(now, self.cfg) * self.cfg["starting_balance"]
+
     def excess(self, now=None):
-        """Committed capital above the cap (0 if under it)."""
-        return max(self.committed() - self.phase_limit(now), 0.0)
+        """Committed capital above the schedule's cap (0 if under it). The go-live ramp's
+        share_cap only stops new buys (headroom); it never makes the bots sell what is
+        already held (TICKET-058)."""
+        return max(self.committed() - self.schedule_limit(now), 0.0)
 
     def schedule_text(self, now=None):
         now = self.clock() if now is None else now

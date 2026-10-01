@@ -101,6 +101,7 @@ class SuperMarket:
         # Default context for every call that accepts tournamentId. With an org key,
         # leaving this None silently targets the org's default tournament.
         self.tournament_id = tournament_id
+        self.place_guard = None   # () -> bool; False blocks new orders (cancels pass)
         self.timeout = timeout
         self.max_retries = max_retries
         url = urllib.parse.urlsplit(self.base_url)
@@ -174,6 +175,11 @@ class SuperMarket:
         for attempt in (0, 1):
             if pool is not None:
                 self.limiter.acquire(pool)
+            if (self.place_guard is not None and _is_placement(method, path)
+                    and not self.place_guard()):
+                # TICKET-057: a placement that waited for the limiter (or a retry) must not
+                # go out once trading is halted.
+                raise SuperMarketError(0, "HALTED", "trading halted: order not sent")
             conn = self._connection()
             reused = conn.sock is not None
             try:
@@ -659,6 +665,13 @@ def _check_price(price, action):
         raise ValueError(f"price {price} is off the 0.005 tick / [0.005, 0.995] range;"
                          " use round_price()")
     return snapped  # removes float noise such as 0.42000000000000004
+
+
+PLACEMENT_PATHS = ("/orders", "/orders/batch", "/orders/multi-leg")
+
+
+def _is_placement(method, path):
+    return method.upper() == "POST" and path.split("?", 1)[0] in PLACEMENT_PATHS
 
 
 def wire_price(price, side, action=None):

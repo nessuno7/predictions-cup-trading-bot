@@ -242,7 +242,10 @@ class Executor:
                         tournament_id=p.get("tournament_id"),
                         everything=p.get("everything", False)))
         except Exception as e:
-            self._reply(r, "rejected", data=getattr(e, "body", None), error=_as_error(e))
+            err = _as_error(e)
+            if r.op in ("place", "multi_leg"):
+                _mark_uncertain(err, e)
+            self._reply(r, "rejected", data=getattr(e, "body", None), error=err)
             return
         if r.op == "cancel":
             self.open_orders.discard(p["order_id"])
@@ -263,7 +266,7 @@ class Executor:
                                              idempotency_key=_new_id())
             error = None
         except Exception as e:
-            result, error = getattr(e, "body", None), _as_error(e)
+            result, error = getattr(e, "body", None), _mark_uncertain(_as_error(e), e)
 
         items = _split_batch_result(result, len(reqs))
         if items is None:
@@ -277,6 +280,7 @@ class Executor:
         for r, item in zip(reqs, items):
             item_error = _item_error(item)
             if item_error is not None:
+                _mark_uncertain(item_error)
                 self._reply(r, "rejected", item, error=item_error)
             else:
                 self._reply(r, "accepted", item)
@@ -435,6 +439,20 @@ def _as_error(e):
     if isinstance(e, SuperMarketError):
         return e
     return SuperMarketError(0, "CLIENT_ERROR", f"{type(e).__name__}: {e}")
+
+
+# The order may exist on the server even though the call failed: the idempotency lease was
+# still held (REQUEST_IN_FLIGHT, seen live with ~110 s replies), the status is unknown, a
+# 503 cut a batch short, or the connection died after sending (TICKET-059).
+UNCERTAIN_CODES = {"REQUEST_IN_FLIGHT", "ORDER_STATUS_UNKNOWN", "SERVICE_UNAVAILABLE"}
+
+
+def _mark_uncertain(err, exc=None):
+    """Set err.uncertain: True when a failed placement may still have reached the book."""
+    err.uncertain = bool(err.code in UNCERTAIN_CODES
+                         or getattr(err, "after_network_retry", False)
+                         or isinstance(exc, (OSError, TimeoutError)))
+    return err
 
 
 def _split_batch_result(result, n):
