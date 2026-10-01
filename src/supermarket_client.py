@@ -300,13 +300,18 @@ class SuperMarket:
         account balance is the key's DEFAULT tournament (or public cash for an unbound
         key); for another tournament use get_tournament(slug).
         """
-        col = self.get_collateral(tournament_id)
-        src = col.get("data", col) if isinstance(col, dict) else col
-        if isinstance(src, dict):
-            for key in ("available", "availableBalance", "availableCollateral",
-                        "freeCollateral", "cash", "balance"):
-                if isinstance(src.get(key), (int, float)):
-                    return src[key]
+        col = None
+        if getattr(self, "_collateral_has_cash", True):
+            col = self.get_collateral(tournament_id)
+            src = col.get("data", col) if isinstance(col, dict) else col
+            if isinstance(src, dict):
+                for key in ("available", "availableBalance", "availableCollateral",
+                            "freeCollateral", "cash", "balance"):
+                    if isinstance(src.get(key), (int, float)):
+                        return src[key]
+            # no cash field there: from now on go straight to GET /account (one sync
+            # request per cash refresh instead of two, TICKET-044)
+            self._collateral_has_cash = False
         balance = self.get_account().get("balance")
         return balance if isinstance(balance, (int, float)) else col
 

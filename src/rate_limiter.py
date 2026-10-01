@@ -84,6 +84,7 @@ class RateLimiter:
         cancel = cfg["cancel_reserve"] if cancel_reserve is None else cancel_reserve
         sync = cfg["sync_cap"] if sync_cap is None else sync_cap
         self.caps = {CANCEL: cancel, SYNC: sync, BOOKS: self.usable - cancel - sync}
+        self.sync_floor = min(cfg.get("sync_floor", 0), sync)
         if self.caps[BOOKS] <= 0:
             raise ValueError("cancel reserve + sync cap leave nothing for books / orders")
         self.clock, self._sleep = clock, sleep
@@ -139,7 +140,11 @@ class RateLimiter:
         if pool == CANCEL:
             if now < self.blocked_until:   # after a 429: only the cancel reserve
                 return max(min(self.caps[CANCEL] - used[CANCEL], left), 0)
-            return max(left, 0)            # reserve + borrow from the others
+            # reserve + borrow from the others, except the sync floor (TICKET-044): the
+            # REST sync must still get through when cancels are heavy
+            reserve_left = max(self.caps[CANCEL] - used[CANCEL], 0)
+            floor_left = max(self.sync_floor - used[SYNC], 0)
+            return max(min(left, max(reserve_left, left - floor_left)), 0)
         if now < self.blocked_until:
             return 0
         reserve_left = max(self.caps[CANCEL] - used[CANCEL], 0)

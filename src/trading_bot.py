@@ -190,6 +190,7 @@ class FairValueBot(StrategyBot):
         if books is not None and books.priority is None:
             books.priority = self.book_priority
         self.last_fv = {}               # exchange_id -> last blended fv seen
+        self.last_markets = {}          # exchange_id -> last MarketFV (book recorder)
         self._done = {}                 # exchange_id -> (fv, stale) when last processed
         self._carry = set()             # markets deferred by the budget
         self.stage = None               # ramp.Stage of the current loop (TICKET-043)
@@ -257,6 +258,7 @@ class FairValueBot(StrategyBot):
         self.inv.called = called
         self.factor.update_prices({e: m.fv for e, m in markets.items() if m.fv is not None})
         self.last_fv.update({e: m.fv for e, m in markets.items()})
+        self.last_markets.update(markets)
         if self.books is not None:
             refreshed = await asyncio.to_thread(self.books.refresh)
             todo = self.to_process(markets, refreshed)

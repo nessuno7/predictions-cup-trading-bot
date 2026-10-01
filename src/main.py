@@ -44,6 +44,7 @@ if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
 from arb_bot import RelationshipArbBot  # noqa: E402
+from book_recorder import BookRecorder  # noqa: E402
 from capital import CapitalManager  # noqa: E402
 from config import CONFIG  # noqa: E402
 from deleverage_bot import DeleverageBot  # noqa: E402
@@ -132,6 +133,10 @@ def build_state(app):
         "pnl": {"realized": inv.realized_pnl(), "unrealized": unrealized, "locked": locked},
         "positions": positions,
         "budget": lim.stats(),
+        "sync": {"interval": inv.sync_interval, "last_sync_at": inv.last_sync_at,
+                 "reasons": dict(inv.sync_reasons), "discrepant_syncs": inv.discrepant_syncs,
+                 "last_discrepancies": inv.last_discrepancies[:20]},
+        "recorder": app["recorder"].stats(),
         "books": {"requests": books.requests, "errors": books.errors,
                   "dirty": len(books.dirty), "known": len(books.books)},
         "fair_values": {e: fv for e, fv in bot.last_fv.items() if fv is not None},
@@ -215,7 +220,7 @@ def build(args, limiter=None):
     state = (inventory_mod.STATE_PATH if args.live
              else inventory_mod.STATE_PATH.with_name("inventory_dryrun.pkl"))
     inv = InventoryManager(client, tournament_id=real.tournament_id, slug=args.slug,
-                           sync_interval=30.0, state_path=state)
+                           state_path=state)     # sync interval: CONFIG["sync"] (TICKET-044)
     classes, unassigned = build_classes()
     apply_classes(inv, classes)
     inv.attach(ex)
@@ -232,7 +237,14 @@ def build(args, limiter=None):
             else ramp_mod.Ramp(fixed=3 if args.stage is None else args.stage))
     for b in (bot, arb, delev):
         b.ramp = ramp
-    app = {"ramp": ramp, "delev": delev, "limiter": lim, "real": real, "client": client, "executor": ex, "inventory": inv,
+    start = tournament.get("startDate")
+    try:
+        start_at = datetime.fromisoformat(str(start).replace("Z", "+00:00")).timestamp()
+    except ValueError:
+        start_at = None
+    recorder = BookRecorder(books, fvs, bot, inv, ids, limiter=lim,
+                            interval=CONFIG["recorder_seconds"], start_at=start_at)
+    app = {"recorder": recorder, "ramp": ramp, "delev": delev, "limiter": lim, "real": real, "client": client, "executor": ex, "inventory": inv,
            "capital": cap, "books": books, "bot": bot, "arb": arb, "factor": factor,
            "fvs": fvs, "titles": titles, "ids": ids, "live": args.live,
            "tournament": {k: tournament.get(k) for k in (
@@ -251,6 +263,8 @@ async def run(args):
     router = FeedRouter(loop)
     router.add(ex.feed_events.put_nowait, {"account", "resync"})
     router.add(books.on_event, {"market", "resync"})
+    # a WebSocket (re)connect / gap may have lost fills: confirm positions over REST now
+    router.add(lambda ev: inv.request_sync(urgent=True, reason="resync"), {"resync"})
     router.add(arb.on_event, arb.wants)
     feed = RealtimeFeed(app["client"], sink=router.sink)
     ex.feed = feed
@@ -262,7 +276,7 @@ async def run(args):
     tasks = [asyncio.create_task(c, name=n) for n, c in (
         ("executor", ex.run()), ("inventory", inv.run()), ("cash", cash_loop(app["capital"])),
         ("state", state_loop(app)), ("bot", bot.run(report=False)),
-        ("delev", app["delev"].run()))]
+        ("delev", app["delev"].run()), ("recorder", app["recorder"].run()))]
     if not args.no_arb:
         tasks.append(asyncio.create_task(arb.run(), name="arb"))
 
@@ -303,6 +317,10 @@ async def shutdown(app, tasks, feed, keep_orders=False):
         write_state(app)
     except Exception:
         log.exception("final state file not written")
+    try:
+        app["recorder"].flush()
+    except Exception:
+        log.exception("recorder: final flush failed")
     stats = app["limiter"].stats()
     log.info("final budget: %s", stats)
     print("budget use: total " + ", ".join(f"{p} {stats['total'][p]}" for p in POOLS)

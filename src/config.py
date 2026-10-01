@@ -93,6 +93,7 @@ CONFIG = {
         "window_seconds": 60.5,   # server resets ~60.2 s after the first request
         "cancel_reserve": 20,     # cancels: reserved, may borrow from the others
         "sync_cap": 10,           # positions / orders / balance / account / token
+        "sync_floor": 4,          # sync slots cancels may never borrow (TICKET-044)
         "warn_exhausted": (3, 5),  # warn if a pool ran dry in 3 of the last 5 windows
     },
     "books": {
@@ -104,6 +105,13 @@ CONFIG = {
         "edge_unit": 0.01,
         "requote_fv_move": 0.005,  # also process a market whose fv moved this much
     },
+    # REST sync (TICKET-044): live state comes from the WebSocket fills / order updates;
+    # REST confirms it every `interval`, at once after a WebSocket (re)connect / gap
+    # (resync), `discrepancy_recheck` s after a sync that found a discrepancy (once), and
+    # for other events (unknown order, fill during a sync, settlement) at most every
+    # `event_gap` s
+    "sync": {"interval": 60.0, "discrepancy_recheck": 5.0, "event_gap": 15.0},
+    "recorder_seconds": 60.0,     # book recorder snapshot interval (TICKET-045)
     "state_path": "src/files/bot_state.json",   # written by src/main.py, read by the dashboard
     "state_seconds": 30.0,
 

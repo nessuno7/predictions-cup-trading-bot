@@ -115,7 +115,7 @@ class OrderRecord:
 
 
 class InventoryManager:
-    def __init__(self, client, tournament_id=None, slug=None, sync_interval=30.0,
+    def __init__(self, client, tournament_id=None, slug=None, sync_interval=None,
                  default_limit=None, csv_path=None, state_path=_DEFAULT):
         """
         client:        SuperMarket (sync; called via asyncio.to_thread)
@@ -129,7 +129,10 @@ class InventoryManager:
         self.sm = client
         self.tournament_id = tournament_id
         self.slug = slug
-        self.sync_interval = sync_interval
+        scfg = CONFIG["sync"]
+        self.sync_interval = scfg["interval"] if sync_interval is None else sync_interval
+        self.event_gap = scfg["event_gap"]                    # soft requests: at most this often
+        self.discrepancy_recheck = scfg["discrepancy_recheck"]
         self.default_limit = default_limit
         self.csv_path = csv_path
 
@@ -151,6 +154,11 @@ class InventoryManager:
         self._syncing = False
         self._dirty_during_sync = False
         self._sync_wanted = None
+        self._urgent = self._soft = False
+        self._last_sync_mono = None
+        self.discrepant_syncs = 0    # consecutive syncs that found a discrepancy
+        self.sync_reasons = {}       # why syncs ran: {"interval": n, "resync": n, ...}
+        self._reason = "start"
         self._last_csv = 0.0
         self._executor = None
         self.factor = None           # factor_exposure.FactorModel (attach_factor)
@@ -702,23 +710,54 @@ class InventoryManager:
 
     # ------------------------------------------------------------------ REST sync
 
-    def request_sync(self):
+    def request_sync(self, urgent=False, reason="event"):
+        """Ask for a REST sync. urgent (WebSocket reconnect / gap): as soon as possible;
+        otherwise at most every event_gap s, so a busy trading period can't turn into a
+        stream of syncs (TICKET-044)."""
+        if urgent:
+            self._urgent = True
+        else:
+            self._soft = True
+        if urgent or self._reason in ("interval", None):
+            self._reason = reason
         if self._sync_wanted is not None:
             self._sync_wanted.set()
 
     async def run(self, min_gap=1.0):
-        """Sync now, then every sync_interval or when something asks for it."""
+        """Sync now, then every sync_interval, `discrepancy_recheck` s after a sync with a
+        discrepancy (once), at once on an urgent request, and at most every event_gap s
+        on other requests."""
         self._sync_wanted = asyncio.Event()
+        recheck = False
         while True:
+            self._urgent = self._soft = False
+            reason, self._reason = self._reason, "interval"
+            self.sync_reasons[reason] = self.sync_reasons.get(reason, 0) + 1
+            self._last_sync_mono = time.monotonic()
             try:
-                await self.sync()
+                found = await self.sync()
             except Exception as e:
                 log.warning("inventory sync failed: %s", e)
-            try:
-                await asyncio.wait_for(self._sync_wanted.wait(), self.sync_interval)
-            except asyncio.TimeoutError:
-                pass
-            self._sync_wanted.clear()
+                found = None
+            self.discrepant_syncs = self.discrepant_syncs + 1 if found else 0
+            next_at = self._last_sync_mono + self.sync_interval
+            if found and not recheck:     # confirm a discrepancy soon, once
+                recheck = True
+                next_at = self._last_sync_mono + self.discrepancy_recheck
+                self._reason = "discrepancy"
+            else:
+                recheck = False
+            while not self._urgent:
+                if self._soft:
+                    next_at = min(next_at, self._last_sync_mono + self.event_gap)
+                left = next_at - time.monotonic()
+                if left <= 0:
+                    break
+                try:
+                    await asyncio.wait_for(self._sync_wanted.wait(), left)
+                except asyncio.TimeoutError:
+                    pass
+                self._sync_wanted.clear()
             await asyncio.sleep(min_gap)  # coalesce bursts of requests
 
     async def sync(self):
@@ -780,7 +819,9 @@ class InventoryManager:
             log.info("inventory discrepancy: %s", d)
         self._log_national("sync")
         if self._dirty_during_sync:
-            self.request_sync()  # a fill landed mid-sync; the snapshot may predate it
+            # a fill landed mid-sync; the snapshot may predate it (soft: under heavy
+            # trading this would otherwise chain syncs back to back)
+            self.request_sync(reason="fill_during_sync")
         self._maybe_write_csv(force=True)
         self.save()
         return discrepancies

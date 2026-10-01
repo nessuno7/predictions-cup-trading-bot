@@ -55,7 +55,7 @@ def test_window_starts_at_first_request_and_resets_all_at_once():
     assert lim.available(BOOKS) == 0
     assert lim.wait_time(BOOKS) == pytest.approx(0.01)
     clock.t = 110.0 + CONFIG["rate_limit"]["window_seconds"]
-    assert lim.available(BOOKS) == 65 and lim.available(CANCEL) == 95
+    assert lim.available(BOOKS) == 65 and lim.available(CANCEL) == 91   # 95 - sync floor 4
     assert lim.history[-1]["used"][BOOKS] == 65 and BOOKS in lim.history[-1]["exhausted"]
 
 
@@ -86,12 +86,32 @@ def test_cancels_borrow_what_the_others_leave():
     lim, _ = limiter()
     for _ in range(30):
         lim.try_acquire(BOOKS)
-    assert lim.available(CANCEL) == 65          # 95 - 30
+    assert lim.available(CANCEL) == 61          # 95 - 30 - sync floor 4
     for _ in range(40):                         # reserve 20 + 20 borrowed
         assert lim.try_acquire(CANCEL)
     # 25 left in the window; the cancel reserve is spent, so books get all of it
     assert lim.available(BOOKS) == 25
     assert lim.available(SYNC) == 10
+
+
+def test_cancels_never_borrow_the_sync_floor():
+    # TICKET-044: however heavy the cancels, one REST sync (positions + orders + cash)
+    # still fits in the window
+    lim, _ = limiter()
+    n = 0
+    while lim.try_acquire(CANCEL):
+        n += 1
+    assert n == 91 and lim.available(SYNC) == 4
+    for _ in range(4):
+        assert lim.try_acquire(SYNC)
+    assert not lim.try_acquire(SYNC) and not lim.try_acquire(CANCEL)
+
+
+def test_cancel_reserve_is_kept_even_when_sync_is_idle():
+    lim, _ = limiter()
+    for _ in range(65):
+        lim.try_acquire(BOOKS)
+    assert lim.available(CANCEL) == 26           # 30 left - unused sync floor 4 >= reserve 20
 
 
 def test_borrowed_cancels_shrink_the_others_but_never_past_95():
@@ -298,7 +318,7 @@ def test_fits_counts_what_cancels_borrow():
     lim, _ = limiter()
     for _ in range(55):
         lim.try_acquire(BOOKS)
-    assert lim.available(BOOKS) == 10 and lim.available(CANCEL) == 40
+    assert lim.available(BOOKS) == 10 and lim.available(CANCEL) == 36   # 40 - sync floor
     assert lim.fits(cancel=20, books=10)
     assert lim.fits(cancel=21, books=10)        # the 21st borrows from the idle sync pool
     assert not lim.fits(cancel=21, sync=10, books=10)   # ... which then lacks one

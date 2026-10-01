@@ -75,6 +75,7 @@ class SigBooks:
         self.dirty = {e: 0.0 for e in self.ids}   # ex -> time it was flagged
         self.requests = 0
         self.errors = 0
+        self._absorbed = set()        # refreshed by someone else (book recorder)
 
     # ---- inputs
 
@@ -141,9 +142,25 @@ class SigBooks:
 
     # ---- refresh
 
+    def absorb(self, got, started):
+        """Books fetched by someone else (the recorder, TICKET-045): store them as a
+        refresh, so the next refresh() reports the changed ones and skips them."""
+        for e, book in got.items():
+            e = str(e)
+            if e not in self.dirty and e not in self.refreshed_at and e not in self.ids:
+                continue
+            changed = self.books.get(e) != book
+            self.books[e] = book
+            self.refreshed_at[e] = started
+            if self.dirty.get(e, 0.0) <= started:
+                self.dirty.pop(e, None)
+            if changed:
+                self._absorbed.add(e)
+
     def refresh(self, now=None):
-        """Fetch the planned chunks; returns the set of exchange ids refreshed."""
-        done = set()
+        """Fetch the planned chunks; returns the set of exchange ids refreshed (plus those
+        the recorder refreshed with a changed book since the last call)."""
+        done, self._absorbed = set(self._absorbed), set()
         for chunk in self.plan(now):
             started = self.clock()
             try:

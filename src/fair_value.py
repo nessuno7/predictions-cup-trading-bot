@@ -162,6 +162,8 @@ class FairValue:
         self.books = books or OrderBooks()
         self.params = params or Params()
         self.states = {}  # exchange_id -> FilterState
+        self.last_books = {}       # exchange_id -> [VenueBook] of the last estimates() call
+        self.last_estimates = {}   # exchange_id -> Estimate
 
     def estimate(self, exchange_id):
         return self.estimates([exchange_id])[str(exchange_id)]
@@ -173,6 +175,8 @@ class FairValue:
         for e in map(str, exchange_ids):
             state = self.states.setdefault(e, FilterState())
             out[e] = estimate(books.get(e, []), state, params=self.params)
+        self.last_books.update(books)      # raw venue books, for the recorder (TICKET-045)
+        self.last_estimates.update(out)
         return out
 
     def __call__(self, exchange_id):

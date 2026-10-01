@@ -10,17 +10,6 @@ I ticket completati vengono spostati in CHANGELOG.md.
 - **Descrizione:** creare un repo GitHub PRIVATO, aggiungerlo come remote e fare push di tutti i commit; `.gitignore` deve escludere chiavi API, `.env`, inventory `*.pkl`, log e il `.npz` grande.
 - **Note:** `.gitignore` fatto. `gh` non è installato: serve l'URL di un remote da Nicola. La storia git è già pulita (nessuna chiave, pkl, npz o log mai committati).
 
-## [TICKET-044] Pool sync: WebSocket per lo stato live, REST ogni 60 s
-- **Stato:** Da fare
-- **Priorità:** Alta
-- **Creato:** 2026-10-01
-- **Descrizione:** nel dry run il pool sync usava 6–9 richieste su 10 a finestra da fermo. Stato live dai fill / order update WebSocket, sync REST ogni 60 s invece di 30 s (subito dopo una disconnessione WebSocket o una discrepanza), la sync non deve mai restare senza budget quando il trading aumenta. Riportare il nuovo uso da fermo.
-
-## [TICKET-045] Recorder dei book SIG e dei fair value
-- **Stato:** Da fare
-- **Priorità:** Alta
-- **Creato:** 2026-10-01
-- **Descrizione:** recorder leggero nel processo main, dentro il budget books: ogni 60 s salva best bid/ask SIG (da `GET /exchanges/prices`) e i fair value esterni in `src/files/snapshots/YYYY-MM-DD.parquet`. Parte dall'apertura. Serve a TICKET-023 parte 2.
 
 ## [TICKET-037] Watchdog dei task in main
 - **Stato:** Da fare
