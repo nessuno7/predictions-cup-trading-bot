@@ -5,7 +5,9 @@ Inventory is in YES-equivalent shares per contract (exchange):
     buy YES +q | sell YES -q | buy NO -q | sell NO +q
 
 Contracts are grouped into relationship classes whose risk adds up, each member with a
-sign (+1 if its YES means the same thing for the class, -1 if the opposite). The hard cap
+sign (+1 if its YES means the same thing for the class, -1 if the opposite, 0 if it
+doesn't net with the others: an Independent in a D / R race). A sign-0 member is capped
+alone with the class limit, but its capital counts toward the class capital cap. The hard cap
 from text-files/ideas.txt is applied per class (and optionally per contract):
 
     abs(class_inventory + resting + proposed_fill) <= MAX_POSITION
@@ -150,11 +152,12 @@ class InventoryManager:
     # ------------------------------------------------------------------ config
 
     def assign_class(self, name, members):
-        """members: {exchange_id: +1 | -1}. A contract belongs to at most one class."""
+        """members: {exchange_id: +1 | -1 | 0}. A contract belongs to at most one class.
+        Sign 0: in the class for its capital cap, not for netting (relationship_classes)."""
         for ex, sign in members.items():
             ex = str(ex)
-            if sign not in (1, -1):
-                raise ValueError(f"sign for {ex} must be +1 or -1")
+            if sign not in (1, -1, 0):
+                raise ValueError(f"sign for {ex} must be +1, -1 or 0")
             old = self._class_of.get(ex)
             if old and old != name:
                 log.warning("contract %s moved from class %s to %s", ex, old, name)
@@ -336,10 +339,12 @@ class InventoryManager:
                 buckets.setdefault(key, {"members": self._members[cls],
                                          "limit": self._limit_for(cls), "delta": 0.0})
                 buckets[key]["delta"] += self._members[cls][ex] * d
-                if ex in self.limits:  # explicit per-contract cap on a classed contract
+                if ex in self.limits or self._members[cls][ex] == 0:
+                    # explicit per-contract cap, or a sign-0 member capped on its own
                     ckey = ("contract", ex)
                     buckets.setdefault(ckey, {"members": {ex: 1},
-                                              "limit": self.limits[ex], "delta": 0.0})
+                                              "limit": self.limits.get(ex, self._limit_for(cls)),
+                                              "delta": 0.0})
                     buckets[ckey]["delta"] += d
             else:  # unclassed contract is its own class
                 key = ("class", ex)

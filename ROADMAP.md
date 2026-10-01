@@ -66,11 +66,11 @@ I ticket completati vengono spostati in CHANGELOG.md.
 - **Descrizione:** studiare i mercati equivalenti (governatore, senato, distretti D/R) su Kalshi e Polymarket e creare un riferimento di fair value via API. In aggiunta, stimare il fair value dai dati correnti e da un'EDA sui prezzi passati (`get_price_history`). Trovare un modo per avere i dati in tempo reale.
 
 ## [TICKET-008] Classi di relazione automatiche da GET /relationships
-- **Stato:** Da fare
+- **Stato:** Bloccato
 - **Priorità:** Media
 - **Creato:** 2026-09-30
 - **Descrizione:** costruire le classi di `InventoryManager` (con segni ±1) dalle relazioni dell'API invece di `assign_class` a mano.
-- **Note:** serve prima vedere il formato reale della risposta. Il cap di capitale per classe (TICKET-033, 8.000 / 12.000) usa queste classi: finché non sono assegnate ogni contratto è una classe a sé e il cap vale per contratto.
+- **Note:** serve prima vedere il formato reale della risposta (TICKET-002). Il cap di capitale per classe (TICKET-033, 8.000 / 12.000) usa queste classi. Soluzione provvisoria fatta il 2026-10-01: `src/relationship_classes.py` costruisce le classi dalla mappa dei mercati (una classe per gara: D +1, R −1, Independent 0 = niente netting ma capitale nel cap di classe), 117 classi, nessun mercato non assegnato. Resta: sostituirla (o confrontarla) con `GET /relationships` quando il formato è verificato.
 
 ## [TICKET-009] Wrapper per gli endpoint mancanti
 - **Stato:** Da fare
