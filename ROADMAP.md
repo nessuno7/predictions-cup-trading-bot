@@ -3,13 +3,6 @@
 Ticket aperti. Fonti: `text-files/progress.md`, `text-files/ideas.txt`, `text-files/API-docs.md`.
 I ticket completati vengono spostati in CHANGELOG.md.
 
-## [TICKET-056] Prezzo degli ordini NO: il server lo legge come prezzo della quota NO
-- **Stato:** In corso
-- **Priorità:** Alta
-- **Creato:** 2026-10-01
-- **Descrizione:** nei test live del 2026-10-01 un buy NO a 0,995 (inteso come prezzo YES, NO a 0,005) è stato eseguito a 0,99 e 0,995 su 1077: il campo `price` di un ordine NO è il prezzo per quota NO, contrariamente ai docs. Anche il `price` dei fill NO e `entryPrice` dei lot NO sono prezzi NO. Convertire al confine API (`_order_body`, fill, `priceLimit`) così che il resto del bot resti in prezzi YES. Bloccante per il live.
-- **Note:** 3 quote NO comprate per errore su 1077 (costo 2,98). C'è anche un fill di 14 YES su 1066 a 0,69 alle 16:05:31 non fatto dai test.
-
 ## [TICKET-041] Backup: repo GitHub privato come remote
 - **Stato:** Bloccato
 - **Priorità:** Alta
