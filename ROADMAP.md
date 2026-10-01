@@ -22,7 +22,7 @@ I ticket completati vengono spostati in CHANGELOG.md.
 - **Priorità:** Alta
 - **Creato:** 2026-09-30
 - **Descrizione:** eseguire `SUPERMARKET_LIVE_TRADING=1 python -m pytest -m trading` e sistemare i parser che falliscono. Da verificare: risposta batch in caso di successo (dove sta `orderId`), `orderId` nei fill/order update WebSocket e valori di `status`, un order id per gamba nelle multi-leg, nomi dei campi di posizioni/ordini usati da `InventoryManager.sync()`, nome evento del canale relationship-violation, oggetto `delivery` nei broadcast, segno di `quantity` su posizioni e fill, `priceLimit` sugli ordini.
-- **Note:** il torneo `midterm-elections` è `draft` fino al 2026-10-01 16:00 UTC; prima ogni ordine dà `403 "Tournament has not started yet"`. Nuovi campi isolati da verificare (TICKET-033): `position_cost()` in `src/supermarket_client.py` legge `costBasis` / `avgCost` (avgCost di una posizione NO è prezzo YES o NO?); `CONFIG["cash_excludes_resting"]`: se il saldo di `get_available_balance()` esclude già il collaterale degli ordini resting, metterlo a True. Il costo dai fill usa il nostro prezzo limite, non il prezzo del fill.
+- **Note:** il torneo `midterm-elections` è `draft` fino al 2026-10-01 16:00 UTC; prima ogni ordine dà `403 "Tournament has not started yet"`. Nuovi campi isolati da verificare (TICKET-033): `position_cost()` in `src/supermarket_client.py` legge `costBasis` / `avgCost` (avgCost di una posizione NO è prezzo YES o NO?); `CONFIG["cash_excludes_resting"]`: se il saldo di `get_available_balance()` esclude già il collaterale degli ordini resting, metterlo a True. Il costo dai fill usa il nostro prezzo limite, non il prezzo del fill. Bot di arbitraggio (TICKET-004): `src/arb_bot.py` è solo uno scheletro, `VIOLATION_EVENT` e `legs_from_violation()` restano da scrivere quando si vedono nome evento e payload delle violazioni.
 
 ## [TICKET-003] Controllo "già in profitto": cost basis e mark-to-market
 - **Stato:** Da fare
@@ -30,13 +30,6 @@ I ticket completati vengono spostati in CHANGELOG.md.
 - **Creato:** 2026-09-30
 - **Descrizione:** per ogni contratto tenere quote e costo totale pagato (YES e NO separati), aggiornarli a ogni fill (sulle vendite togliere il costo in proporzione alle quote vendute, non il ricavato) e calcolare: P&L realizzato, P&L non realizzato valutato al best bid, profitto bloccato dalle coppie YES+NO (pagano 1$). Segnalare le posizioni già in profitto al netto delle fee. Da `ideas.txt`: "bought 0.50$ share, now at 0.60$".
 - **Note:** `Position` (API-docs §schemi) ha già `avgCost`, `costBasis`, `currentPrice`, `unrealizedPnl` e `lots {side, quantity, entryPrice}`: `sync()` può leggere il costo da lì invece di perderlo. `quantity` è netto (+YES/−NO), quindi verificare se l'exchange compensa YES e NO da solo. `_apply_fill` oggi scarta il prezzo del fill.
-
-## [TICKET-004] Strategy bot: classe base + bot di arbitraggio sulle relazioni
-- **Stato:** Da fare
-- **Priorità:** Alta
-- **Creato:** 2026-09-30
-- **Descrizione:** classe base per i bot (legge dati REST, crea `OrderRequest` con tutti i dati per la chiamata, attende la risposta dell'executor per decidere il passo dopo). Primo bot: reagisce alle violazioni di relazione, chiama `max_exposure` e invia.
-- **Note:** l'executor inoltra solo ordini, non dati di mercato né violazioni: o il bot usa un suo `RealtimeFeed`, o si aggiunge quel routing.
 
 ## [TICKET-005] Script main
 - **Stato:** Da fare

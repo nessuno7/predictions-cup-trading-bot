@@ -42,7 +42,8 @@ from capital import Candidate, Resting, edge_per_capital, order_capital
 from config import CONFIG
 from executor import BATCH_LIMIT, OrderRequest
 from inventory import NATIONAL, PENDING
-from rate_limiter import BOOKS, CANCEL
+from rate_limiter import CANCEL
+from strategy_bot import StrategyBot
 
 log = logging.getLogger("supermarket.bot")
 
@@ -165,35 +166,32 @@ def resume(path=PAUSE_PATH):
 
 # ---------------------------------------------------------------------- bot
 
-class TradingBot:
-    """One loop over the markets: fair values -> reservation prices -> orders.
+class FairValueBot(StrategyBot):
+    """One loop over the markets: fair values -> reservation prices -> orders (TICKET-004:
+    the fair-value strategy on the StrategyBot base; TradingBot is the same class).
 
     fvs: fair_value.BlendedFairValue; factor: factor_exposure.FactorModel (the one attached
-    to `inventory`); sig_book(exchange_id) -> (best bid, best ask) YES on Super Market, None
-    for an empty side (default: client.get_best_bid_ask, one REST call per market:
-    TICKET-025 rate limit)."""
+    to `inventory`); books: sig_books.SigBooks + limiter for the budget-aware loop
+    (TICKET-025). Without books, sig_book(exchange_id) -> (best bid, best ask) per market
+    (default client.get_best_bid_ask: one REST call per market, tests / tools only)."""
 
     def __init__(self, executor, inventory, capital, fvs, factor, exchange_ids,
                  sig_book=None, bot_id="mm", config=None, clock=time.time,
                  pause_path=PAUSE_PATH, books=None, limiter=None):
-        self.ex, self.inv, self.cap, self.fvs, self.factor = executor, inventory, capital, fvs, factor
+        super().__init__(bot_id, executor, inventory, capital, limiter, clock)
+        self.fvs, self.factor = fvs, factor
         self.ids = [str(e) for e in exchange_ids]
         self.cfg = dict(CONFIG, **(config or {}))
         self.sig_book = sig_book or (lambda e: executor.sm.get_best_bid_ask(e))
-        self.bot_id = bot_id
-        self.clock = clock
         self.pause_path = pause_path
         self.paused = False
         self.closed = False
         self.books = books              # sig_books.SigBooks: budget-aware book source
-        self.limiter = limiter          # rate_limiter.RateLimiter shared with the client
         if books is not None and books.priority is None:
             books.priority = self.book_priority
         self.last_fv = {}               # exchange_id -> last blended fv seen
         self._done = {}                 # exchange_id -> (fv, stale) when last processed
         self._carry = set()             # markets deferred by the budget
-        self._last_loop = None
-        self.inbox = executor.register(bot_id)
         factor.gamma = self.cfg["gamma"]
         inventory.attach_factor(factor)
         inventory.set_limit(NATIONAL, self.cfg["national_limit"])
@@ -231,16 +229,10 @@ class TradingBot:
 
     # ---- loop
 
-    async def run(self):
+    async def run(self, interval=None):
+        """Loop: step, wait for the executor's replies to what it sent, sleep."""
         self.startup_report()
-        while True:
-            try:
-                await self.step()
-            except Exception:
-                log.exception("trading loop step failed")
-            while not self.inbox.empty():   # reports are tracked by the inventory listener
-                self.inbox.get_nowait()
-            await asyncio.sleep(self.cfg["loop_seconds"])
+        await super().run(self.cfg["loop_seconds"] if interval is None else interval)
 
     async def step(self, now=None):
         """One pass. Returns the OrderRequests sent."""
@@ -262,10 +254,8 @@ class TradingBot:
         self.factor.update_prices({e: m.fv for e, m in markets.items() if m.fv is not None})
         self.last_fv.update({e: m.fv for e, m in markets.items()})
         if self.books is not None:
-            started = self.books.clock()
-            await asyncio.to_thread(self.books.refresh)
-            todo = self.to_process(markets, self._last_loop)
-            self._last_loop = started
+            refreshed = await asyncio.to_thread(self.books.refresh)
+            todo = self.to_process(markets, refreshed)
             books = {e: self.books.get(e) for e in todo}
             return self.decide({e: markets[e] for e in todo}, books, night, now)
         books = {}
@@ -281,18 +271,15 @@ class TradingBot:
         edge = abs(fv - mid) if fv is not None and mid is not None else None
         return abs(self.inv.inventory(e)), len(self.inv.orders(e)), edge
 
-    def to_process(self, markets, since):
-        """Markets to process this loop: book refreshed since `since`, fv moved by
-        requote_fv_move or changed state since last processed, or deferred last loop."""
+    def to_process(self, markets, refreshed):
+        """Markets to process this loop: book refreshed in this loop (`refreshed`), fv
+        moved by requote_fv_move or changed state since last processed, or deferred last
+        loop."""
         move = CONFIG["books"]["requote_fv_move"]
-        out = set(self._carry)
+        out = set(self._carry) | set(refreshed)
         for e, m in markets.items():
-            t = self.books.refreshed_at.get(e)
-            if t is None:
-                continue     # no SIG book yet: wait for it
-            if since is None or t >= since:
-                out.add(e)
-                continue
+            if e in out or e not in self.books.refreshed_at:
+                continue     # already in, or no SIG book yet: wait for it
             done = self._done.get(e)
             if done is None or done[1] != m.stale or (done[0] is None) != (m.fv is None):
                 out.add(e)
@@ -420,6 +407,9 @@ class TradingBot:
         for r in requests:
             self.ex.submit_nowait(r)
         return requests
+
+
+TradingBot = FairValueBot
 
 
 def _edge(r, o):
