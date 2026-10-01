@@ -10,12 +10,12 @@ I ticket completati vengono spostati in CHANGELOG.md.
 - **Descrizione:** la simulazione ora ha un errore di stato condiviso (sd 3,7) oltre a quello nazionale; l'approssimazione a un fattore di `reservation_price` (usata quando si tengono contratti non House) non lo vede, e per distretti dello stesso stato sbaglia r fino a ~0,0014 contro penalità di ~0,002. Aggiungere un termine di stato (C_ij += cov di stato per distretti dello stesso stato) o usare la covarianza simulata per la parte House anche con posizioni miste.
 - **Note:** con sole posizioni House si usa già la covarianza simulata, quindi oggi il problema riguarda solo portafogli misti. Test 6b confronta solo coppie di stati diversi.
 
-## [TICKET-025] Rate limiter lato client per l'API Super Market
+## [TICKET-035] Calendario del capitale e deleveraging pre-elezioni
 - **Stato:** Da fare
 - **Priorità:** Alta
-- **Creato:** 2026-09-30
-- **Descrizione:** oggi `SuperMarket.request` reagisce solo dopo un 429 e poi dorme `Retry-After` (60 s) fino a 4 volte: un burst può bloccare tutti i thread, cancel compresi, per minuti. Serve un limiter condiviso che faccia aspettare le richieste prima del limite, con una riserva per i cancel.
-- **Note:** misure del 2026-09-30 (`GET /account`, una connessione keep-alive): **100 richieste per finestra fissa di 60 s**, la finestra parte dalla prima richiesta (non allineata al minuto) e si azzera tutta insieme: sbloccato a +60,2 s dall'inizio anche se il 429 diceva `Retry-After: 60` 40 s prima; seconda raffica di nuovo 100. Nessun header `X-RateLimit-*` sulle risposte 200. Limite per API key (docs §4), quindi dashboard, inventory, executor e bot si dividono lo stesso budget anche se girano in processi diversi. Da verificare dopo l'apertura: se gli ordini contano nello stesso budget (probabile), se gli endpoint hanno limiti diversi. Realtime: `POST /realtime/token` costa 1 richiesta ogni 3 h; **max 100 canali per connessione WebSocket** (`ChannelRateLimitReached: Too many channels` al 101°), quindi i 237 `market:{id}` non ci stanno in una connessione: usare `tournament:{id}` (joinato ok) o più connessioni. `market_batch` manda solo `bookDirty[]`, non il book: ogni refresh del book costa una REST.
+- **Creato:** 2026-10-01
+- **Descrizione:** in `src/capital.py` sostituire i limiti fissi per fase con un cap sul capitale impegnato che dipende dal tempo (80% fino al 1/11 00:00 ET, poi lineare fino al 60% alle 18:00 ET del 3/11, 95% fino alla chiusura delle 12:00 ET del 4/11; sempre 5.000 liberi). Quando l'impegnato supera il cap: vendere prima le posizioni convergenti in utile, poi quelle con meno edge residuo per SUSQie, con limit al reservation price senza attraversare lo spread; solo nelle ultime 6 ore prima delle 18:00 ET del 3/11 attraversare con slippage massimo 0,02 dal fv. Mai vendere per liberare cash una posizione con edge residuo per SUSQie sopra la mediana (log se blocca). Check giornaliero di liquidità (quanto si vende entro 0,02 dal fv con la profondità SIG) con warning se non basta per il calendario.
+- **Note:** dipende da TICKET-003 (`remaining_edge`, `converged`, P&L non realizzato).
 
 ## [TICKET-002] Verificare i parser sul live appena apre il torneo
 - **Stato:** Bloccato
@@ -43,7 +43,7 @@ I ticket completati vengono spostati in CHANGELOG.md.
 - **Priorità:** Media
 - **Creato:** 2026-09-30
 - **Descrizione:** script che collega client, executor, inventory, bot, logging e shutdown pulito.
-- **Note:** dipende da TICKET-004. Da collegare: `TradingBot` (TICKET-034) con `BlendedFairValue`, `FactorModel`, `CapitalManager.refresh()` periodico e una sorgente dei book SIG che non costi una REST per mercato a ogni loop (`sig_book` di default = `get_best_bid_ask`, 1 richiesta per mercato: con ~236 mercati non sta nei 100/min di TICKET-025).
+- **Note:** dipende da TICKET-004. Da collegare: `TradingBot` (TICKET-034) con `BlendedFairValue`, `FactorModel`, `CapitalManager.refresh()` periodico. Sorgente dei book SIG risolta in TICKET-025: `SigBooks` + `RateLimiter` (bulk `GET /exchanges/prices`, 3 richieste per tutti i 237 mercati). Tutto ciò che chiama l'API deve girare nel processo di `src/main.py` con un solo limiter; la dashboard legge `src/files/bot_state.json`, che va scritto ogni 30 s.
 
 ## [TICKET-021] Polymarket per le gare dell'Alaska
 - **Stato:** Da fare
@@ -95,12 +95,6 @@ I ticket completati vengono spostati in CHANGELOG.md.
 - **Priorità:** Bassa
 - **Creato:** 2026-09-30
 - **Descrizione:** `/tournaments`, `/tournaments/{slug}/leaderboard` e `/leaderboards` paginano per `offset`, ma `paginate()` segue solo i cursor. `get_transactions`/`get_settlements` restituiscono solo la prima pagina.
-
-## [TICKET-013] Canale realtime tournament:{tournament_id}
-- **Stato:** Da fare
-- **Priorità:** Bassa
-- **Creato:** 2026-09-30
-- **Descrizione:** helper `subscribe_tournament` e classificazione dei suoi eventi (ora etichettati `other`).
 
 ## [TICKET-014] expirationDate sugli ordini
 - **Stato:** Da fare

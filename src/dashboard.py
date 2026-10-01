@@ -1,34 +1,35 @@
 """Local portfolio dashboard: value chart, day/total gain, open positions.
 
-Every number is a *liquidation* value: cash + what selling every position right
-now would bring in, walking the order book level by level (not the mid, not the
-last trade). Shares the book can't absorb are valued at 0.
+The dashboard never calls the API (TICKET-025: the rate limit is per key and belongs to
+the trading process). It reads the state file src/main.py writes every 30 s
+(src/files/bot_state.json: cash, positions at cost, SIG best bid / ask, fair values,
+budget use).
+
+Every number is a *liquidation* value at the best exit price: cash + shares x best bid
+(YES) or 1 - best ask (NO). The state file has top of book only, so depth is not walked;
+a side with no book is valued at 0.
 
 A background thread takes a snapshot every REFRESH seconds and appends it to
-src/files/portfolio_snapshots.jsonl, so the chart keeps liquidation values across
-restarts. Before the first local snapshot the chart falls back to the API's
-portfolio history (mark-to-market, flagged as such in the tooltip).
+src/files/portfolio_snapshots.jsonl, so the chart keeps values across restarts.
 
-Run: python src/dashboard.py [--port 8050] [--slug midterm-elections]
+Run: python src/dashboard.py [--port 8050] [--state src/files/bot_state.json]
 then open http://localhost:8050
 """
 import argparse
 import json
 import threading
 import time
-from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from supermarket_client import SuperMarket, position_rows, position_side_qty
+from config import CONFIG
 
 HERE = Path(__file__).resolve().parent
 PAGE_PATH = HERE / "dashboard.html"
 SNAPSHOT_PATH = HERE / "files" / "portfolio_snapshots.jsonl"
-DEFAULT_SLUG = "midterm-elections"
+STATE_PATH = HERE.parent / CONFIG["state_path"]
 REFRESH = 15          # seconds between snapshots
-BOOK_DEPTH = 200      # max levels the API returns
 MIN_SNAPSHOT_GAP = 60  # seconds between snapshots written to disk
 
 
@@ -82,50 +83,50 @@ def _ts(iso):
 
 # ---------------------------------------------------------------- data collection
 
+def top_of_book_proceeds(bid, ask, side, shares):
+    """(proceeds, exit price) selling `shares` at the best price only: the state file
+    has top of book, not depth (depth costs one request per position, TICKET-025)."""
+    book = {"bids": [] if bid is None else [{"price": bid, "quantity": shares}],
+            "asks": [] if ask is None else [{"price": ask, "quantity": shares}]}
+    return sell_proceeds(book, side, shares)[0], best_exit_price(book, side)
+
+
 class Portfolio:
-    def __init__(self, slug=DEFAULT_SLUG, snapshot_path=SNAPSHOT_PATH, client=None,
-                 fair_value=None):
-        self.slug = slug
-        self.sm = client or SuperMarket()
+    """Reads the state file src/main.py writes every 30 s; never calls the API (the rate
+    limit is per key and belongs to the trading process, TICKET-025)."""
+
+    def __init__(self, state_path=STATE_PATH, snapshot_path=SNAPSHOT_PATH):
+        self.state_path = Path(state_path)
         self.snapshot_path = Path(snapshot_path)
-        self.fair_value = fair_value
-        self.tournament = self.sm.get_tournament(slug)
-        self.sm.tournament_id = self.tournament["id"]
-        self.pool = ThreadPoolExecutor(max_workers=6)
         self.lock = threading.Lock()
         self.state = None
         self._last_saved = 0.0
 
-    # One refresh: cash + every open position valued against its live book.
+    # One refresh: cash + every open position valued at the best exit price.
     def snapshot(self):
-        t = self.sm.get_tournament(self.slug)
-        cash = float(t.get("myBalance") or 0)
-        rows = [p for p in position_rows(self.sm.get_positions(self.slug))
-                if not p.get("settled") and position_side_qty(p)[1]]
-        books = list(self.pool.map(
-            lambda p: self.sm.get_orderbook(p["exchangeId"], depth=BOOK_DEPTH), rows))
-        fvs = self._fair_values([p["exchangeId"] for p in rows])
-
+        st = json.loads(self.state_path.read_text(encoding="utf-8"))
+        cash = float(st.get("cash") or 0)
         positions = []
-        for p, book in zip(rows, books):
-            book = book.get("data", book) if isinstance(book, dict) else {}
-            side, shares = position_side_qty(p)
-            proceeds, filled = sell_proceeds(book, side, shares)
+        for p in st.get("positions") or []:
+            side, shares = p["side"], float(p["shares"])
+            if shares <= 0:
+                continue
+            proceeds, exit_price = top_of_book_proceeds(p.get("bid"), p.get("ask"), side, shares)
             cost = float(p.get("costBasis") or 0)
-            fv = fvs.get(str(p["exchangeId"]))
+            fv = p.get("fv")
             positions.append({
                 "exchangeId": p["exchangeId"],
                 "marketId": p.get("marketId"),
-                "title": p.get("marketTitle") or f"Exchange {p['exchangeId']}",
+                "title": p.get("title") or f"Exchange {p['exchangeId']}",
                 "option": p.get("option"),
                 "side": side,
                 "shares": shares,
                 "costBasis": cost,
                 "avgCost": cost / shares if shares else None,
-                "exitPrice": best_exit_price(book, side),
-                "avgExit": proceeds / filled if filled else None,
+                "exitPrice": exit_price,
+                "avgExit": exit_price,
                 "value": proceeds,
-                "unfilled": shares - filled,
+                "unfilled": 0 if exit_price is not None else shares,
                 "pnl": proceeds - cost,
                 "pnlPct": (proceeds - cost) / cost if cost else None,
                 "fairValue": None if fv is None else (fv if side == "yes" else 1 - fv),
@@ -134,40 +135,20 @@ class Portfolio:
         holdings = sum(r["value"] for r in positions)
         return {
             "time": datetime.now(timezone.utc).isoformat(),
+            "stateTime": st.get("time"),
             "cash": cash,
             "holdings": holdings,
             "value": cash + holdings,
             "costBasis": sum(r["costBasis"] for r in positions),
             "positions": positions,
-            "tournament": {k: t.get(k) for k in (
-                "name", "slug", "status", "startDate", "endDate", "initialBalance",
-                "currencyName")},
+            "tournament": st.get("tournament") or {},
+            "bot": {k: st.get(k) for k in ("mode", "phase", "committed", "cap_limit",
+                                          "free_cash", "national_exposure", "budget")},
         }
 
-    def _fair_values(self, exchange_ids):
-        if not self.fair_value or not exchange_ids:
-            return {}
-        try:
-            return self.fair_value.many(exchange_ids)
-        except Exception:
-            return {}  # books unavailable: the column just shows "—"
-
-    # Chart points: API history (mark) until our first saved snapshot, then ours.
+    # Chart points: our own saved snapshots only (no API history, TICKET-025).
     def series(self):
-        local = self._load_snapshots()
-        # The API caps 1h points at a 31-day window; history starts at enrolment anyway.
-        since = datetime.now(timezone.utc) - timedelta(days=30)
-        try:
-            hist = self.sm.get(f"/tournaments/{self.slug}/portfolio/history",
-                               interval="1h", **{"from": since.strftime("%Y-%m-%dT%H:%M:%SZ")})
-            api = [{"t": h["time"], "v": h["totalValue"], "src": "mark"}
-                   for h in hist.get("data") or [] if h.get("totalValue") is not None]
-        except Exception:
-            api = []
-        if local:
-            first = _ts(local[0]["t"])
-            api = [p for p in api if _ts(p["t"]) < first]
-        return api + local
+        return self._load_snapshots()
 
     def _load_snapshots(self):
         if not self.snapshot_path.exists():
@@ -197,7 +178,8 @@ class Portfolio:
             series = self.series()
             if not series or series[-1]["t"] != snap["time"]:
                 series.append({"t": snap["time"], "v": snap["value"], "src": "liquidation"})
-            initial = float(snap["tournament"].get("initialBalance") or series[0]["v"])
+            initial = float(snap["tournament"].get("initialBalance")
+                            or CONFIG["starting_balance"])
             opened = day_open(series)
             snap.update({
                 "series": series,
@@ -254,16 +236,11 @@ def make_handler(portfolio):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--port", type=int, default=8050)
-    ap.add_argument("--slug", default=DEFAULT_SLUG)
-    ap.add_argument("--no-fair-value", action="store_true",
-                    help="skip the fair-value column (Kalshi + Polymarket books)")
+    ap.add_argument("--state", default=str(STATE_PATH),
+                    help="state file written by src/main.py")
     args = ap.parse_args()
 
-    fv = None
-    if not args.no_fair_value:
-        from fair_value import FairValue
-        fv = FairValue()
-    portfolio = Portfolio(args.slug, fair_value=fv)
+    portfolio = Portfolio(args.state)
     threading.Thread(target=portfolio.loop, daemon=True).start()
     server = ThreadingHTTPServer(("127.0.0.1", args.port), make_handler(portfolio))
     print(f"Dashboard on http://localhost:{args.port}  (Ctrl+C to stop)")

@@ -19,6 +19,14 @@ on a Kalman jump all orders in that market are cancelled, then requoted; called 
 (fv outside called_band): capital cap called_class_capital_cap, beta 0, no half size.
 After trading_close: cancel everything, stop.
 
+Rate budget (TICKET-025), when built with books=SigBooks and limiter=RateLimiter: each loop
+refreshes only the SIG books SigBooks plans inside the books pool, and processes only the
+markets whose book was refreshed since the last loop, plus those whose fair value moved by
+requote_fv_move or changed state (no fv / stale), plus those deferred last loop. Cancels
+are capped by what the cancel pool has left and placements by the books pool (50 per
+batch request); a market that doesn't fit is deferred whole to the next loop. Two or more
+cancels in a market holding only this bot's acknowledged orders go as one cancel_all.
+
 Kill switch (cancels every open order in the tournament and pauses any running bot):
     python src/trading_bot.py kill        |  python src/trading_bot.py resume
 """
@@ -32,8 +40,9 @@ from typing import NamedTuple
 
 from capital import Candidate, Resting, edge_per_capital, order_capital
 from config import CONFIG
-from executor import OrderRequest
+from executor import BATCH_LIMIT, OrderRequest
 from inventory import NATIONAL, PENDING
+from rate_limiter import BOOKS, CANCEL
 
 log = logging.getLogger("supermarket.bot")
 
@@ -166,7 +175,7 @@ class TradingBot:
 
     def __init__(self, executor, inventory, capital, fvs, factor, exchange_ids,
                  sig_book=None, bot_id="mm", config=None, clock=time.time,
-                 pause_path=PAUSE_PATH):
+                 pause_path=PAUSE_PATH, books=None, limiter=None):
         self.ex, self.inv, self.cap, self.fvs, self.factor = executor, inventory, capital, fvs, factor
         self.ids = [str(e) for e in exchange_ids]
         self.cfg = dict(CONFIG, **(config or {}))
@@ -176,6 +185,14 @@ class TradingBot:
         self.pause_path = pause_path
         self.paused = False
         self.closed = False
+        self.books = books              # sig_books.SigBooks: budget-aware book source
+        self.limiter = limiter          # rate_limiter.RateLimiter shared with the client
+        if books is not None and books.priority is None:
+            books.priority = self.book_priority
+        self.last_fv = {}               # exchange_id -> last blended fv seen
+        self._done = {}                 # exchange_id -> (fv, stale) when last processed
+        self._carry = set()             # markets deferred by the budget
+        self._last_loop = None
         self.inbox = executor.register(bot_id)
         factor.gamma = self.cfg["gamma"]
         inventory.attach_factor(factor)
@@ -243,11 +260,45 @@ class TradingBot:
         self.factor.called = called
         self.inv.called = called
         self.factor.update_prices({e: m.fv for e, m in markets.items() if m.fv is not None})
+        self.last_fv.update({e: m.fv for e, m in markets.items()})
+        if self.books is not None:
+            started = self.books.clock()
+            await asyncio.to_thread(self.books.refresh)
+            todo = self.to_process(markets, self._last_loop)
+            self._last_loop = started
+            books = {e: self.books.get(e) for e in todo}
+            return self.decide({e: markets[e] for e in todo}, books, night, now)
         books = {}
         for e, m in markets.items():
             if m.fv is not None and not m.stale:
                 books[e] = await asyncio.to_thread(self._book, e)
         return self.decide(markets, books, night, now)
+
+    def book_priority(self, e):
+        """(|position|, open orders, |fv - SIG mid|) for SigBooks' refresh order."""
+        fv = self.last_fv.get(e)
+        mid = self.books.mid(e) if self.books is not None else None
+        edge = abs(fv - mid) if fv is not None and mid is not None else None
+        return abs(self.inv.inventory(e)), len(self.inv.orders(e)), edge
+
+    def to_process(self, markets, since):
+        """Markets to process this loop: book refreshed since `since`, fv moved by
+        requote_fv_move or changed state since last processed, or deferred last loop."""
+        move = CONFIG["books"]["requote_fv_move"]
+        out = set(self._carry)
+        for e, m in markets.items():
+            t = self.books.refreshed_at.get(e)
+            if t is None:
+                continue     # no SIG book yet: wait for it
+            if since is None or t >= since:
+                out.add(e)
+                continue
+            done = self._done.get(e)
+            if done is None or done[1] != m.stale or (done[0] is None) != (m.fv is None):
+                out.add(e)
+            elif m.fv is not None and abs(m.fv - done[0]) >= move - 1e-12:
+                out.add(e)
+        return {e for e in out if e in markets}
 
     def _book(self, e):
         try:
@@ -258,7 +309,7 @@ class TradingBot:
 
     def decide(self, markets, books, night, now=None):
         """Orders for one loop from fair values and SIG books (no I/O except submitting)."""
-        cancels, places, rs = [], [], {}
+        groups, rs = [], {}
         for e, m in markets.items():
             res = self.inv.reservation_price(e) if m.fv is not None else None
             r = rs[e] = res.r if res else None
@@ -267,10 +318,11 @@ class TradingBot:
                 m, r, bid, ask, self.inv.shares(e, "yes"), night, self.cfg)
             mine = self.inv.orders(e, bot_id=self.bot_id)   # pending ones match, can't cancel
             if skip:
-                cancels += _cancels(self.bot_id, mine)
+                groups.append((e, self._market_cancels(e, mine), []))
                 continue
+            g_cancels, g_places = [], []
             if cancel_market:
-                cancels.append(OrderRequest.cancel_all(self.bot_id, exchange_id=e))
+                g_cancels.append(OrderRequest.cancel_all(self.bot_id, exchange_id=e))
                 mine = []
             for o in orders:
                 same = next((x for x in mine if o.kind == "quote" and x.side == o.side
@@ -279,8 +331,13 @@ class TradingBot:
                 if same is not None:
                     mine.remove(same)       # quote already resting at this price
                 else:
-                    places.append((e, o, r))
-            cancels += _cancels(self.bot_id, mine)
+                    g_places.append((e, o, r))
+            groups.append((e, g_cancels + self._market_cancels(e, mine), g_places))
+
+        cancels, places = self._fit_budget(groups)
+        for e, m in markets.items():
+            if e not in self._carry:
+                self._done[e] = (m.fv, m.stale)
 
         # Best edge per capital first, so when cash binds it goes to the best orders; each
         # sized order is added as pending, so the checks after it see the capital it uses.
@@ -308,9 +365,56 @@ class TradingBot:
                        and o.price is not None and self.inv.order_collateral(o) > 0]
             _, cancel_ids = self.cap.plan(short, resting, now)
             sent = {r.params.get("order_id") for r in cancels}
-            cancels += [OrderRequest.cancel(self.bot_id, oid) for oid in cancel_ids
-                        if oid not in sent]
+            extra = [OrderRequest.cancel(self.bot_id, oid) for oid in cancel_ids
+                     if oid not in sent]
+            if self.limiter is not None:
+                n_books = math.ceil(len(out) / BATCH_LIMIT) + 1 if out else 0
+                while extra and not self.limiter.fits(cancel=len(cancels) + len(extra),
+                                                      books=n_books):
+                    extra.pop()
+            cancels += extra
         return self._send(cancels + out)
+
+    def _market_cancels(self, e, mine):
+        """Cancel requests for `mine`; one cancel_all for the exchange when that covers
+        two or more of them and every open order there is this bot's and acknowledged."""
+        reqs = _cancels(self.bot_id, mine)
+        if len(reqs) >= 2:
+            every = self.inv.orders(e)
+            if (len(every) == len(reqs) and all(o.bot_id == self.bot_id for o in every)
+                    and not any(o.order_id.startswith(PENDING) for o in every)):
+                return [OrderRequest.cancel_all(self.bot_id, exchange_id=e)]
+        return reqs
+
+    def _fit_budget(self, groups):
+        """(cancels, places) that fit the rate budget left in this window. Risk-reducing
+        groups (cancels only) first, then by best edge. A group whose cancels don't fit is
+        deferred whole; one whose placements don't fit keeps its cancels and defers the
+        rest. Deferred markets are processed again next loop."""
+        self._carry = set()
+        if self.limiter is None:
+            return ([c for _, cs, _ in groups for c in cs],
+                    [p for _, _, ps in groups for p in ps])
+
+        def best_edge(g):
+            return max((_edge(r, o) for _, o, r in g[2] if r is not None), default=-math.inf)
+        groups = sorted(groups, key=lambda g: (bool(g[2]), -best_edge(g)))
+
+        def batches(n):   # 50 per batch request, plus one for a separate urgent batch
+            return math.ceil(n / BATCH_LIMIT) + 1 if n else 0
+        cancels, places = [], []
+        for e, cs, ps in groups:
+            if not self.limiter.fits(cancel=len(cancels) + len(cs), books=batches(len(places))):
+                self._carry.add(e)
+                continue
+            cancels += cs
+            if not self.limiter.fits(cancel=len(cancels), books=batches(len(places) + len(ps))):
+                self._carry.add(e)
+                continue
+            places += ps
+        if self._carry:
+            log.info("rate budget: %d market(s) deferred to the next loop", len(self._carry))
+        return cancels, places
 
     def _send(self, requests):
         for r in requests:

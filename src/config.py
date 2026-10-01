@@ -75,6 +75,27 @@ CONFIG = {
     "tick": 0.005,
     "loop_seconds": 5.0,
 
+    # ------------------------------------------------------------ rate limit (TICKET-025)
+    "rate_limit": {
+        "limit": 100,             # requests per fixed window per API key (measured 2026-09-30)
+        "margin": 5,              # kept unused: 95 usable
+        "window_seconds": 60.5,   # server resets ~60.2 s after the first request
+        "cancel_reserve": 20,     # cancels: reserved, may borrow from the others
+        "sync_cap": 10,           # positions / orders / balance / account / token
+        "warn_exhausted": (3, 5),  # warn if a pool ran dry in 3 of the last 5 windows
+    },
+    "books": {
+        "ids_per_request": 100,   # GET /exchanges/prices: best bid / ask of 100 ids per call
+        "idle_refresh_seconds": 300.0,   # no position, no orders, no edge: at most this often
+        "idle_edge": 0.01,        # |fv - SIG mid| below this counts as no edge
+        "order_reserve": 10,      # books-pool requests a loop leaves to new orders
+        # priority = |position| / quote_size + open orders + |edge| / edge_unit
+        "edge_unit": 0.01,
+        "requote_fv_move": 0.005,  # also process a market whose fv moved this much
+    },
+    "state_path": "src/files/bot_state.json",   # written by src/main.py, read by the dashboard
+    "state_seconds": 30.0,
+
     # ------------------------------------------------------------ election night (TICKET-034)
     "night_stale_after": 15.0,
     "called_band": (0.02, 0.98),  # fv outside: race effectively called

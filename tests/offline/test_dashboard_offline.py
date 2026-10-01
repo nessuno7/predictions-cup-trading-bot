@@ -1,4 +1,5 @@
 """Dashboard liquidation math and snapshot with a fake client."""
+import json
 from datetime import datetime
 
 import pytest
@@ -44,43 +45,56 @@ def test_day_open_uses_last_point_before_midnight():
     assert day_open([], now) is None
 
 
-class FakeClient:
-    tournament_id = None
-
-    def get_tournament(self, slug):
-        return {"id": "t1", "name": "T", "status": "active", "myBalance": 1000,
-                "initialBalance": 1000, "currencyName": "X"}
-
-    def get_positions(self, slug=None):
-        return {"positions": [
-            {"exchangeId": "1", "marketTitle": "A", "quantity": 10, "costBasis": 4.0},
-            {"exchangeId": "2", "marketTitle": "B", "quantity": -4, "costBasis": 2.4},
-            {"exchangeId": "3", "marketTitle": "settled", "quantity": 5, "settled": True},
-        ]}
-
-    def get_orderbook(self, exchange_id, depth=None):
-        return {"data": BOOK}
-
-    def get(self, path, **params):
-        return {"data": [{"time": "2026-10-01T16:00:00Z", "totalValue": 1000}]}
+STATE = {
+    "time": "2026-10-01T16:00:00Z", "cash": 1000,
+    "tournament": {"name": "T", "status": "active", "initialBalance": 1000},
+    "positions": [
+        {"exchangeId": "1", "title": "A", "side": "yes", "shares": 10, "costBasis": 4.0,
+         "bid": 0.45, "ask": 0.50, "fv": 0.5},
+        {"exchangeId": "2", "title": "B", "side": "no", "shares": 4, "costBasis": 2.4,
+         "bid": 0.45, "ask": 0.50, "fv": 0.4},
+        {"exchangeId": "3", "title": "no book", "side": "yes", "shares": 5, "costBasis": 1.0,
+         "bid": None, "ask": None},
+    ],
+}
 
 
-def test_snapshot_values_positions_at_liquidation(tmp_path):
-    p = Portfolio("s", snapshot_path=tmp_path / "snap.jsonl", client=FakeClient())
+def write_state(tmp_path, state=STATE):
+    path = tmp_path / "bot_state.json"
+    path.write_text(json.dumps(state), encoding="utf-8")
+    return path
+
+
+def test_snapshot_values_positions_at_best_exit_from_state_file(tmp_path):
+    p = Portfolio(write_state(tmp_path), snapshot_path=tmp_path / "snap.jsonl")
     snap = p.snapshot()
-    a, b = sorted(snap["positions"], key=lambda r: r["title"])
-    assert a["side"] == "yes" and a["value"] == pytest.approx(5 * 0.45 + 5 * 0.40)
+    a, b, c = sorted(snap["positions"], key=lambda r: r["title"])
+    assert a["side"] == "yes" and a["value"] == pytest.approx(10 * 0.45)
     assert b["side"] == "no" and b["value"] == pytest.approx(4 * 0.50)
     assert b["pnl"] == pytest.approx(2.0 - 2.4)
+    assert b["fairValue"] == pytest.approx(0.6)
+    assert c["title"] == "no book" and c["value"] == 0 and c["unfilled"] == 5
     assert snap["value"] == pytest.approx(1000 + a["value"] + b["value"])
 
 
 def test_refresh_computes_gains_and_saves_snapshot(tmp_path):
     path = tmp_path / "snap.jsonl"
-    p = Portfolio("s", snapshot_path=path, client=FakeClient())
+    p = Portfolio(write_state(tmp_path), snapshot_path=path)
     p.refresh()
     s = p.state
     assert s["error"] is None
     assert s["totalChange"] == pytest.approx(s["value"] - 1000)
     assert s["series"][-1]["src"] == "liquidation"
     assert len(path.read_text().splitlines()) == 1
+
+
+def test_dashboard_never_calls_the_api():
+    import dashboard
+    src = open(dashboard.__file__, encoding="utf-8").read()
+    assert "supermarket_client" not in src and "SuperMarket" not in src
+
+
+def test_missing_state_file_is_an_error_not_a_crash(tmp_path):
+    p = Portfolio(tmp_path / "missing.json", snapshot_path=tmp_path / "snap.jsonl")
+    p.refresh()
+    assert p.state["error"]

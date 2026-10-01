@@ -12,8 +12,12 @@ from the realtime feed for the orders it owns.
     report = await inbox.get()
 
 Delivery per drain:
-    cancel / cancel_all   first, in parallel (so a re-quote cancels before it re-posts)
-    urgent place          its own POST /orders each, in parallel
+    cancel / cancel_all   first, in parallel, on their own threads (so a re-quote cancels
+                          before it re-posts, and cancels never queue behind requests
+                          waiting for rate budget)
+    urgent place          one alone: POST /orders; several: their own POST /orders/batch,
+                          sent before the others (every request costs the same budget,
+                          TICKET-025)
     multi_leg             its own POST /orders/multi-leg each (atomic)
     place (not urgent)    packed into POST /orders/batch, 50 per call
 
@@ -29,6 +33,7 @@ import asyncio
 import logging
 import time
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from typing import Optional
 
@@ -120,6 +125,7 @@ class Executor:
         self._tasks = set()
         self._running = False
         self.listeners = []         # fn(report), called for every report sent to any bot
+        self._cancel_pool = ThreadPoolExecutor(max_workers=8, thread_name_prefix="sm-cancel")
 
     # ------------------------------------------------------------------ bot API
 
@@ -170,6 +176,7 @@ class Executor:
             await asyncio.to_thread(self.feed.stop)
         if self._tasks:
             await asyncio.gather(*self._tasks, return_exceptions=True)
+        self._cancel_pool.shutdown(wait=False)
         if getattr(self, "_main", None):
             self._main.cancel()
 
@@ -204,6 +211,10 @@ class Executor:
         for r in cancels:
             self._spawn(self._run_single(r))
         await asyncio.sleep(0)
+        if len(urgent) > 1:
+            for i in range(0, len(urgent), BATCH_LIMIT):
+                self._spawn(self._run_batch(urgent[i:i + BATCH_LIMIT]))
+            urgent = []
         for r in urgent + legs:
             self._spawn(self._run_single(r))
         for i in range(0, len(batched), BATCH_LIMIT):
@@ -222,12 +233,13 @@ class Executor:
                     self.sm.place_multi_leg, p["legs"], tournament_id=p.get("tournament_id"),
                     idempotency_key=r.idempotency_key)
             elif r.op == "cancel":
-                result = await asyncio.to_thread(self.sm.cancel_order, p["order_id"])
+                result = await self._in_cancel_pool(self.sm.cancel_order, p["order_id"])
             else:
-                result = await asyncio.to_thread(
-                    self.sm.cancel_all, exchange_id=p.get("exchange_id"),
-                    market_id=p.get("market_id"), tournament_id=p.get("tournament_id"),
-                    everything=p.get("everything", False))
+                result = await self._in_cancel_pool(
+                    lambda: self.sm.cancel_all(
+                        exchange_id=p.get("exchange_id"), market_id=p.get("market_id"),
+                        tournament_id=p.get("tournament_id"),
+                        everything=p.get("everything", False)))
         except Exception as e:
             self._reply(r, "rejected", data=getattr(e, "body", None), error=_as_error(e))
             return
@@ -236,6 +248,10 @@ class Executor:
             self._reply(r, "accepted", result, order_id=p["order_id"])
         else:
             self._reply(r, "accepted", result)
+
+    async def _in_cancel_pool(self, fn, *args):
+        loop = asyncio.get_running_loop()
+        return await loop.run_in_executor(self._cancel_pool, fn, *args)
 
     async def _run_batch(self, reqs):
         orders = [dict(r.params) for r in reqs]
@@ -361,7 +377,28 @@ class Executor:
                 self.open_orders.add(order_id)
 
     async def _reconcile(self):
-        """After a (re)connect / gap: re-read every open order over REST."""
+        """After a (re)connect / gap: re-read every open order over REST. With
+        get_open_orders that is one paged list (1 request per 200 orders) instead of one
+        GET per order (TICKET-025); an order missing from the list is reported closed."""
+        if hasattr(self.sm, "get_open_orders"):
+            try:
+                rows = await asyncio.to_thread(self.sm.get_open_orders)
+            except Exception as e:
+                log.warning("reconcile: open orders not read: %s", e)
+                return
+            listed = {}
+            for row in rows or []:
+                oid = _item_order_id(row, allow_id=True)
+                if oid is not None:
+                    listed[oid] = row
+            for oid in list(self.open_orders):
+                item = listed.get(oid, {"id": oid, "open": False, "status": "closed"})
+                self._update_open_state(oid, item)
+                bot_id = self.order_owner.get(oid)
+                if bot_id:
+                    self._deliver(bot_id, "reconciled", oid, item)
+            return
+
         async def one(oid):
             try:
                 data = await asyncio.to_thread(self.sm.get_order, oid)

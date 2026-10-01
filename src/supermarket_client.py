@@ -90,8 +90,11 @@ class SuperMarketError(RuntimeError):
 
 class SuperMarket:
     def __init__(self, api_key=None, base_url=None, tournament_id=None,
-                 timeout=15, max_retries=4):
+                 timeout=15, max_retries=4, limiter=None):
+        """limiter: rate_limiter.RateLimiter shared by everything using this API key
+        (TICKET-025); every HTTP attempt takes a slot from it first. None = no limit."""
         load_env()
+        self.limiter = limiter
         self.api_key = api_key or os.environ["SUPERMARKET_API_KEY"]
         self.base_url = (base_url or os.environ.get(
             "SUPERMARKET_BASE_URL", "https://www.thesuper.market/api/v1")).rstrip("/")
@@ -164,7 +167,13 @@ class SuperMarket:
             data = json.dumps({k: v for k, v in body.items() if v is not None}).encode()
             headers["Content-Type"] = "application/json"
 
+        pool = None
+        if self.limiter is not None:
+            from rate_limiter import pool_for
+            pool = pool_for(method, path)
         for attempt in (0, 1):
+            if pool is not None:
+                self.limiter.acquire(pool)
             conn = self._connection()
             reused = conn.sock is not None
             try:
@@ -227,7 +236,14 @@ class SuperMarket:
                 if attempt >= self.max_retries:
                     raise
                 wait = delay * (1 + random.random())
-                if e.retry_after is not None:
+                if self._is_429(e) and self.limiter is not None:
+                    # The limiter pauses the non-cancel pools until the window resets, so
+                    # the next acquire() does the waiting; a cancel only backs off a little.
+                    from rate_limiter import CANCEL, pool_for
+                    pool = pool_for(method, path)
+                    self.limiter.on_429(e.retry_after, pool)
+                    wait = min(wait, 5.0) if pool == CANCEL else 0.0
+                elif e.retry_after is not None:
                     wait = max(wait, min(e.retry_after, 60))
                 time.sleep(wait)
             except OSError:
@@ -239,6 +255,10 @@ class SuperMarket:
                 time.sleep(delay * (1 + random.random()))
             attempt += 1
             delay = min(delay * 2, 10)
+
+    @staticmethod
+    def _is_429(e):
+        return e.code == "RATE_LIMITED" or e.status == 429
 
     def get(self, path, **params):
         return self.request("GET", path, params=params)

@@ -495,7 +495,15 @@ class InventoryManager:
                 if rec:
                     rec.status = "cancelled"
             elif req.op == "cancel_all":
-                self.request_sync()
+                ex = req.params.get("exchange_id")
+                errors = isinstance(report.data, dict) and report.data.get("errors")
+                if ex is not None and not errors:
+                    # one exchange, all cancelled: no REST sync needed (TICKET-025 budget)
+                    for o in self.orders(ex):
+                        if not o.order_id.startswith(PENDING):
+                            o.status = "cancelled"
+                else:
+                    self.request_sync()
         elif kind == "fill":
             self._apply_fill(report.order_id, report.data or {})
         elif kind in ("order_update", "reconciled"):

@@ -20,7 +20,9 @@ the socket heartbeat.
 
 Event kinds:
     account    `account_batch` on user:{profile_id} (fills, orderUpdates, settlements, ...)
-    market     `market_batch` on market:{exchange_id} / market:{market_id}:combined
+    market     `market_batch` on market:{exchange_id} / market:{market_id}:combined /
+               tournament:{tournament_id} (one channel for every market of the tournament:
+               a connection takes at most 100 channels, TICKET-025)
     violation  anything on relationships:violations[:{tournamentId}]
     leaderboard, other
     resync     emitted after every (re)connect + join, token refresh, and revision gap.
@@ -103,6 +105,10 @@ class RealtimeFeed:
 
     def subscribe_market_combined(self, market_id):
         self.subscribe(f"market:{market_id}:combined")
+
+    def subscribe_tournament(self, tournament_id):
+        """market_batch for every market of the tournament on one channel."""
+        self.subscribe(f"tournament:{tournament_id}")
 
     def subscribe_violations(self, tournament_id=None):
         """Relationship-violation feed: tournament-scoped if an id is given, else global."""
@@ -301,7 +307,7 @@ class RealtimeFeed:
 
         if channel.startswith("user:"):
             kind = "account"
-        elif channel.startswith("market:"):
+        elif channel.startswith(("market:", "tournament:")):
             kind = "market"
         elif channel.startswith("relationships:violations"):
             kind = "violation"
