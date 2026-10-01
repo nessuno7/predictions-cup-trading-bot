@@ -79,7 +79,8 @@ sig_trading/
 - **Order tracking:** every order is tracked from executor reports. `sync()` replaces local state with REST data and records disagreements in `last_discrepancies`. Orders placed while a sync is running are protected from being wrongly closed.
 - **Tables:** `to_dataframe()`, `orders_dataframe()`, and an optional CSV snapshot.
 - **Disk state:** positions, orders, classes and limits are pickled to `src/files/inventory.pkl` after every report and sync (atomic write) and loaded at start-up; `state_path=None` keeps it in memory only. Pickle was the fastest to read back (~6 ms for 300 contracts / 3000 orders vs ~13 ms JSON or msgpack). REST still wins: the first `sync()` corrects whatever was loaded.
-- **`reservation_price()`:** an empty stub for now (returns `None`).
+- **National factor (`src/factor_exposure.py`):** beta per contract to the national swing, E = Σ q·β, optional cap `set_limit("NATIONAL", E_MAX)` checked by `max_exposure` (binding `"national"`).
+- **`reservation_price(exchange_id)`:** r = p − γ(Cq)_i, C from the House simulation or the factor model; bid/ask = r ∓ a constant spread until TICKET-023.
 
 ## Test status
 

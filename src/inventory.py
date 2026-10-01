@@ -18,6 +18,11 @@ from text-files/ideas.txt is applied per class (and optionally per contract):
     check = inv.max_exposure(OrderRequest.place("arb", "36", "yes", "buy", 400, 0.42))
     if not check["allowed"]: shrink to check["max_quantity"]
 
+A second layer sits on top of the class caps once a factor_exposure.FactorModel is attached
+(attach_factor): every contract has a beta to the national environment, E = sum q_j beta_j,
+and set_limit("NATIONAL", E_MAX) adds abs(E + resting + beta * proposed_fill) <= E_MAX.
+reservation_price(exchange_id) prices around the fair value with that model (TICKET-007).
+
 REST is the source of truth: sync() replaces local state; executor reports (fills, order
 updates) keep it current in between.
 
@@ -38,11 +43,14 @@ from pathlib import Path
 from typing import Optional
 
 from executor import OrderRequest, _item_order_id, _order_ids_in
+from factor_exposure import (factor_penalties, national_exposure, quotes, Reservation,
+                             simulation_penalties)
 from supermarket_client import position_rows, position_side_qty
 
 log = logging.getLogger("supermarket.inventory")
 
 UNLIMITED = math.inf
+NATIONAL = "NATIONAL"   # set_limit(NATIONAL, E_MAX): cap on |E|, $ per point of national swing
 STATE_PATH = Path(__file__).resolve().parent / "files" / "inventory.pkl"
 STATE_VERSION = 1
 _DEFAULT = object()
@@ -118,6 +126,8 @@ class InventoryManager:
         self._sync_wanted = None
         self._last_csv = 0.0
         self._executor = None
+        self.factor = None           # factor_exposure.FactorModel (attach_factor)
+        self._warned_no_factor = False
 
         self.state_path = Path(STATE_PATH if state_path is _DEFAULT else state_path)             if state_path is not None else None
         if self.state_path is not None and self.state_path.exists():
@@ -146,11 +156,26 @@ class InventoryManager:
         self._executor = executor
         executor.add_listener(self.on_report)
 
+    def attach_factor(self, model):
+        """National-factor model (betas, sigma_N, gamma) for the NATIONAL cap and
+        reservation_price."""
+        self.factor = model
+
     # ------------------------------------------------------------------ reads
 
     def inventory(self, exchange_id):
         p = self._pos.get(str(exchange_id))
         return p["yes"] - p["no"] if p else 0.0
+
+    def net_positions(self):
+        """{exchange_id: YES-equivalent inventory} of the contracts held."""
+        return {ex: p["yes"] - p["no"] for ex, p in self._pos.items() if p["yes"] - p["no"]}
+
+    def national_exposure(self, include_resting=False):
+        """E = sum q_j beta_j ($ per point toward D); None without a factor model."""
+        if self.factor is None:
+            return None
+        return national_exposure(self, self.factor, include_resting=include_resting)
 
     def class_of(self, exchange_id):
         return self._class_of.get(str(exchange_id))
@@ -198,7 +223,8 @@ class InventoryManager:
                and it is left out of `resting`).
 
         Single order returns: class, limit, class_inventory, resting, direction,
-        max_quantity, allowed, binding. Multi-leg returns legs, buckets, max_scale
+        max_quantity, allowed, binding ("class" | "contract" | "national"), national
+        (E, resting, limit, delta of the NATIONAL cap, or None when it is not set). Multi-leg returns legs, buckets, max_scale
         (largest multiple of all legs that fits) and allowed. The legs are evaluated
         together, so a hedged pair inside one class nets out.
         """
@@ -241,6 +267,9 @@ class InventoryManager:
             "max_quantity": max_qty,
             "allowed": qty <= max_qty + 1e-9,
             "binding": binding["kind"],
+            "national": next(({"exposure": b["inventory"], "resting": b["resting"],
+                               "limit": b["limit"], "delta": b["delta"]}
+                              for b in buckets if b["kind"] == "national"), None),
         }
 
     def _evaluate(self, legs, exclude, include_resting):
@@ -278,17 +307,34 @@ class InventoryManager:
                         r = members[o.exchange_id] * o.delta
                         if r * delta > 0:  # only orders pushing the same way
                             resting += r
-            base = inv + resting
-            if delta == 0 or limit == UNLIMITED:
-                k = UNLIMITED
-            elif delta > 0:
-                k = max((limit - base) / delta, 0.0)
-            else:
-                k = max((limit + base) / -delta, 0.0)
-            out.append({"kind": kind, "name": name, "limit": limit, "inventory": inv,
-                        "resting": resting, "delta": delta,
-                        "direction": (delta > 0) - (delta < 0), "max_scale": k})
+            out.append(_bucket(kind, name, limit, inv, resting, delta))
+        national = self._national_bucket(legs, exclude, include_resting)
+        if national is not None:
+            out.append(national)
         return out
+
+    def _national_bucket(self, legs, exclude, include_resting):
+        """abs(E + resting + sum beta * signed qty) <= limits["NATIONAL"]; None if no cap.
+        Same worst case as the classes: resting orders pushing E the same way count."""
+        limit = self.limits.get(NATIONAL)
+        if limit is None:
+            return None
+        if self.factor is None:
+            if not self._warned_no_factor:
+                self._warned_no_factor = True
+                log.warning("NATIONAL limit set but no factor model attached; cap not applied")
+            return None
+        beta = self.factor.beta
+        delta = sum(beta(ex) * order_sign(side, action) * qty for ex, side, action, qty in legs)
+        e = national_exposure(self, self.factor, include_resting=False)
+        resting = 0.0
+        if include_resting and delta != 0:
+            for o in self._orders.values():
+                if o.is_open and o.order_id != exclude:
+                    r = beta(o.exchange_id) * o.delta
+                    if r * delta > 0:
+                        resting += r
+        return _bucket("national", NATIONAL, limit, e, resting, delta)
 
     def _limit_for(self, key):
         lim = self.limits.get(key, self.default_limit)
@@ -300,17 +346,47 @@ class InventoryManager:
 
     # ------------------------------------------------------------------ pricing
 
-    def reservation_price(self, exchange_id, fair_value, risk_aversion, volatility):
-        """Inventory-adjusted fair value to quote around (not implemented yet).
+    def reservation_price(self, exchange_id, spread=None):
+        """Inventory-adjusted fair value to quote around: r_i = p_i - gamma * (C q)_i.
 
-        Planned (text-files/ideas.txt):
-            reservation_price = fair_value - inventory * risk_aversion * volatility**2
-            bid = reservation_price - spread / 2
-            ask = reservation_price + spread / 2
-        `inventory` should probably be the class inventory (see class_of /
-        class_inventory), since that's where the risk actually sits.
+        p_i = fv_prob from the factor model. C from the House simulation when it covers
+        this contract and every contract held ("simulation"), else the factor model
+        r_i = p_i - gamma * (beta_i E sigma_N^2 + q_i v_i) ("factor").
+        bid / ask = r -+ spread / 2, clipped; spread defaults to config quote_spread
+        (constant until TICKET-023). gamma: the model's, else derived from this contract's
+        cap. Returns a factor_exposure.Reservation, or None without a model or an fv.
         """
-        return None
+        if self.factor is None:
+            return None
+        ex = str(exchange_id)
+        p = self.factor.prob(ex)
+        if p is None:
+            return None
+        cfg = self.factor.config
+        gamma = self.factor.gamma_for(self._contract_limit(ex))
+        positions = self.net_positions()
+        sim = self.factor.sim
+        if sim is not None and sim.covers(ex) and all(sim.covers(j) for j in positions):
+            shared, idio = simulation_penalties(ex, positions, sim, gamma)
+            method = "simulation"
+        else:
+            e = national_exposure(positions, self.factor, include_resting=False)
+            shared, idio = factor_penalties(p, self.factor.beta(ex), positions.get(ex, 0.0), e,
+                                            self.factor.sigma_n, gamma, cfg["v_floor"],
+                                            self.factor.same_race(ex, positions))
+            method = "factor"
+        r = p - shared - idio
+        bid, ask = quotes(r, cfg["quote_spread"] if spread is None else spread, cfg["clip"])
+        return Reservation(r, p, shared, idio, method, bid, ask, gamma)
+
+    def _log_national(self, why):
+        if self.factor is None:
+            return
+        try:
+            log.info("national exposure E = %+.3f $/pt toward D (%s)",
+                     national_exposure(self, self.factor, include_resting=False), why)
+        except Exception as e:
+            log.warning("national exposure not computed (%s): %s", why, e)
 
     # ------------------------------------------------------------------ executor reports
 
@@ -392,6 +468,7 @@ class InventoryManager:
                 rec.status = "filled"
         if self._syncing:
             self._dirty_during_sync = True
+        self._log_national(f"fill on {ex}")
         self._maybe_write_csv()
 
     def _update_order(self, order_id, item, verified=False):
@@ -493,6 +570,7 @@ class InventoryManager:
         self.last_discrepancies = discrepancies
         for d in discrepancies:
             log.info("inventory discrepancy: %s", d)
+        self._log_national("sync")
         if self._dirty_during_sync:
             self.request_sync()  # a fill landed mid-sync; the snapshot may predate it
         self._maybe_write_csv(force=True)
@@ -561,6 +639,20 @@ class InventoryManager:
             self.to_dataframe().to_csv(self.csv_path, index=False)
         except Exception as e:
             log.warning("could not write %s: %s", self.csv_path, e)
+
+
+def _bucket(kind, name, limit, inv, resting, delta):
+    """Cap bucket with max_scale = largest k keeping abs(inv + resting + k * delta) <= limit."""
+    base = inv + resting
+    if delta == 0 or limit == UNLIMITED:
+        k = UNLIMITED
+    elif delta > 0:
+        k = max((limit - base) / delta, 0.0)
+    else:
+        k = max((limit + base) / -delta, 0.0)
+    return {"kind": kind, "name": name, "limit": limit, "inventory": inv,
+            "resting": resting, "delta": delta,
+            "direction": (delta > 0) - (delta < 0), "max_scale": k}
 
 
 # ---------------------------------------------------------------------- parsing

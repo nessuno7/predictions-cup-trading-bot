@@ -3,6 +3,13 @@
 Ticket aperti. Fonti: `text-files/progress.md`, `text-files/ideas.txt`, `text-files/API-docs.md`.
 I ticket completati vengono spostati in CHANGELOG.md.
 
+## [TICKET-029] Backtest e componenti di errore condiviso per il pricing
+- **Stato:** In corso
+- **Priorità:** Alta
+- **Creato:** 2026-10-01
+- **Descrizione:** backtest leave-one-year-out 2018–2024 di `price_districts.py` (Brier, log loss, calibrazione, `eda_calibration.png`); errori condivisi in più (residuo della mappa nazionale, errore di stato, nazionale Student-t df 4); N implicito dai prezzi di mercato con relative_edge; nuovo default solo se la calibrazione non peggiora.
+- **Note:** fair_values attuali invariati fino al passo 4.
+
 ## [TICKET-025] Rate limiter lato client per l'API Super Market
 - **Stato:** Da fare
 - **Priorità:** Alta
@@ -50,20 +57,13 @@ I ticket completati vengono spostati in CHANGELOG.md.
 - **Priorità:** Media
 - **Creato:** 2026-09-30
 - **Descrizione:** prima di tradare sul fair value di TICKET-022: (1) confermare che le regole di risoluzione di Kalshi e Polymarket coincidono con la tab "Info" del mercato SIG, altrimenti escludere o correggere la venue; (2) registrare snapshot dei book e scegliere `Q`, scala di `R`, `k` e soglia di staleness rigiocandoli.
-- **Note:** i valori di default in `src/fair_value.py` sono una prima stima, non tarati. Regola d'uso: tradare solo se |prezzo SIG − fv_prob| supera lo spread SIG più la banda di incertezza; allargare le quote dopo un flag di salto.
+- **Note:** i valori di default in `src/fair_value.py` sono una prima stima, non tarati. Regola d'uso: tradare solo se |prezzo SIG − fv_prob| supera lo spread SIG più la banda di incertezza; allargare le quote dopo un flag di salto. Da TICKET-007/029: `quote_spread` in `src/factor_exposure.py` è una costante (0,02) da sostituire con un modello di spread; γ è tarato sullo spread mediano Kalshi/Polymarket (1¢), da rifare sui book SIG dopo l'apertura; scegliere E_MAX (`set_limit("NATIONAL", ...)`).
 
 ## [TICKET-006] Fair value da Kalshi/Polymarket + EDA
 - **Stato:** Da fare
 - **Priorità:** Media
 - **Creato:** 2026-09-30
 - **Descrizione:** studiare i mercati equivalenti (governatore, senato, distretti D/R) su Kalshi e Polymarket e creare un riferimento di fair value via API. In aggiunta, stimare il fair value dai dati correnti e da un'EDA sui prezzi passati (`get_price_history`). Trovare un modo per avere i dati in tempo reale.
-
-## [TICKET-007] reservation_price()
-- **Stato:** Da fare
-- **Priorità:** Media
-- **Creato:** 2026-09-30
-- **Descrizione:** `reservation_price = fair_value - inventory * risk_aversion * volatility²`, `bid/ask = reservation_price ∓ spread/2`, con stima della volatilità. Probabilmente usare l'inventario della classe.
-- **Note:** dipende da TICKET-006. Stub in `src/inventory.py`.
 
 ## [TICKET-008] Classi di relazione automatiche da GET /relationships
 - **Stato:** Da fare

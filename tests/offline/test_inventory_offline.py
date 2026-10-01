@@ -238,8 +238,10 @@ async def test_attached_to_executor():
         await asyncio.wait_for(run, 5)  # run() returns after stop()
 
 
-def test_reservation_price_is_a_stub(classed):
-    assert classed.reservation_price("36", 0.5, 0.1, 0.2) is None
+def test_reservation_price_needs_a_factor_model(classed):
+    # implemented in TICKET-007; without attach_factor there is no fair value to price from
+    assert classed.reservation_price("36") is None
+    assert classed.max_exposure(OrderRequest.place("b", "36", "yes", "buy", 1, 0.4))["national"] is None
 
 
 def test_dataframes(classed):
