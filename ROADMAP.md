@@ -3,6 +3,37 @@
 Ticket aperti. Fonti: `text-files/progress.md`, `text-files/ideas.txt`, `text-files/API-docs.md`.
 I ticket completati vengono spostati in CHANGELOG.md.
 
+## [TICKET-036] Backup: repo GitHub privato come remote
+- **Stato:** Bloccato
+- **Priorità:** Alta
+- **Creato:** 2026-10-01
+- **Descrizione:** creare un repo GitHub PRIVATO, aggiungerlo come remote e fare push di tutti i commit; `.gitignore` deve escludere chiavi API, `.env`, inventory `*.pkl`, log e il `.npz` grande.
+- **Note:** `.gitignore` fatto. `gh` non è installato: serve l'URL di un remote da Nicola. La storia git è già pulita (nessuna chiave, pkl, npz o log mai committati).
+
+## [TICKET-037] Bot nell'env conda `sigtrading`
+- **Stato:** Da fare
+- **Priorità:** Alta
+- **Creato:** 2026-10-01
+- **Descrizione:** far girare il bot nell'env `sigtrading` invece che in base: dipendenze mancanti installate lì, suite completa di test nell'env, comando di avvio documentato e `scripts/run_bot.bat` che usa il python dell'env.
+
+## [TICKET-038] Rampa di go-live (CONFIG "ramp")
+- **Stato:** Da fare
+- **Priorità:** Alta
+- **Creato:** 2026-10-01
+- **Descrizione:** stage 0 = nessun ordine; stage 1 = size ×0,10, max 20 mercati, solo mercati con quote esterne fresche su ENTRAMBE le venue e senza disagreement, solo take (niente quote), capitale impegnato ≤ 10%; stage 2 = size ×0,5, quote, tutti i mercati eleggibili, calendario normale; stage 3 = size piena. Stage impostato solo da comando (`python -m src.main --stage N`), mai avanzato in automatico. All'avvio gli ordini del primo loop vanno distribuiti su almeno 5 minuti, edge più alto per primo.
+
+## [TICKET-039] Pool sync: WebSocket per lo stato live, REST ogni 60 s
+- **Stato:** Da fare
+- **Priorità:** Alta
+- **Creato:** 2026-10-01
+- **Descrizione:** nel dry run il pool sync usava 6–9 richieste su 10 a finestra da fermo. Stato live dai fill / order update WebSocket, sync REST ogni 60 s invece di 30 s (subito dopo una disconnessione WebSocket o una discrepanza), la sync non deve mai restare senza budget quando il trading aumenta. Riportare il nuovo uso da fermo.
+
+## [TICKET-040] Recorder dei book SIG e dei fair value
+- **Stato:** Da fare
+- **Priorità:** Alta
+- **Creato:** 2026-10-01
+- **Descrizione:** recorder leggero nel processo main, dentro il budget books: ogni 60 s salva best bid/ask SIG (da `GET /exchanges/prices`) e i fair value esterni in `src/files/snapshots/YYYY-MM-DD.parquet`. Parte dall'apertura. Serve a TICKET-023 parte 2.
+
 ## [TICKET-031] Fattore di stato nell'approssimazione della reservation price
 - **Stato:** Da fare
 - **Priorità:** Media
