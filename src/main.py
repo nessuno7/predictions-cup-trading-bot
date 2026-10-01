@@ -1,5 +1,8 @@
 """Main script (TICKET-005): everything that calls the API, in ONE process with ONE limiter.
 
+Run it with the python of the conda env `sigtrading` (never base):
+    scripts\\run_bot.bat [args]          (Git Bash: scripts/run_bot.sh [args])
+
     python -m src.main                 dry run (default): computes and logs every order it
                                        would send, sends nothing
     python -m src.main --live          sends orders

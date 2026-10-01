@@ -3,8 +3,11 @@
 The `midterm-elections` tournament leaves `draft` on **2026-10-01 16:00 UTC** (18:00 Rome,
 12:00 ET). Before that every order gets `403 "Tournament has not started yet"`.
 
-Run everything from the project root with the interpreter that runs the tests
-(`C:\Users\nicol\miniconda3\python.exe`, written `python` below). Stop the trading
+Run everything from the project root with the python of the conda env `sigtrading`
+(`C:\Users\nicol\miniconda3\envs\sigtrading\python.exe`, written `python` below; never
+conda base). In PowerShell: `conda activate sigtrading` first, or
+`Set-Alias python $env:USERPROFILE\miniconda3\envs\sigtrading\python.exe`. The bot itself:
+`scripts\run_bot.bat [args]` (Git Bash: `scripts/run_bot.sh [args]`). Stop the trading
 process (`python -m src.main`) first: the rate limit is per API key, and the tests use
 their own client, so two processes would share the 100 requests per window.
 
