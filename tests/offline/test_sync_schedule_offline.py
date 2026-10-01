@@ -54,7 +54,9 @@ async def test_a_flood_of_soft_requests_is_capped_by_event_gap():
     await run_for(inv, 0, during=flood)
     # ~0.9 s with a 0.25 s gap: start + 3-4, never one per request
     assert 3 <= len(calls) <= 5
-    assert all(b - a >= 0.24 for a, b in zip(calls, calls[1:]))
+    # timestamps are taken in the worker thread, and on Windows asyncio timers fire up to
+    # ~16 ms early: allow slack, still far above the 5 ms request spacing
+    assert all(b - a >= 0.2 for a, b in zip(calls, calls[1:]))
 
 
 async def test_resync_is_urgent():
