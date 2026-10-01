@@ -61,7 +61,7 @@ def test_stage_parameters_match_the_plan():
     s = [ramp_mod.stage_params(n) for n in ramp_mod.STAGES]
     assert not s[0].orders
     assert (s[1].size_mult, s[1].max_markets, s[1].both_venues, s[1].no_disagreement,
-            s[1].quotes, s[1].committed_share) == (0.10, 20, True, True, False, 0.10)
+            s[1].quotes, s[1].committed_share) == (0.10, 20, True, True, False, 0.25)
     assert (s[2].size_mult, s[2].max_markets, s[2].quotes, s[2].committed_share) \
         == (0.5, None, True, None)
     assert s[3].size_mult == 1.0
@@ -119,7 +119,7 @@ async def test_stage_one_takes_only_small_and_both_venues(tmp_path):
     assert {r.params["exchange_id"] for r in places} == {"1"}         # 2: one venue, 3: disagreement
     assert all(r.urgent for r in places)                             # takes only, no quotes
     assert places[0].params["quantity"] == int(tb.CONFIG["max_take_size"] * 0.10)
-    assert cap.share_cap == 0.10 and cap.phase_limit(BEFORE) == pytest.approx(10000.0)
+    assert cap.share_cap == 0.25 and cap.phase_limit(BEFORE) == pytest.approx(25000.0)
 
 
 async def test_stage_three_quotes_full_size(tmp_path):

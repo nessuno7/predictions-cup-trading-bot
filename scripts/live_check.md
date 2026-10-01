@@ -169,7 +169,7 @@ and `src/files/bot_state.json`. Only then go live through the ramp (TICKET-043, 
 advanced automatically; `src/files/STAGE`, missing = 0):
 
 ```powershell
-scripts\run_bot.bat --live --stage 1     # x0.10 sizes, <= 20 markets, takes only, <= 10% capital
+scripts\run_bot.bat --live --stage 1     # x0.10 sizes, <= 20 markets, takes only, <= 25% capital
 scripts\run_bot.bat --stage 2            # from another terminal, when Nicola decides
 scripts\run_bot.bat --stage 3            # full size
 scripts\run_bot.bat --stage 0            # back to verification: no new orders

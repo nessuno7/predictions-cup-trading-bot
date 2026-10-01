@@ -144,7 +144,7 @@ CONFIG = {
                 "no_disagreement": True, "quotes": False, "committed_share": None,
                 "bots": ()},
             1: {"orders": True, "size_mult": 0.10, "max_markets": 20, "both_venues": True,
-                "no_disagreement": True, "quotes": False, "committed_share": 0.10,
+                "no_disagreement": True, "quotes": False, "committed_share": 0.25,
                 "bots": ("mm", "delev")},
             2: {"orders": True, "size_mult": 0.5, "max_markets": None, "both_venues": False,
                 "no_disagreement": False, "quotes": True, "committed_share": None,

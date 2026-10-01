@@ -3,7 +3,7 @@
     stage 0  verification: no bot order at all (cancels still go out)
     stage 1  first live hour: sizes x0.10, at most 20 markets, only markets with fresh
              quotes on BOTH external venues and no disagreement flag, takes only (no
-             quoting), committed capital <= 10% of the starting balance
+             quoting), committed capital <= 25% of the starting balance (new buys only, TICKET-058)
     stage 2  sizes x0.5, quoting, every eligible market, normal capital schedule
     stage 3  full size
 
