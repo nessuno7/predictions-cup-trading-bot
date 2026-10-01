@@ -229,9 +229,10 @@ class FairValueBot(StrategyBot):
 
     # ---- loop
 
-    async def run(self, interval=None):
+    async def run(self, interval=None, report=True):
         """Loop: step, wait for the executor's replies to what it sent, sleep."""
-        self.startup_report()
+        if report:
+            self.startup_report()
         await super().run(self.cfg["loop_seconds"] if interval is None else interval)
 
     async def step(self, now=None):

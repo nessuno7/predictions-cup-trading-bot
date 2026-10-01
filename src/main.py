@@ -1,0 +1,310 @@
+"""Main script (TICKET-005): everything that calls the API, in ONE process with ONE limiter.
+
+    python -m src.main                 dry run (default): computes and logs every order it
+                                       would send, sends nothing
+    python -m src.main --live          sends orders
+    python -m src.main --kill          cancel every open order and pause all bots
+                                       (same as `python src/trading_bot.py kill`)
+    options: --keep-orders (don't cancel our open orders on exit), --duration SECONDS,
+             --slug SLUG, --no-arb
+
+Wiring: SuperMarket(limiter) [-> DryRunClient in dry run] -> Executor; InventoryManager
+with the factor model and the relationship classes (relationship_classes.py);
+BlendedFairValue (FairValue + model blend); CapitalManager (cash every 60 s); SigBooks
+(bulk prices, budget-aware); one RealtimeFeed (user, tournament, violations) fanned out by
+FeedRouter; FairValueBot + RelationshipArbBot (skeleton). Logs: src/files/logs/. State
+file (positions, E, committed capital, free cash, budget use per pool, last fair values)
+every 30 s at config state_path, for the dashboard. On exit: cancel all open orders unless
+--keep-orders, stop the feed.
+"""
+import argparse
+import asyncio
+import csv
+import json
+import logging
+import os
+import signal
+import sys
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+SRC = Path(__file__).resolve().parent
+if str(SRC) not in sys.path:
+    sys.path.insert(0, str(SRC))
+
+from arb_bot import RelationshipArbBot  # noqa: E402
+from capital import CapitalManager  # noqa: E402
+from config import CONFIG  # noqa: E402
+from dry_run import DryRunClient  # noqa: E402
+from executor import Executor  # noqa: E402
+from factor_exposure import MAP_PATH, FactorModel  # noqa: E402
+from fair_value import BlendedFairValue  # noqa: E402
+from inventory import InventoryManager  # noqa: E402
+from rate_limiter import POOLS, RateLimiter  # noqa: E402
+from relationship_classes import apply_classes, build_classes, report  # noqa: E402
+from sig_books import SigBooks  # noqa: E402
+from strategy_bot import FeedRouter  # noqa: E402
+from supermarket_client import SuperMarket  # noqa: E402
+from supermarket_realtime import RealtimeFeed  # noqa: E402
+import trading_bot as tb  # noqa: E402
+
+log = logging.getLogger("supermarket.main")
+
+ROOT = SRC.parent
+LOG_DIR = SRC / "files" / "logs"
+DEFAULT_SLUG = "midterm-elections"
+CASH_REFRESH = 60.0
+
+
+def setup_logging(level=logging.INFO):
+    LOG_DIR.mkdir(parents=True, exist_ok=True)
+    path = LOG_DIR / f"main_{datetime.now():%Y%m%d_%H%M%S}.log"
+    fmt = logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s")
+    root = logging.getLogger()
+    root.setLevel(level)
+    fh = logging.FileHandler(path, encoding="utf-8")
+    fh.setFormatter(fmt)
+    sh = logging.StreamHandler()
+    sh.setFormatter(fmt)
+    sh.setLevel(logging.WARNING)
+    root.addHandler(fh)
+    root.addHandler(sh)
+    return path
+
+
+def load_titles(path=MAP_PATH):
+    with open(path, newline="", encoding="utf-8") as f:
+        return {r["sm_exchange_id"]: r["title"] for r in csv.DictReader(f)}
+
+
+# ---------------------------------------------------------------------- state file
+
+def build_state(app):
+    inv, cap, lim = app["inventory"], app["capital"], app["limiter"]
+    books, titles, bot = app["books"], app["titles"], app["bot"]
+    positions = []
+    for ex, sides in sorted(inv._pos.items()):
+        bid, ask = books.get(ex)
+        for side in ("yes", "no"):
+            shares = sides.get(side, 0.0)
+            if shares > 0:
+                positions.append({
+                    "exchangeId": ex, "title": titles.get(ex), "side": side,
+                    "shares": shares, "costBasis": inv._cost.get(ex, {}).get(side),
+                    "bid": bid, "ask": ask, "fv": bot.last_fv.get(ex)})
+    summary = cap.summary()
+    return {
+        "time": datetime.now(timezone.utc).isoformat(),
+        "mode": "live" if app["live"] else "dry-run",
+        "tournament": app["tournament"],
+        "cash": cap.cash,
+        "free_cash": cap.free_cash(),
+        "committed": cap.committed(),
+        "cap_limit": summary.get("phase_limit"),
+        "phase": summary.get("phase"),
+        "national_exposure": inv.national_exposure(),
+        "national_exposure_with_resting": inv.national_exposure(include_resting=True),
+        "open_orders": len(inv.orders()),
+        "positions": positions,
+        "budget": lim.stats(),
+        "books": {"requests": books.requests, "errors": books.errors,
+                  "dirty": len(books.dirty), "known": len(books.books)},
+        "fair_values": {e: fv for e, fv in bot.last_fv.items() if fv is not None},
+    }
+
+
+def write_state(app, path=None):
+    path = Path(path or ROOT / CONFIG["state_path"])
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(json.dumps(build_state(app), default=str), encoding="utf-8")
+    os.replace(tmp, path)
+
+
+async def state_loop(app):
+    while True:
+        try:
+            write_state(app)
+        except Exception:
+            log.exception("state file not written")
+        await asyncio.sleep(CONFIG["state_seconds"])
+
+
+async def cash_loop(cap):
+    """Cash every CASH_REFRESH s (run() already read it once at start-up)."""
+    while True:
+        await asyncio.sleep(CASH_REFRESH)
+        try:
+            await cap.refresh()
+        except Exception as e:
+            log.warning("cash refresh failed: %s", e)
+
+
+# ---------------------------------------------------------------------- startup
+
+def startup_report(app, classes, unassigned):
+    cfg, cap, lim = CONFIG, app["capital"], app["limiter"]
+    now = time.time()
+    lines = [
+        f"mode: {'LIVE - orders are sent' if app['live'] else 'DRY RUN - nothing is sent'}",
+        f"tournament: {app['tournament'].get('name')} ({app['tournament'].get('status')}), "
+        f"{len(app['ids'])} markets",
+        f"config: gamma {cfg['gamma']:.2e}, E_MAX {cfg['national_limit']:,.0f}, "
+        f"class capital caps {cfg['class_capital_cap']:,.0f} / control "
+        f"{cfg['control_class_capital_cap']:,.0f} / called {cfg['called_class_capital_cap']:,.0f}, "
+        f"take >= {cfg['take_threshold_min']}, quote r -+ {cfg['make_half_spread_min']}, "
+        f"take size {cfg['max_take_size']}, quote size {cfg['quote_size']}, "
+        f"loop {cfg['loop_seconds']} s",
+        f"rate limit: {lim.usable} usable per {lim.window} s window; pools "
+        + ", ".join(f"{p} {lim.caps[p]}" for p in POOLS),
+        f"capital: {cap.schedule_text(now) if hasattr(cap, 'schedule_text') else cap.summary(now)}",
+        report(classes, unassigned),
+    ]
+    text = "\n".join(l for l in lines if l)
+    print(text)
+    log.info("startup:\n%s", text)
+    lines = [f"implied target size edge / (gamma p(1-p)), gamma {cfg['gamma']:.2e}:"]
+    for e, p, n in tb.implied_target_sizes(cfg["gamma"]):
+        lines.append(f"  edge {e:.2f} at p = {p:.1f}: {n:,.0f} shares")
+    print("\n".join(lines))
+    log.info("\n".join(lines))
+
+
+def build(args, limiter=None):
+    """Every component, wired. Returns the app dict (no task started)."""
+    lim = limiter or RateLimiter()
+    real = SuperMarket(limiter=lim)
+    tournament = real.get_tournament(args.slug)
+    real.tournament_id = tournament["id"]
+    client = real if args.live else DryRunClient(real, lim)
+    titles = load_titles()
+    ids = sorted(titles, key=int)
+
+    ex = Executor(client, realtime=False)
+    inv = InventoryManager(client, tournament_id=real.tournament_id, slug=args.slug,
+                           sync_interval=30.0)
+    classes, unassigned = build_classes()
+    apply_classes(inv, classes)
+    inv.attach(ex)
+    factor = FactorModel.from_files()
+    fvs = BlendedFairValue()
+    cap = CapitalManager(inv, client)
+    books = SigBooks(client, lim, ids)
+    bot = tb.FairValueBot(ex, inv, cap, fvs, factor, ids, books=books, limiter=lim)
+    arb = RelationshipArbBot(ex, inv, cap, tournament_id=real.tournament_id, limiter=lim)
+    app = {"limiter": lim, "real": real, "client": client, "executor": ex, "inventory": inv,
+           "capital": cap, "books": books, "bot": bot, "arb": arb, "factor": factor,
+           "fvs": fvs, "titles": titles, "ids": ids, "live": args.live,
+           "tournament": {k: tournament.get(k) for k in (
+               "name", "slug", "status", "startDate", "endDate", "initialBalance",
+               "currencyName")}}
+    return app, classes, unassigned
+
+
+async def run(args):
+    app, classes, unassigned = build(args)
+    await app["capital"].refresh()
+    startup_report(app, classes, unassigned)
+    loop = asyncio.get_running_loop()
+    ex, inv, books, bot, arb = (app[k] for k in ("executor", "inventory", "books", "bot", "arb"))
+
+    router = FeedRouter(loop)
+    router.add(ex.feed_events.put_nowait, {"account", "resync"})
+    router.add(books.on_event, {"market", "resync"})
+    router.add(arb.on_event, arb.wants)
+    feed = RealtimeFeed(app["client"], sink=router.sink)
+    ex.feed = feed
+    await asyncio.to_thread(feed.subscribe_user)
+    feed.subscribe_tournament(app["real"].tournament_id)
+    arb.subscribe(feed)
+    feed.start()
+
+    tasks = [asyncio.create_task(c, name=n) for n, c in (
+        ("executor", ex.run()), ("inventory", inv.run()), ("cash", cash_loop(app["capital"])),
+        ("state", state_loop(app)), ("bot", bot.run(report=False)))]
+    if not args.no_arb:
+        tasks.append(asyncio.create_task(arb.run(), name="arb"))
+
+    stop = asyncio.Event()
+    for sig in (signal.SIGINT, signal.SIGTERM):
+        try:
+            loop.add_signal_handler(sig, stop.set)
+        except (NotImplementedError, RuntimeError):   # Windows
+            signal.signal(sig, lambda *_: loop.call_soon_threadsafe(stop.set))
+    try:
+        if args.duration:
+            await asyncio.wait_for(stop.wait(), args.duration)
+        else:
+            await stop.wait()
+    except asyncio.TimeoutError:
+        pass
+    finally:
+        await shutdown(app, tasks, feed, keep_orders=args.keep_orders)
+
+
+async def shutdown(app, tasks, feed, keep_orders=False):
+    for t in tasks:
+        if t.get_name() != "executor":
+            t.cancel()
+    await asyncio.gather(*(t for t in tasks if t.get_name() != "executor"),
+                         return_exceptions=True)
+    if not keep_orders:
+        try:
+            res = await asyncio.to_thread(app["client"].cancel_everything)
+            log.info("exit: cancel-all %s", res)
+            print(f"exit: cancelled open orders ({res})")
+        except Exception as e:
+            log.error("exit: cancel-all failed: %s", e)
+            print(f"exit: CANCEL-ALL FAILED ({e}); run `python -m src.main --kill`")
+    else:
+        print("exit: open orders kept (--keep-orders)")
+    try:
+        write_state(app)
+    except Exception:
+        log.exception("final state file not written")
+    stats = app["limiter"].stats()
+    log.info("final budget: %s", stats)
+    print("budget use: total " + ", ".join(f"{p} {stats['total'][p]}" for p in POOLS)
+          + f"; waits {stats['waits']}; 429s {stats['rate_limited']}")
+    await app["executor"].stop()
+    for t in tasks:
+        t.cancel()
+    await asyncio.to_thread(feed.stop)
+
+
+def parse_args(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument("--dry-run", action="store_true", default=True,
+                      help="default: compute and log every order, send nothing")
+    mode.add_argument("--live", action="store_true", help="send orders")
+    mode.add_argument("--kill", action="store_true",
+                      help="cancel every open order and pause all bots, then exit")
+    ap.add_argument("--keep-orders", action="store_true",
+                    help="don't cancel our open orders on exit")
+    ap.add_argument("--duration", type=float, default=None, help="stop after SECONDS")
+    ap.add_argument("--slug", default=DEFAULT_SLUG)
+    ap.add_argument("--no-arb", action="store_true", help="don't start the arbitrage skeleton")
+    args = ap.parse_args(argv)
+    if args.live:
+        args.dry_run = False
+    return args
+
+
+def main(argv=None):
+    args = parse_args(argv)
+    if args.kill:
+        print("cancel-all:", tb.kill())
+        print(f"trading paused ({tb.PAUSE_PATH}); `python src/trading_bot.py resume` to restart")
+        return
+    path = setup_logging()
+    print(f"log file: {path}")
+    try:
+        asyncio.run(run(args))
+    except KeyboardInterrupt:
+        print("interrupted")
+
+
+if __name__ == "__main__":
+    main()

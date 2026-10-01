@@ -31,13 +31,6 @@ I ticket completati vengono spostati in CHANGELOG.md.
 - **Descrizione:** per ogni contratto tenere quote e costo totale pagato (YES e NO separati), aggiornarli a ogni fill (sulle vendite togliere il costo in proporzione alle quote vendute, non il ricavato) e calcolare: P&L realizzato, P&L non realizzato valutato al best bid, profitto bloccato dalle coppie YES+NO (pagano 1$). Segnalare le posizioni già in profitto al netto delle fee. Da `ideas.txt`: "bought 0.50$ share, now at 0.60$".
 - **Note:** `Position` (API-docs §schemi) ha già `avgCost`, `costBasis`, `currentPrice`, `unrealizedPnl` e `lots {side, quantity, entryPrice}`: `sync()` può leggere il costo da lì invece di perderlo. `quantity` è netto (+YES/−NO), quindi verificare se l'exchange compensa YES e NO da solo. `_apply_fill` oggi scarta il prezzo del fill.
 
-## [TICKET-005] Script main
-- **Stato:** Da fare
-- **Priorità:** Media
-- **Creato:** 2026-09-30
-- **Descrizione:** script che collega client, executor, inventory, bot, logging e shutdown pulito.
-- **Note:** dipende da TICKET-004. Da collegare: `TradingBot` (TICKET-034) con `BlendedFairValue`, `FactorModel`, `CapitalManager.refresh()` periodico. Sorgente dei book SIG risolta in TICKET-025: `SigBooks` + `RateLimiter` (bulk `GET /exchanges/prices`, 3 richieste per tutti i 237 mercati). Tutto ciò che chiama l'API deve girare nel processo di `src/main.py` con un solo limiter; la dashboard legge `src/files/bot_state.json`, che va scritto ogni 30 s.
-
 ## [TICKET-021] Polymarket per le gare dell'Alaska
 - **Stato:** Da fare
 - **Priorità:** Bassa
