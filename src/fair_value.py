@@ -28,13 +28,28 @@ With no valid venue the previous estimate is returned, P grown by q·dt, flagged
 
 fv_prob = sigmoid(x); uncertainty = (sigmoid(x - 2√P), sigmoid(x + 2√P)).
 The default Params are a first guess, not tuned yet (TICKET-023).
+
+Model blend (TICKET-032), only for the House districts priced in EDA/fair_values.csv:
+    fv = sigmoid((1 - w)·logit(fv_ext) + w·logit(p_model)), probabilities clipped
+p_model = config blend.model_column (p_dem_slope1) in the YES direction (Rep: 1 - p_dem).
+w = blend.w, or blend.w_wide if the combined external spread > wide_spread or the books
+are stale; w = 0 and disagreement = True if |p_model - fv_ext| > max_disagreement.
+No external estimate -> no fair value at all (the market doesn't trade).
+
+    fvs = BlendedFairValue()
+    m = fvs.market("886")     # MarketFV(fv, fv_ext, p_model, w, disagreement, fv_sigma, ...)
 """
+import csv
 import math
 import time
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import NamedTuple
 
+from config import CONFIG
 from order_books import OrderBooks
+
+MODEL_PATH = Path(__file__).resolve().parents[1] / "EDA" / "fair_values.csv"
 
 
 @dataclass
@@ -42,8 +57,8 @@ class Params:
     q: float = 1e-6                 # logit variance added per second (drift)
     r_scale: float = 1.0            # R = r_scale / Σw
     k: float = 3.0                  # jump if |innovation| > k standard deviations
-    stale_after: float = 60.0       # seconds; older books are dropped
-    clip: float = 0.01              # probabilities clipped to [clip, 1 - clip]
+    stale_after: float = CONFIG["stale_after"]   # seconds; older books are dropped
+    clip: float = CONFIG["clip"]    # probabilities clipped to [clip, 1 - clip]
     min_logit_spread: float = 0.04  # ~1¢ at 0.50; caps the weight of a clipped book
     depth_target: float | None = None  # contracts near the top for full weight; None = off
     trust: dict = field(default_factory=lambda: {"kalshi": 1.0, "polymarket": 1.0})
@@ -167,6 +182,96 @@ class FairValue:
     def many(self, exchange_ids):
         """{exchange_id: YES fair value or None}."""
         return {e: est.fv_prob for e, est in self.estimates(exchange_ids).items()}
+
+
+# ---------------------------------------------------------------------- model blend
+
+class MarketFV(NamedTuple):
+    fv: float | None          # blended YES fair value; None = don't trade
+    fv_ext: float | None      # Kalman fv from Kalshi / Polymarket
+    p_model: float | None     # district model, YES direction; None outside the 66 markets
+    w: float                  # model weight used
+    disagreement: bool        # |p_model - fv_ext| > max_disagreement: w = 0, half size
+    fv_sigma: float | None    # Kalman ±1 sd band half-width, probability units
+    spread: float | None      # combined external spread (best ask - best bid over venues)
+    stale: bool               # no fresh external venue
+    jump: bool                # Kalman jump flag on this update
+
+
+def fv_sigma(est):
+    """Half-width of the Kalman ±1 sd band in probability units, None without an estimate."""
+    if est.fv_logit is None or est.diagnostics.get("P") is None:
+        return None
+    sd = math.sqrt(est.diagnostics["P"])
+    return (sigmoid(est.fv_logit + sd) - sigmoid(est.fv_logit - sd)) / 2
+
+
+def combined_spread(est):
+    """Best ask - best bid over the venues that passed the filter (0 if crossed), or None."""
+    venues = [v for v in est.diagnostics.get("venues", {}).values() if "bid" in v]
+    if not venues:
+        return None
+    return max(min(v["ask"] for v in venues) - max(v["bid"] for v in venues), 0.0)
+
+
+def load_model_probs(path=MODEL_PATH, column=None):
+    """{exchange_id: model P(YES)} for the priced districts: D exch = p_dem, R exch = 1 - p_dem."""
+    column = column or CONFIG["blend"]["model_column"]
+    out = {}
+    with open(path, newline="", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            v = row.get(column)
+            if not v:
+                continue
+            p_dem = float(v)
+            if row.get("d_exch_id"):
+                out[str(row["d_exch_id"])] = p_dem
+            if row.get("r_exch_id"):
+                out[str(row["r_exch_id"])] = 1 - p_dem
+    return out
+
+
+def blend(fv_ext, p_model, spread=None, stale=False, cfg=None):
+    """(fv, w, disagreement). fv_ext None -> (None, 0, False); p_model None -> fv_ext."""
+    cfg = cfg or CONFIG["blend"]
+    if fv_ext is None:
+        return None, 0.0, False
+    if p_model is None:
+        return fv_ext, 0.0, False
+    if abs(p_model - fv_ext) > cfg["max_disagreement"]:
+        return fv_ext, 0.0, True
+    wide = stale or (spread is not None and spread > cfg["wide_spread"])
+    w = cfg["w_wide"] if wide else cfg["w"]
+    lo, hi = cfg["clip"], 1 - cfg["clip"]
+    clip = lambda p: min(max(p, lo), hi)
+    return sigmoid((1 - w) * logit(clip(fv_ext)) + w * logit(clip(p_model))), w, False
+
+
+def market_fv(est, p_model, cfg=None):
+    """MarketFV from an external Estimate and the model probability (or None)."""
+    spread = combined_spread(est)
+    stale = bool(est.diagnostics.get("stale"))
+    fv, w, dis = blend(est.fv_prob, p_model, spread, stale, cfg)
+    return MarketFV(fv, est.fv_prob, p_model, w, dis, fv_sigma(est), spread, stale,
+                    bool(est.diagnostics.get("jump")))
+
+
+class BlendedFairValue(FairValue):
+    """FairValue plus the district-model blend. model_probs: {exchange_id: P(YES)}
+    (default: load_model_probs())."""
+
+    def __init__(self, books=None, params=None, model_probs=None, cfg=None):
+        super().__init__(books, params)
+        self.model_probs = load_model_probs() if model_probs is None else model_probs
+        self.cfg = cfg or CONFIG["blend"]
+
+    def markets(self, exchange_ids):
+        """{exchange_id: MarketFV}, one bulk book fetch per venue."""
+        return {e: market_fv(est, self.model_probs.get(e), self.cfg)
+                for e, est in self.estimates(exchange_ids).items()}
+
+    def market(self, exchange_id):
+        return self.markets([exchange_id])[str(exchange_id)]
 
 
 _books = None

@@ -214,7 +214,7 @@ def test_6b_real_simulation_file():
 
 def test_7_missing_betas_fall_back_without_raising():
     m = FactorModel(MARKETS, sigma_n=3.5)   # no prices, nothing cached
-    assert m.beta("1") == pytest.approx(TOSS_UP_BETA) and m.method("1") == "market_implied_no_price"
+    assert m.beta("1") == 0.0 and m.method("1") == "no_price"   # no quote: no fv, beta 0
     m._cache.clear()
     m.prices["3"] = 0.8
     assert m.beta("3") == pytest.approx(fe.implied_beta(0.8, "house", 1)) and m.method("3") == "market_implied"

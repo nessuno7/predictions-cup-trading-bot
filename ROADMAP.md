@@ -22,7 +22,7 @@ I ticket completati vengono spostati in CHANGELOG.md.
 - **Priorità:** Alta
 - **Creato:** 2026-09-30
 - **Descrizione:** eseguire `SUPERMARKET_LIVE_TRADING=1 python -m pytest -m trading` e sistemare i parser che falliscono. Da verificare: risposta batch in caso di successo (dove sta `orderId`), `orderId` nei fill/order update WebSocket e valori di `status`, un order id per gamba nelle multi-leg, nomi dei campi di posizioni/ordini usati da `InventoryManager.sync()`, nome evento del canale relationship-violation, oggetto `delivery` nei broadcast, segno di `quantity` su posizioni e fill, `priceLimit` sugli ordini.
-- **Note:** il torneo `midterm-elections` è `draft` fino al 2026-10-01 16:00 UTC; prima ogni ordine dà `403 "Tournament has not started yet"`.
+- **Note:** il torneo `midterm-elections` è `draft` fino al 2026-10-01 16:00 UTC; prima ogni ordine dà `403 "Tournament has not started yet"`. Nuovi campi isolati da verificare (TICKET-033): `position_cost()` in `src/supermarket_client.py` legge `costBasis` / `avgCost` (avgCost di una posizione NO è prezzo YES o NO?); `CONFIG["cash_excludes_resting"]`: se il saldo di `get_available_balance()` esclude già il collaterale degli ordini resting, metterlo a True. Il costo dai fill usa il nostro prezzo limite, non il prezzo del fill.
 
 ## [TICKET-003] Controllo "già in profitto": cost basis e mark-to-market
 - **Stato:** Da fare
@@ -43,7 +43,7 @@ I ticket completati vengono spostati in CHANGELOG.md.
 - **Priorità:** Media
 - **Creato:** 2026-09-30
 - **Descrizione:** script che collega client, executor, inventory, bot, logging e shutdown pulito.
-- **Note:** dipende da TICKET-004.
+- **Note:** dipende da TICKET-004. Da collegare: `TradingBot` (TICKET-034) con `BlendedFairValue`, `FactorModel`, `CapitalManager.refresh()` periodico e una sorgente dei book SIG che non costi una REST per mercato a ogni loop (`sig_book` di default = `get_best_bid_ask`, 1 richiesta per mercato: con ~236 mercati non sta nei 100/min di TICKET-025).
 
 ## [TICKET-021] Polymarket per le gare dell'Alaska
 - **Stato:** Da fare
@@ -57,7 +57,7 @@ I ticket completati vengono spostati in CHANGELOG.md.
 - **Priorità:** Media
 - **Creato:** 2026-09-30
 - **Descrizione:** prima di tradare sul fair value di TICKET-022: (1) confermare che le regole di risoluzione di Kalshi e Polymarket coincidono con la tab "Info" del mercato SIG, altrimenti escludere o correggere la venue; (2) registrare snapshot dei book e scegliere `Q`, scala di `R`, `k` e soglia di staleness rigiocandoli.
-- **Note:** i valori di default in `src/fair_value.py` sono una prima stima, non tarati. Regola d'uso: tradare solo se |prezzo SIG − fv_prob| supera lo spread SIG più la banda di incertezza; allargare le quote dopo un flag di salto. Da TICKET-007/029: `quote_spread` in `src/factor_exposure.py` è una costante (0,02) da sostituire con un modello di spread; γ è tarato sullo spread mediano Kalshi/Polymarket (1¢), da rifare sui book SIG dopo l'apertura; scegliere E_MAX (`set_limit("NATIONAL", ...)`).
+- **Note:** i valori di default in `src/fair_value.py` sono una prima stima, non tarati. Regola d'uso: tradare solo se |prezzo SIG − fv_prob| supera lo spread SIG più la banda di incertezza; allargare le quote dopo un flag di salto. Da TICKET-007/029: `quote_spread` in `src/factor_exposure.py` è una costante (0,02) da sostituire con un modello di spread; γ è tarato sullo spread mediano Kalshi/Polymarket (1¢), da rifare sui book SIG dopo l'apertura; scegliere E_MAX (`set_limit("NATIONAL", ...)`). Regola di trading implementata in TICKET-034 (`src/trading_bot.py`), E_MAX = 4.000 e γ = 2,5e−5 scelti. Restano: (1) regole di risoluzione; (2) taratura di Q, R, k e staleness su snapshot registrati; modello di spread al posto di `quote_spread`.
 
 ## [TICKET-006] Fair value da Kalshi/Polymarket + EDA
 - **Stato:** Da fare
@@ -70,7 +70,7 @@ I ticket completati vengono spostati in CHANGELOG.md.
 - **Priorità:** Media
 - **Creato:** 2026-09-30
 - **Descrizione:** costruire le classi di `InventoryManager` (con segni ±1) dalle relazioni dell'API invece di `assign_class` a mano.
-- **Note:** serve prima vedere il formato reale della risposta.
+- **Note:** serve prima vedere il formato reale della risposta. Il cap di capitale per classe (TICKET-033, 8.000 / 12.000) usa queste classi: finché non sono assegnate ogni contratto è una classe a sé e il cap vale per contratto.
 
 ## [TICKET-009] Wrapper per gli endpoint mancanti
 - **Stato:** Da fare
@@ -114,4 +114,4 @@ I ticket completati vengono spostati in CHANGELOG.md.
 - **Priorità:** Bassa
 - **Creato:** 2026-09-30
 - **Descrizione:** kill switch automatico e limiti globali.
-- **Note:** non richiesto per ora.
+- **Note:** non richiesto per ora. Kill switch manuale fatto in TICKET-034 (`python src/trading_bot.py kill` / `resume`); resta quello automatico.

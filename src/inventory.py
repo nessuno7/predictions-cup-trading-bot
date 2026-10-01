@@ -23,6 +23,14 @@ A second layer sits on top of the class caps once a factor_exposure.FactorModel 
 and set_limit("NATIONAL", E_MAX) adds abs(E + resting + beta * proposed_fill) <= E_MAX.
 reservation_price(exchange_id) prices around the fair value with that model (TICKET-007).
 
+Capital per class (TICKET-033): set_capital_caps(default, control, called) adds
+    committed capital of the class (positions at cost + resting collateral + this order)
+    <= cap (control: a class holding a chamber-control market; called: the order's contract
+    is in `called`, election night), binding "capital_class".
+Position cost comes from our own fills at our limit price (a worst case for buys) and, on
+sync, from supermarket_client.position_cost (TICKET-002: not verified live). add_pending()
+counts an order that is on its way to the exchange until its accepted / rejected report.
+
 REST is the source of truth: sync() replaces local state; executor reports (fills, order
 updates) keep it current in between.
 
@@ -42,15 +50,18 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Optional
 
+from capital import order_capital
+from config import CONFIG
 from executor import OrderRequest, _item_order_id, _order_ids_in
 from factor_exposure import (factor_penalties, national_exposure, quotes, Reservation,
                              simulation_penalties)
-from supermarket_client import position_rows, position_side_qty
+from supermarket_client import position_cost, position_rows, position_side_qty
 
 log = logging.getLogger("supermarket.inventory")
 
 UNLIMITED = math.inf
 NATIONAL = "NATIONAL"   # set_limit(NATIONAL, E_MAX): cap on |E|, $ per point of national swing
+PENDING = "pending:"    # order_id prefix of add_pending() records
 STATE_PATH = Path(__file__).resolve().parent / "files" / "inventory.pkl"
 STATE_VERSION = 1
 _DEFAULT = object()
@@ -111,6 +122,7 @@ class InventoryManager:
         self.csv_path = csv_path
 
         self._pos = {}               # exchange_id -> {"yes": float, "no": float}
+        self._cost = {}              # exchange_id -> {"yes": $, "no": $} paid for those shares
         self._verified_at = {}       # exchange_id -> time of last REST confirmation
         self._orders = {}            # order_id -> OrderRecord
         self._class_of = {}          # exchange_id -> class name
@@ -127,6 +139,8 @@ class InventoryManager:
         self._last_csv = 0.0
         self._executor = None
         self.factor = None           # factor_exposure.FactorModel (attach_factor)
+        self.capital_caps = None     # {"default", "control", "called"} (set_capital_caps)
+        self.called = set()          # contracts using the "called" capital cap
         self._warned_no_factor = False
 
         self.state_path = Path(STATE_PATH if state_path is _DEFAULT else state_path)             if state_path is not None else None
@@ -152,6 +166,13 @@ class InventoryManager:
         """Cap for a class name, or for a single contract (exchange_id)."""
         self.limits[str(key)] = max_position
 
+    def set_capital_caps(self, default=None, control=None, called=None):
+        """Committed-capital cap per class (TICKET-033); config values by default."""
+        self.capital_caps = {
+            "default": CONFIG["class_capital_cap"] if default is None else default,
+            "control": CONFIG["control_class_capital_cap"] if control is None else control,
+            "called": CONFIG["called_class_capital_cap"] if called is None else called}
+
     def attach(self, executor):
         self._executor = executor
         executor.add_listener(self.on_report)
@@ -167,6 +188,10 @@ class InventoryManager:
         p = self._pos.get(str(exchange_id))
         return p["yes"] - p["no"] if p else 0.0
 
+    def shares(self, exchange_id, side):
+        p = self._pos.get(str(exchange_id))
+        return p[str(side).lower()] if p else 0.0
+
     def net_positions(self):
         """{exchange_id: YES-equivalent inventory} of the contracts held."""
         return {ex: p["yes"] - p["no"] for ex, p in self._pos.items() if p["yes"] - p["no"]}
@@ -176,6 +201,27 @@ class InventoryManager:
         if self.factor is None:
             return None
         return national_exposure(self, self.factor, include_resting=include_resting)
+
+    def position_cost(self, exchange_id):
+        """$ paid for the YES and NO shares held (positions at cost)."""
+        c = self._cost.get(str(exchange_id))
+        return c["yes"] + c["no"] if c else 0.0
+
+    def order_collateral(self, o):
+        """Capital a resting order ties up: its cost if it fills (covered sells: 0)."""
+        return order_capital(o.side, o.action, o.remaining, o.price,
+                             self.shares(o.exchange_id, o.side))
+
+    def resting_collateral(self, members=None, exclude=None):
+        return sum(self.order_collateral(o) for o in self._orders.values()
+                   if o.is_open and o.order_id != exclude
+                   and (members is None or o.exchange_id in members))
+
+    def committed_capital(self, members=None, exclude=None):
+        """Positions at cost + resting collateral, of `members` (None = everything)."""
+        exs = self._cost if members is None else members
+        return (sum(self.position_cost(ex) for ex in exs)
+                + self.resting_collateral(members, exclude))
 
     def class_of(self, exchange_id):
         return self._class_of.get(str(exchange_id))
@@ -223,7 +269,8 @@ class InventoryManager:
                and it is left out of `resting`).
 
         Single order returns: class, limit, class_inventory, resting, direction,
-        max_quantity, allowed, binding ("class" | "contract" | "national"), national
+        max_quantity, allowed, binding ("class" | "contract" | "national" |
+        "capital_class"), national
         (E, resting, limit, delta of the NATIONAL cap, or None when it is not set). Multi-leg returns legs, buckets, max_scale
         (largest multiple of all legs that fits) and allowed. The legs are evaluated
         together, so a hedged pair inside one class nets out.
@@ -233,9 +280,11 @@ class InventoryManager:
             if order.op == "place":
                 p = order.params
                 legs = [(str(p["exchange_id"]), p["side"], p["action"], float(p["quantity"]))]
+                prices = [p.get("price")]
             elif order.op == "multi_leg":
                 legs = [(str(l["exchange_id"]), l["side"], l["action"], float(l["quantity"]))
                         for l in order.params["legs"]]
+                prices = [l.get("price") for l in order.params["legs"]]
             else:
                 raise ValueError(f"max_exposure needs a place / multi_leg request, not {order.op}")
             multi = order.op == "multi_leg"
@@ -244,9 +293,11 @@ class InventoryManager:
             if rec is None:
                 raise KeyError(f"unknown order {order}")
             legs = [(rec.exchange_id, rec.side, rec.action, rec.remaining)]
+            prices = [rec.price]
             exclude, multi = rec.order_id, False
 
         buckets = self._evaluate(legs, exclude, include_resting)
+        buckets += self._capital_buckets(legs, prices, exclude)
         scale = min((b["max_scale"] for b in buckets), default=UNLIMITED)
 
         if multi:
@@ -336,6 +387,32 @@ class InventoryManager:
                         resting += r
         return _bucket("national", NATIONAL, limit, e, resting, delta)
 
+    def _capital_buckets(self, legs, prices, exclude):
+        """Per class: committed capital + k * capital of the legs <= class capital cap."""
+        if self.capital_caps is None:
+            return []
+        buckets = {}
+        for (ex, side, action, qty), price in zip(legs, prices):
+            cls = self._class_of.get(ex)
+            members = self._members[cls] if cls is not None else {ex: 1}
+            b = buckets.setdefault(cls if cls is not None else ex,
+                                   {"members": members, "capital": 0.0, "called": False})
+            b["capital"] += order_capital(side, action, qty, price, self.shares(ex, side))
+            b["called"] = b["called"] or ex in self.called
+        out = []
+        for name, b in buckets.items():
+            cap = self.capital_caps["called" if b["called"] else
+                                    "control" if self._is_control(b["members"]) else "default"]
+            used = self.committed_capital(b["members"], exclude)
+            out.append(_bucket("capital_class", name, cap, used, 0.0, b["capital"]))
+        return out
+
+    def _is_control(self, members):
+        if self.factor is None:
+            return False
+        races = (self.factor.race_of(ex) for ex in members)
+        return any(r is not None and str(r[0]).endswith("_control") for r in races)
+
     def _limit_for(self, key):
         lim = self.limits.get(key, self.default_limit)
         return UNLIMITED if lim is None else lim
@@ -390,8 +467,17 @@ class InventoryManager:
 
     # ------------------------------------------------------------------ executor reports
 
+    def add_pending(self, request):
+        """Count a place request as a resting order until the exchange answers for it."""
+        p = request.params
+        self._orders[PENDING + request.request_id] = OrderRecord(
+            PENDING + request.request_id, str(p["exchange_id"]), str(p["side"]).lower(),
+            str(p["action"]).lower(), float(p["quantity"]), p.get("price"), request.bot_id)
+
     def on_report(self, report):
         kind, req = report.kind, report.request
+        if req is not None and kind in ("accepted", "rejected"):
+            self._orders.pop(PENDING + req.request_id, None)
         if kind == "accepted" and req is not None:
             if req.op == "place":
                 self._record_order(report.order_id, req.params, req.bot_id, report.data)
@@ -461,6 +547,7 @@ class InventoryManager:
             return
 
         p = self._pos.setdefault(str(ex), {"yes": 0.0, "no": 0.0})
+        self._apply_cost(str(ex), side, action, qty, rec.price if rec else None)
         p[side] += qty if action == "buy" else -qty
         if rec:
             rec.filled += qty
@@ -470,6 +557,16 @@ class InventoryManager:
             self._dirty_during_sync = True
         self._log_national(f"fill on {ex}")
         self._maybe_write_csv()
+
+    def _apply_cost(self, ex, side, action, qty, price):
+        """Buys add qty at our limit price (worst case; fill prices are not parsed, TICKET-002),
+        sells remove cost in proportion to the shares sold."""
+        c = self._cost.setdefault(ex, {"yes": 0.0, "no": 0.0})
+        if action == "buy":
+            c[side] += order_capital(side, "buy", qty, price)
+        else:
+            held = self.shares(ex, side)
+            c[side] *= max(held - qty, 0.0) / held if held > 0 else 0.0
 
     def _update_order(self, order_id, item, verified=False):
         if order_id is None:
@@ -534,6 +631,7 @@ class InventoryManager:
             if abs(local - rest_net) > 1e-9:
                 discrepancies.append({"type": "position", "exchange_id": ex,
                                       "local": local, "rest": rest_net})
+        self._cost = self._merge_costs(new_pos, _parse_position_costs(pos_raw))
         self._pos = new_pos
         now = time.time()
         for ex in new_pos:
@@ -577,6 +675,27 @@ class InventoryManager:
         self.save()
         return discrepancies
 
+    def _merge_costs(self, new_pos, rest_costs):
+        """Cost per side: REST if it says, else our average cost x new shares, else the
+        worst case unknown_cost_per_share."""
+        out = {}
+        for ex, sides in new_pos.items():
+            out[ex] = {}
+            for side, q in sides.items():
+                rest = rest_costs.get((ex, side))
+                held = self.shares(ex, side)
+                local = self._cost.get(ex, {}).get(side)
+                if rest is not None:
+                    out[ex][side] = rest
+                elif local is not None and held > 0:
+                    out[ex][side] = local / held * q
+                else:
+                    out[ex][side] = q * CONFIG["unknown_cost_per_share"]
+                    if q > 0:
+                        log.warning("cost of %s %s unknown; counted at %s per share", ex, side,
+                                    CONFIG["unknown_cost_per_share"])
+        return out
+
     # ------------------------------------------------------------------ disk state
 
     def save(self):
@@ -587,6 +706,7 @@ class InventoryManager:
             "version": STATE_VERSION,
             "saved_at": time.time(),
             "positions": self._pos,
+            "costs": self._cost,
             "verified_at": self._verified_at,
             "orders": [asdict(o) for o in self._orders.values()],
             "classes": self._members,
@@ -616,6 +736,7 @@ class InventoryManager:
             log.warning("could not load %s, starting empty: %s", self.state_path, e)
             return False
         self._pos = state["positions"]
+        self._cost = state.get("costs", {})
         self._verified_at = state["verified_at"]
         self._orders = orders
         self._members, self._class_of = {}, {}
@@ -683,6 +804,19 @@ def _parse_positions(resp):
             continue
         side, qty = position_side_qty(row)
         p[side] += qty
+    return out
+
+
+def _parse_position_costs(resp):
+    """{(exchange_id, side): $ paid} for the rows that report a cost (position_cost)."""
+    out = {}
+    for row in position_rows(resp):
+        ex = row.get("exchangeId", row.get("exchange_id"))
+        cost = position_cost(row)
+        if ex is None or cost is None:
+            continue
+        side, _ = position_side_qty(row)
+        out[(str(ex), side)] = out.get((str(ex), side), 0.0) + cost
     return out
 
 

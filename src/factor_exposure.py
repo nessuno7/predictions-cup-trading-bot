@@ -12,9 +12,11 @@ or approximated by the factor model C_ij = beta_i beta_j sigma_N^2 (i != j), C_i
 beta per contract, first that applies:
   1. "simulation": the contract's district is in sim_winners.npz -> +-beta_dem, the central
      difference EDA/price_districts.py computes with N shifted +-0.5 pt (same draws);
-  2. "market_implied": p = fv_prob clipped, beta = sign * lam_office * phi(Phi^-1(p)) / sigma_office
-     ("market_implied_no_price" when there is no fv yet: p = 0.5, the largest |beta|);
-  3. "zero": not an election outcome, or the party direction is unknown (Independent) -> 0, logged.
+  2. "market_implied": p = fv_prob clipped, beta = sign * lam_office * phi(Phi^-1(p)) / sigma_office;
+  3. "zero": not an election outcome, the party direction is unknown (Independent), or the
+     contract is in config zero_beta (968: no Dem nominee) -> 0, logged;
+     "no_price": no external quote yet -> 0 (such markets get no fair value and don't trade);
+     "called": FactorModel.called (election night, fv outside called_band) -> 0.
 
     model = FactorModel.from_files()            # classification + simulation + sigma_N
     model.update_prices(fv.many(ids))           # or: asyncio.create_task(model.run(fv))
@@ -35,6 +37,8 @@ from pathlib import Path
 from statistics import NormalDist, median
 from typing import NamedTuple
 
+from config import CONFIG
+
 log = logging.getLogger("supermarket.factor")
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -44,31 +48,7 @@ SIM_PATH = ROOT / "EDA" / "sim_winners.npz"
 SIM_MARKETS_PATH = ROOT / "EDA" / "markets.csv"
 CLASSIFICATION_PATH = Path(__file__).resolve().parent / "files" / "market_factor_map.csv"
 
-CONFIG = {
-    # market-implied beta: lam = share of the national swing that reaches the race,
-    # sigma = sd (points) of the race margin around its expectation
-    "offices": {
-        "house": {"lam": 1.0, "sigma": 8.5},
-        "senate": {"lam": 0.8, "sigma": 9.0},
-        "governor": {"lam": 0.6, "sigma": 10.0},
-        # chamber control is close to a bet on the national environment itself
-        "house_control": {"lam": 1.0, "sigma": 4.0},
-        "senate_control": {"lam": 1.0, "sigma": 4.0},
-    },
-    "clip": 0.01,                 # fv_prob clipped to [clip, 1 - clip] before Phi^-1
-    "sigma_n_source": "pooled",   # eda_results.json generic_ballot.error_bins source
-    "sigma_n_bins": ("0-7", "8-30", "31-60"),   # 0-60 days to the election
-    "sigma_n_fallback": 3.5,      # if eda_results.json can't be read
-    "v_floor": 1e-4,              # floor of the idiosyncratic variance v_i
-    "refresh_move": 0.02,         # recompute a beta when its fv moved more than this
-    "refresh_seconds": 60.0,      # ... or at least this often
-    "poll_seconds": 10.0,         # FactorModel.run(): how often fair values are fetched
-    "gamma": None,                # risk aversion; None = calibrate (see derive_gamma)
-    "gamma_target": 0.5,          # a max-size position moves r by this fraction of a spread
-    "typical_spread": 0.01,       # median Kalshi/Polymarket spread on 2026-10-01; remeasured by the CLI
-    # TODO TICKET-023: constant quoting spread until there is a spread / volatility model
-    "quote_spread": 0.02,
-}
+# every number lives in src/config.py; CONFIG here is that same dict
 
 STATES = {
     "Alabama": "AL", "Alaska": "AK", "Arizona": "AZ", "Arkansas": "AR", "California": "CA",
@@ -248,14 +228,15 @@ def implied_beta(p, office, direction, config=CONFIG):
 def beta_for(c, p, sim=None, config=CONFIG):
     """(beta, method) for one classification row and its fv_prob (None if unknown)."""
     ex = c["contract"]
-    if c["party_direction"] == 0 or c["office"] not in config["offices"]:
+    if (c["party_direction"] == 0 or c["office"] not in config["offices"]
+            or ex in config.get("zero_beta", ())):
         return 0.0, "zero"
     if sim is not None:
         b = sim.beta(ex)
         if b is not None:
             return b, "simulation"
     if p is None:
-        return implied_beta(0.5, c["office"], c["party_direction"], config), "market_implied_no_price"
+        return 0.0, "no_price"
     return implied_beta(p, c["office"], c["party_direction"], config), "market_implied"
 
 
@@ -376,6 +357,7 @@ class FactorModel:
         self._cache = {}          # exchange_id -> (beta, method, p used, time)
         self._last_full = 0.0
         self._unknown_logged = set()
+        self.called = set()       # contracts whose beta is 0 for now (election-night calls)
         for ex, c in self.classes.items():
             if c["flag"]:
                 log.warning("market %s (%s) flagged: %s", ex, c.get("title"), c["flag"])
@@ -424,6 +406,8 @@ class FactorModel:
         """Cached beta; computed on the spot (market-implied) if missing. Never raises:
         an unknown contract gets 0 and one warning."""
         ex = str(ex)
+        if ex in self.called:
+            return 0.0
         try:
             cached = self._cache.get(ex) or self._compute(ex, time.time())
         except Exception as e:  # a bad input must not block trading
@@ -437,6 +421,8 @@ class FactorModel:
         return cached[0]
 
     def method(self, ex):
+        if str(ex) in self.called:
+            return "called"
         cached = self._cache.get(str(ex))
         return cached[1] if cached else None
 

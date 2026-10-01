@@ -665,6 +665,22 @@ def position_side_qty(p):
     return side, abs(qty)
 
 
+def position_cost(p):
+    """$ paid for one position row, or None if the row doesn't say.
+
+    TICKET-002: `costBasis` and `avgCost` are in the docs' Position schema but have not
+    been seen live; in particular whether avgCost of a NO position is a YES or a NO price.
+    This is the only place that reads them.
+    """
+    v = p.get("costBasis")
+    if isinstance(v, (int, float)) and not isinstance(v, bool):
+        return abs(float(v))
+    avg = p.get("avgCost")
+    if isinstance(avg, (int, float)) and not isinstance(avg, bool):
+        return abs(float(avg)) * position_side_qty(p)[1]
+    return None
+
+
 if __name__ == "__main__":
     sm = SuperMarket()
     print(json.dumps(sm.get_account(), indent=2))

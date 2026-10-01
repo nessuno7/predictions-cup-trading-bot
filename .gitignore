@@ -6,3 +6,4 @@ src/files/*.pkl
 src/files/*.tmp
 src/files/*.jsonl
 EDA/*.npz
+src/files/PAUSED

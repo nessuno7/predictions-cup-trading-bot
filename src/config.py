@@ -1,0 +1,81 @@
+"""Every number the trading bot uses, in one place.
+
+    from config import CONFIG
+
+factor_exposure.CONFIG is this same dict (the factor keys were moved here unchanged).
+Times are Eastern: US daylight saving ends on 2026-11-01, so on 2026-11-03/04 ET = UTC-5.
+"""
+from datetime import datetime, timedelta, timezone
+
+ET = timezone(timedelta(hours=-5), "EST")
+
+CONFIG = {
+    # ------------------------------------------------------------ factor exposure (TICKET-030)
+    # market-implied beta: lam = share of the national swing that reaches the race,
+    # sigma = sd (points) of the race margin around its expectation
+    "offices": {
+        "house": {"lam": 1.0, "sigma": 8.5},
+        "senate": {"lam": 0.8, "sigma": 9.0},
+        "governor": {"lam": 0.6, "sigma": 10.0},
+        # chamber control is close to a bet on the national environment itself
+        "house_control": {"lam": 1.0, "sigma": 4.0},
+        "senate_control": {"lam": 1.0, "sigma": 4.0},
+    },
+    "clip": 0.01,                 # fv_prob clipped to [clip, 1 - clip] before Phi^-1
+    "sigma_n_source": "pooled",   # eda_results.json generic_ballot.error_bins source
+    "sigma_n_bins": ("0-7", "8-30", "31-60"),   # 0-60 days to the election
+    "sigma_n_fallback": 3.5,      # if eda_results.json can't be read
+    "v_floor": 1e-4,              # floor of the idiosyncratic variance v_i
+    "refresh_move": 0.02,         # recompute a beta when its fv moved more than this
+    "refresh_seconds": 60.0,      # ... or at least this often
+    "poll_seconds": 10.0,         # FactorModel.run(): how often fair values are fetched
+    # beta forced to 0: Nebraska Senate Dem (no Dem nominee) and the Independent markets
+    "zero_beta": ("968", "880", "965", "969"),
+
+    # ------------------------------------------------------------ risk aversion / caps
+    # target position ~ edge / (gamma p(1-p)): 0.05 edge at p = 0.5 -> 8,000 shares
+    "gamma": 2.5e-5,
+    "gamma_target": 0.5,          # only used when gamma is None (derive_gamma)
+    "typical_spread": 0.01,       # median Kalshi/Polymarket spread on 2026-10-01
+    "quote_spread": 0.02,         # reservation_price default bid/ask width when none given
+    "national_limit": 4000.0,     # E_MAX, SUSQie per point of national swing
+    "class_capital_cap": 8000.0,          # committed capital per relationship class
+    "control_class_capital_cap": 12000.0,  # classes holding a chamber-control market
+    "called_class_capital_cap": 15000.0,   # election night, fv outside called_band
+
+    # ------------------------------------------------------------ fair value (TICKET-032)
+    "blend": {
+        "model_column": "p_dem_slope1",   # EDA/fair_values.csv; best backtest version
+        "w": 0.10,                        # model weight in logit space
+        "w_wide": 0.25,                   # ... if the external book is wide or stale
+        "wide_spread": 0.10,              # combined external spread above this = wide
+        "max_disagreement": 0.20,         # |p_model - fv_ext| above this: w = 0
+        "clip": 0.01,
+    },
+    "stale_after": 60.0,          # s; external venue books older than this are dropped
+
+    # ------------------------------------------------------------ capital (TICKET-033)
+    "starting_balance": 100000.0,
+    "phase_switch": datetime(2026, 11, 3, 18, 0, tzinfo=ET),   # election night starts
+    "trading_close": datetime(2026, 11, 4, 12, 0, tzinfo=ET),
+    "committed_share_before": 0.60,   # committed capital / starting balance, before the switch
+    "committed_share_night": 0.95,    # ... from the switch to the close
+    "min_free_cash": 5000.0,
+    # TICKET-002: if GET balance already excludes resting-order collateral, set True
+    "cash_excludes_resting": False,
+    # cost per share assumed for a position whose cost is unknown (worst case: payout 1)
+    "unknown_cost_per_share": 1.0,
+
+    # ------------------------------------------------------------ trading rule (TICKET-034)
+    "take_threshold_min": 0.02,   # take if mispriced by more than max(this, fv_sigma)
+    "make_half_spread_min": 0.015,  # quote r -+ max(this, fv_sigma)
+    "max_take_size": 2000,        # shares per take order (repeat next loop)
+    "quote_size": 500,            # shares per side
+    "half_size_band": (0.03, 0.97),   # fv outside: half size
+    "tick": 0.005,
+    "loop_seconds": 5.0,
+
+    # ------------------------------------------------------------ election night (TICKET-034)
+    "night_stale_after": 15.0,
+    "called_band": (0.02, 0.98),  # fv outside: race effectively called
+}
