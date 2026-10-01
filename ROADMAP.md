@@ -34,6 +34,34 @@ I ticket completati vengono spostati in CHANGELOG.md.
 - **Creato:** 2026-10-01
 - **Descrizione:** recorder leggero nel processo main, dentro il budget books: ogni 60 s salva best bid/ask SIG (da `GET /exchanges/prices`) e i fair value esterni in `src/files/snapshots/YYYY-MM-DD.parquet`. Parte dall'apertura. Serve a TICKET-023 parte 2.
 
+## [TICKET-037] Watchdog dei task in main
+- **Stato:** Da fare
+- **Priorità:** Alta
+- **Creato:** 2026-10-01
+- **Descrizione:** `main.run()` aspetta solo il segnale di stop: se il task executor o inventory muore, i bot continuano a mettere ordini in coda o a quotare con posizioni vecchie. Controllare `done()` e l'età dell'heartbeat di ogni loop; in caso di guasto cancel-all e uscita.
+- **Note:** dal report `text-files/readiness_report.md` (punto 4).
+
+## [TICKET-038] Alert su crash, kill e watchdog
+- **Stato:** Da fare
+- **Priorità:** Alta
+- **Creato:** 2026-10-01
+- **Descrizione:** notifica (telefono/email) quando il processo esce, scatta il kill switch o il watchdog, i feed esterni sono tutti stale o arrivano 429. Disattivare la sospensione del PC; valutare una VM sempre accesa per election night.
+- **Note:** report punto 6.
+
+## [TICKET-039] Fill simulati nel dry run
+- **Stato:** Da fare
+- **Priorità:** Media
+- **Creato:** 2026-10-01
+- **Descrizione:** `DryRunClient` tiene gli ordini finti aperti per sempre, quindi il percorso fill → posizione → P&L → capitale → deleverage non è mai stato eseguito end-to-end. Aggiungere un simulatore di fill (fill quando il book SIG passa il nostro prezzo).
+- **Note:** report punto 7. Alternativa: primo live a size ridotta.
+
+## [TICKET-040] Capitale bloccato dalle quote resting
+- **Stato:** Da fare
+- **Priorità:** Media
+- **Creato:** 2026-10-01
+- **Descrizione:** nel dry run delle 06:19 UTC: 399 ordini resting, 79.700 impegnati su un cap di 80.000, 0 posizioni. Le quote 500×2 su ~200 mercati riempiono il cap e ogni take deve prima cancellare quote. Quotare solo dove l'edge o lo spread lo giustificano, oppure un cap sul collaterale delle quote.
+- **Note:** report punto 8; i numeri cambiano se `cash_excludes_resting` risulta True (TICKET-002).
+
 ## [TICKET-031] Fattore di stato nell'approssimazione della reservation price
 - **Stato:** Da fare
 - **Priorità:** Media
