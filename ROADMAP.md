@@ -110,3 +110,31 @@ I ticket completati vengono spostati in CHANGELOG.md.
 - **Creato:** 2026-09-30
 - **Descrizione:** kill switch automatico e limiti globali.
 - **Note:** non richiesto per ora. Kill switch manuale fatto in TICKET-034 (`python src/trading_bot.py kill` / `resume`); resta quello automatico.
+
+## [TICKET-062] Misurare da dove viene il profitto: fill vs salti esterni
+- **Stato:** Da fare
+- **Priorità:** Alta
+- **Creato:** 2026-10-01
+- **Descrizione:** prima di costruire feed più veloci, verificare che il profitto venga dai grandi movimenti esterni. Per ogni fill (`GET /portfolio/fills`): tempo dall'ultimo salto esterno in quel mercato, fv e mid SIG a +1/+5/+30 min, markout firmato (maker vs taker). Mostra anche se le nostre quote ferme vengono prese da trader più veloci.
+- **Note:** il recorder (TICKET-045) scrive il flag jump solo ogni 60 s, quindi può perdere salti: serve un log a eventi dei salti (ts, exchange, innovation, fv prima/dopo) dal loop di 5 s. Primo controllo 2026-10-01 16:16-19:28 UTC: 4 salti in 3 h, tutti su 1029 (longshot al 7%); variazione massima di fv_ext al minuto 3,1¢, una sola > 2¢. Oggi non c'è nulla da attribuire: rifare dopo le prime uscite di sondaggi importanti e sicuramente prima del 3 novembre.
+
+## [TICKET-063] Cancel e requote immediati sui salti anche di giorno
+- **Stato:** Da fare
+- **Priorità:** Media
+- **Creato:** 2026-10-01
+- **Descrizione:** `market_plan` cancella gli ordini sul salto del Kalman solo di notte (`night and m.jump`). Farlo sempre: cancel prima, poi take al nuovo fv, poi requote; i mercati con salto davanti a tutti in `to_process` e nel budget (la riserva cancel di TICKET-025 c'è già).
+- **Note:** il filtro già "scatta" in un update dopo un salto (P += v², K ≈ 1), quindi il punto 3 della proposta è già coperto; il rischio rimasto è un movimento in più passi sotto 3σ ciascuno con q = 1e-6 molto basso. Da verificare col replay del recorder (TICKET-023).
+
+## [TICKET-064] Feed WebSocket di Kalshi e Polymarket
+- **Stato:** Da fare
+- **Priorità:** Media
+- **Creato:** 2026-10-01
+- **Descrizione:** sostituire il polling REST dei book esterni (a ogni loop di 5 s) con i canali WebSocket (Polymarket market channel, Kalshi orderbook_delta/ticker) e far partire il trattamento del mercato appena un aggiornamento fa scattare il salto, invece di aspettare il loop.
+- **Note:** il guadagno è latenza (da 0-5 s + tempo REST a < 1 s), non budget: neanche il REST esterno conta nei 100/min di SIG. Kalshi richiede autenticazione con chiave API anche per i WebSocket di mercato: serve una chiave da Nicola. Decidere dopo TICKET-062; se serve, deve essere pronto e provato prima del 3 novembre.
+
+## [TICKET-065] Modello sondaggi per i mercati sottili (forse mai)
+- **Stato:** Da fare
+- **Priorità:** Bassa
+- **Creato:** 2026-10-01
+- **Descrizione:** per i distretti senza Kalshi/Polymarket liquidi, un nuovo sondaggio come osservazione rumorosa in logit (peso da campione e qualità del sondaggista), mai sopra prezzi esterni liquidi.
+- **Note:** oggi un solo mercato è senza fv esterno (968) e c'è già il blend con p_model (TICKET-032). Lo scraping degli aggregatori è fragile: solo se TICKET-062 mostra profitto perso proprio lì.
