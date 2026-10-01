@@ -119,7 +119,7 @@ def check(r, node, ext):
         issues.append("Polymarket is a candidate market "
                       f"({r['polymarket_candidate']}); same as the party if the top-two "
                       "general is one D vs one R")
-    if r["race"] == "governor" and r["state"] == "AK" and has_p:
+    if r["race"] in ("governor", "senate") and r["state"] == "AK" and has_p:
         issues.append("Polymarket is a candidate market: party = sum of its candidates "
                       f"({r['polymarket_candidate']}, picked by Nicola); other candidates "
                       "of the party are left out")
