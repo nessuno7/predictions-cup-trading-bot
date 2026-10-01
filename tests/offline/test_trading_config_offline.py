@@ -302,6 +302,24 @@ def test_buy_side_sells_held_no_first():
     assert tb._edge(0.50, sell_no) == tb._edge(0.50, buy_yes) > 0
 
 
+def test_tail_min_edge():
+    """TICKET-053: fv outside (0.08, 0.92) needs an absolute edge of tail_min_edge."""
+    assert tb.thresholds(0.01, fv=0.50) == (0.02, 0.015)
+    assert tb.thresholds(0.01, fv=0.05) == (0.03, 0.03)
+    assert tb.thresholds(0.01, fv=0.95) == (0.03, 0.03)
+    assert tb.thresholds(0.05, fv=0.05) == (0.05, 0.05)     # fv_sigma still wins if wider
+    assert tb.thresholds(0.01, fv=0.08) == (0.02, 0.015)    # band edges are not tails
+    m = mfv(0.06, sigma=0.005)
+    # ask 0.035 is 0.025 under r = 0.06: a take in the middle, not in the tail
+    _, _, orders = tb.market_plan(m, 0.06, sig_bid=0.01, sig_ask=0.035)
+    assert not [o for o in orders if o.kind == "take"]
+    _, _, orders = tb.market_plan(m, 0.06, sig_bid=0.01, sig_ask=0.025)
+    assert [o for o in orders if o.kind == "take"]
+    # quotes at r -+ 0.03
+    _, _, orders = tb.market_plan(m, 0.06, sig_bid=0.005, sig_ask=0.20)
+    assert {o.price for o in orders if o.kind == "quote"} == {0.03, 0.09}
+
+
 def test_make_quotes_and_no_crossing():
     m = mfv(0.50, sigma=0.01)
     _, _, orders = tb.market_plan(m, 0.50, sig_bid=0.40, sig_ask=0.60)

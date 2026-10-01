@@ -83,6 +83,11 @@ CONFIG = {
     "max_take_size": 2000,        # shares per take order (repeat next loop)
     "quote_size": 500,            # shares per side
     "half_size_band": (0.03, 0.97),   # fv outside: half size
+    # favourite-longshot bias: Kalshi / Polymarket overprice longshots, so the external fv
+    # is least reliable in the tails. fv outside tail_band: take threshold and quote
+    # half-spread are at least tail_min_edge (absolute, YES price vs r)
+    "tail_band": (0.08, 0.92),
+    "tail_min_edge": 0.03,
     "tick": 0.005,
     "loop_seconds": 5.0,
 

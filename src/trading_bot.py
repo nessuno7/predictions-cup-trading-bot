@@ -3,6 +3,8 @@
 Per market, r = reservation price (inventory.reservation_price, p = blended fv) and the
 SIG best bid / ask:
     threshold = max(take_threshold_min, fv_sigma)       h = max(make_half_spread_min, fv_sigma)
+    fv outside tail_band (0.08, 0.92): both at least tail_min_edge (0.03), because
+    Kalshi / Polymarket overprice longshots (favourite-longshot bias)
     take:  buy YES (NO held: sell NO) at the ask if ask < r - threshold; sell YES (none
            held: buy NO) at the bid if bid > r + threshold; max_take_size shares, repeated
            on the next loop
@@ -81,10 +83,15 @@ def size_factor(m, night, cfg=CONFIG):
     return 0.5 if m.disagreement or not lo <= m.fv <= hi else 1.0
 
 
-def thresholds(fv_sigma, cfg=CONFIG):
-    """(take threshold, make half-spread)."""
+def thresholds(fv_sigma, cfg=CONFIG, fv=None):
+    """(take threshold, make half-spread). fv outside tail_band (longshot bias of the
+    external venues, TICKET-053): both at least tail_min_edge."""
     s = fv_sigma or 0.0
-    return max(cfg["take_threshold_min"], s), max(cfg["make_half_spread_min"], s)
+    thr, h = max(cfg["take_threshold_min"], s), max(cfg["make_half_spread_min"], s)
+    lo, hi = cfg["tail_band"]
+    if fv is not None and not lo <= fv <= hi:
+        thr, h = max(thr, cfg["tail_min_edge"]), max(h, cfg["tail_min_edge"])
+    return thr, h
 
 
 def _tick_down(p, tick):
@@ -121,7 +128,7 @@ def market_plan(m, r, sig_bid, sig_ask, held_yes=0.0, night=False, cfg=CONFIG, h
         return "stale", False, []
     if r is None:
         return "no_reservation", False, []
-    thr, h = thresholds(m.fv_sigma, cfg)
+    thr, h = thresholds(m.fv_sigma, cfg, m.fv)
     k = size_factor(m, night, cfg)
     tick = cfg["tick"]
     lo, hi = tick, 1 - tick
