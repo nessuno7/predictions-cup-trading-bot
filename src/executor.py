@@ -287,6 +287,18 @@ class Executor:
             found = list(_order_ids_in(data))
             if found:
                 order_id = order_id or found[0][0]
+        if r.op in ("place", "multi_leg"):
+            p = r.params
+            what = (f"{p['action']} {p['quantity']} {p['side']} @ {p.get('price')} "
+                    f"on {p['exchange_id']}" if r.op == "place" else f"{len(p['legs'])} legs")
+            if kind == "accepted":
+                log.info("ORDER %s %s [%s] id=%s reply=%s", r.op, what, r.bot_id, order_id,
+                         str(data)[:500])
+            else:
+                log.warning("ORDER REJECTED %s %s [%s]: %s %s", r.op, what, r.bot_id, error,
+                            str(data)[:500])
+        elif kind != "accepted":
+            log.warning("%s rejected [%s]: %s", r.op, r.bot_id, error)
         # Post the reply before tracking: tracking flushes buffered fills, which must
         # reach the bot (and listeners) after the `accepted` that introduces the order.
         self._post(ExecutionReport(r.bot_id, kind, request_id=r.request_id,
@@ -330,6 +342,7 @@ class Executor:
         for key, kind in (("fills", "fill"), ("orderUpdates", "order_update"),
                           ("settlements", "settlement"), ("refunds", "refund")):
             for item in payload.get(key) or []:
+                log.info("WS %s %s", kind.upper(), str(item)[:500])
                 oid = _item_order_id(item, allow_id=(kind == "order_update"))
                 if oid is None:
                     if kind in ("settlement", "refund"):
