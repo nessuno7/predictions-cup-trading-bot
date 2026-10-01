@@ -180,3 +180,26 @@ async def test_deleverage_sells_only_what_cancels_cannot_free():
     assert [r.params["order_id"] for r in cancels] == ["q1"]
     assert len(sells) == 1
     assert sells[0].params["quantity"] * 0.5 == pytest.approx(5000, abs=5)
+
+
+async def test_bots_wait_for_the_first_sync_of_the_run():
+    import asyncio
+    from strategy_bot import StrategyBot
+
+    class Bot(StrategyBot):
+        steps = 0
+
+        async def step(self, now=None):
+            Bot.steps += 1
+            return []
+
+    inv = InventoryManager(FakeSM(), state_path=None)
+    b = Bot("b", FakeEx(), inv, None)
+    b.wait_first_sync = True
+    task = asyncio.create_task(b.run(interval=0.01))
+    await asyncio.sleep(0.05)
+    assert Bot.steps == 0 and b.last_beat is not None     # alive, but no decisions
+    await inv.sync()
+    await asyncio.sleep(0.05)
+    task.cancel()
+    assert Bot.steps > 0

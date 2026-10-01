@@ -70,6 +70,9 @@ class StrategyBot:
         self.replies = {}            # request_id -> accepted / rejected report
         self.ramp = None             # ramp.Ramp: go-live stage gate (TICKET-043), set by main
         self.last_beat = None        # time.monotonic() of the last loop pass (watchdog)
+        # Skip steps until the inventory has synced once in this process: the state
+        # loaded from disk can list orders that no longer exist (set by main).
+        self.wait_first_sync = False
 
     # ---- market data
 
@@ -169,6 +172,9 @@ class StrategyBot:
     async def run(self, interval=5.0):
         while True:
             self.last_beat = time.monotonic()
+            if self.wait_first_sync and not getattr(self.inv, "synced_this_run", True):
+                await asyncio.sleep(min(interval, 1.0))
+                continue
             try:
                 sent = await self.step()
                 if sent:

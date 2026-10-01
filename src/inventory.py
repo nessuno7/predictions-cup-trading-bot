@@ -154,6 +154,7 @@ class InventoryManager:
         self.limits = {}             # class name or exchange_id -> MAX_POSITION
 
         self.last_sync_at = None
+        self.synced_this_run = False  # not saved: the state loaded from disk may be stale
         self.last_discrepancies = []
         self._seen_fills = deque(maxlen=10000)
         self._seen_fill_set = set()
@@ -853,6 +854,7 @@ class InventoryManager:
                 discrepancies.append({"type": "order_not_open_on_rest", "order_id": rec.order_id})
 
         self.last_sync_at = now
+        self.synced_this_run = True
         self.last_discrepancies = discrepancies
         for d in discrepancies:
             log.info("inventory discrepancy: %s", d)

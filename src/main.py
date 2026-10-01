@@ -262,6 +262,7 @@ def build(args, limiter=None):
         real.place_guard = lambda: not ramp.halted()   # TICKET-057
     for b in (bot, arb, delev):
         b.ramp = ramp
+        b.wait_first_sync = True   # no decisions on the stale state loaded from disk
     start = tournament.get("startDate")
     try:
         start_at = datetime.fromisoformat(str(start).replace("Z", "+00:00")).timestamp()
