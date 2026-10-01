@@ -3,6 +3,27 @@
 Ticket aperti. Fonti: `text-files/progress.md`, `text-files/ideas.txt`, `text-files/API-docs.md`.
 I ticket completati vengono spostati in CHANGELOG.md.
 
+## [TICKET-057] Ordini dopo kill / pausa / stage 0
+- **Stato:** Da fare
+- **Priorità:** Alta
+- **Creato:** 2026-10-01
+- **Descrizione:** live 2026-10-01 16:36-16:40 UTC: dopo `--kill` (file PAUSED) e poi `--stage 0` il bot ha continuato a piazzare ordini sell del delev, circa uno al secondo, fino al Ctrl+C. Probabile coda dell'executor (richieste già accodate prima della pausa, risposte lente) che non viene svuotata alla pausa, oppure il delev che non controlla pausa/stage. Alla pausa e a stage 0 l'executor deve scartare ogni piazzamento in coda (le cancel restano).
+- **Note:** log `src/files/logs/main_20261001_121638.log` dalle 12:36:21 locali.
+
+## [TICKET-058] Il cap di capitale dello stage non deve forzare vendite
+- **Stato:** Da fare
+- **Priorità:** Alta
+- **Creato:** 2026-10-01
+- **Descrizione:** passando da stage 2 a stage 1 il cap `committed_share` 10% (10.000) è stato applicato alle posizioni già in portafoglio (85.848 impegnati): il delev ha iniziato a vendere tutto per rientrare. Il cap dello stage deve solo bloccare nuovi acquisti/quote, non attivare il deleverage; i resting vanno cancellati prima di vendere posizioni.
+- **Note:** il delev vende anche quando l'eccesso è solo collaterale di quote resting (stage 2, 16:31: committed 90.821 su cap 80.000, ~84.000 in 816 quote).
+
+## [TICKET-059] 409 REQUEST_IN_FLIGHT trattato come rifiuto
+- **Stato:** Da fare
+- **Priorità:** Alta
+- **Creato:** 2026-10-01
+- **Descrizione:** con il server lento (risposte batch fino a ~110 s) l'executor riceve `409 REQUEST_IN_FLIGHT` e lo riporta come `rejected`; l'ordine però arriva sul server e il bot al loop dopo ne piazza un altro con chiave nuova. Probabile causa del committed oltre il cap in stage 2. Un 409 REQUEST_IN_FLIGHT deve restare `pending` (riprovare con la stessa chiave o attendere la sync), mai `rejected`.
+- **Note:** 150 rifiuti REQUEST_IN_FLIGHT nel log del 2026-10-01; 33 risposte 429 in totale.
+
 ## [TICKET-041] Backup: repo GitHub privato come remote
 - **Stato:** Bloccato
 - **Priorità:** Alta
