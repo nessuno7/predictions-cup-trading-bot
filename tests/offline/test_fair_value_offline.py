@@ -76,6 +76,30 @@ def test_excluded_venue_is_not_fetched(tmp_path):
     assert asked == {"polymarket": ["tok1"]}
 
 
+def test_a_party_is_the_sum_of_its_candidate_markets(tmp_path):
+    # TICKET-021: Alaska on Polymarket only has candidate markets; R = Wilson + Bronson
+    path = tmp_path / "map.csv"
+    path.write_text("sm_exchange_id,kalshi_ticker,polymarket_token_yes\n"
+                    "368,,tokD\n369,,tokW;tokB\n370,,tokW;tokX\n", encoding="utf-8")
+    ob = OrderBooks(map_path=path)
+    asked = []
+
+    def fetch(keys):
+        asked.extend(keys)
+        return {"tokD": book(0.78, 0.79, venue="polymarket"),
+                "tokW": book(0.19, 0.20, bid_size=50, ask_size=80, venue="polymarket", ts=NOW),
+                "tokB": book(0.01, 0.02, bid_size=500, ask_size=30, venue="polymarket",
+                             ts=NOW - 5)}
+    ob._fetch_polymarket = fetch
+    got = ob.many(["368", "369", "370"])
+    assert sorted(asked) == ["tokB", "tokD", "tokW", "tokX"]
+    assert got["368"][0].bid == 0.78
+    r = got["369"][0]
+    assert (r.bid, r.ask) == (pytest.approx(0.20), pytest.approx(0.22))
+    assert (r.bid_size, r.ask_size, r.timestamp) == (50, 30, NOW - 5)
+    assert got["370"] == []          # a leg without a book: no combined book
+
+
 # ---------------------------------------------------------------- one venue
 
 def test_microprice_leans_away_from_the_heavy_side():

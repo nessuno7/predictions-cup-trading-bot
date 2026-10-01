@@ -69,6 +69,7 @@ class StrategyBot:
         self.events = asyncio.Queue()
         self.replies = {}            # request_id -> accepted / rejected report
         self.ramp = None             # ramp.Ramp: go-live stage gate (TICKET-043), set by main
+        self.last_beat = None        # time.monotonic() of the last loop pass (watchdog)
 
     # ---- market data
 
@@ -167,6 +168,7 @@ class StrategyBot:
 
     async def run(self, interval=5.0):
         while True:
+            self.last_beat = time.monotonic()
             try:
                 sent = await self.step()
                 if sent:

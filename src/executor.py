@@ -126,6 +126,7 @@ class Executor:
         self._running = False
         self.listeners = []         # fn(report), called for every report sent to any bot
         self._cancel_pool = ThreadPoolExecutor(max_workers=8, thread_name_prefix="sm-cancel")
+        self.last_beat = None       # time.monotonic(), set by the feed loop at least every 1 s
 
     # ------------------------------------------------------------------ bot API
 
@@ -313,6 +314,7 @@ class Executor:
 
     async def _feed_loop(self):
         while True:
+            self.last_beat = time.monotonic()
             try:
                 ev = await asyncio.wait_for(self.feed_events.get(), timeout=1.0)
             except asyncio.TimeoutError:

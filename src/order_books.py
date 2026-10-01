@@ -95,6 +95,26 @@ def excluded(row, venue):
     return str(row.get(f"exclude_{venue}") or "").strip() in ("1", "true", "True", "yes")
 
 
+def _keys(cell):
+    """A map cell may list several keys separated by ';' (party = sum of its candidates)."""
+    return [k.strip() for k in str(cell).split(";") if k.strip()]
+
+
+def combine(books):
+    """Synthetic YES book of "one of these mutually exclusive outcomes wins" (e.g. a party
+    from its candidate markets, TICKET-021): buying every leg at its ask buys the union,
+    selling every leg at its bid sells it. Size is the thinnest leg, timestamp the oldest.
+    None if any leg has no book; a single book is returned as is."""
+    if not books or any(b is None for b in books):
+        return None
+    if len(books) == 1:
+        return books[0]
+    return VenueBook(books[0].venue, round(sum(b.bid for b in books), 6),
+                     min(b.bid_size for b in books), round(sum(b.ask for b in books), 6),
+                     min(b.ask_size for b in books), min(b.near_size for b in books),
+                     min(b.timestamp for b in books))
+
+
 class OrderBooks:
     def __init__(self, map_path=MAP_PATH, kalshi_url=KALSHI_BASE_URL,
                  polymarket_url=POLYMARKET_CLOB_URL, timeout=15, window=DEPTH_WINDOW):
@@ -116,7 +136,7 @@ class OrderBooks:
         for venue, column, fetch in (("kalshi", "kalshi_ticker", self._fetch_kalshi),
                                      ("polymarket", "polymarket_token_yes", self._fetch_polymarket)):
             use = [r for r in rows if r.get(column) and not excluded(r, venue)]
-            keys = sorted({r[column] for r in use})
+            keys = sorted({k for r in use for k in _keys(r[column])})
             try:
                 books = fetch(keys) if keys else {}
                 self.errors.pop(venue, None)
@@ -124,7 +144,7 @@ class OrderBooks:
                 self.errors[venue] = e
                 continue
             for r in use:
-                book = books.get(r.get(column))
+                book = combine([books.get(k) for k in _keys(r[column])])
                 if book:
                     out[r["sm_exchange_id"]].append(book)
         return out
@@ -183,14 +203,18 @@ def spot_check(exchange_id, ob=None):
         print(f"    raw no_dollars  (last 3, API order): {fp.get('no_dollars', [])[-3:]}")
         _print_top(kalshi_book(fp, now, ob.window), now, venue_observation, Params())
 
-    token = row.get("polymarket_token_yes")
-    if token:
+    legs = []
+    for token in _keys(row.get("polymarket_token_yes") or ""):
         raw = ob._get(f"{ob.polymarket_url}/books", [{"token_id": token}])[0]
         print(f"\n  Polymarket YES token ...{token[-8:]}  "
               f"https://polymarket.com/event/{row['polymarket_event']}  ({row['polymarket_candidate']})")
         print(f"    raw bids (last 3, API order): {[(l['price'], l['size']) for l in raw['bids'][-3:]]}")
         print(f"    raw asks (last 3, API order): {[(l['price'], l['size']) for l in raw['asks'][-3:]]}")
-        _print_top(polymarket_book(raw, now, ob.window), now, venue_observation, Params())
+        legs.append(polymarket_book(raw, now, ob.window))
+        _print_top(legs[-1], now, venue_observation, Params())
+    if len(legs) > 1:
+        print("\n  Polymarket combined (sum of the legs)")
+        _print_top(combine(legs), now, venue_observation, Params())
 
 
 def _print_top(book, now, venue_observation, params):

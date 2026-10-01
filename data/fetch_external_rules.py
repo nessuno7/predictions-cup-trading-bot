@@ -40,7 +40,7 @@ def main():
             time.sleep(0.12)
         if r["polymarket_id"]:
             try:
-                m = get(f"{GAMMA}/markets/{r['polymarket_id']}")
+                m = get(f"{GAMMA}/markets/{r['polymarket_id'].split(';')[0]}")  # first leg
                 e["polymarket"] = {k: m.get(k) for k in (
                     "id", "question", "description", "resolutionSource", "endDate", "groupItemTitle")}
             except Exception as ex:

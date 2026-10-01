@@ -19,14 +19,14 @@ I ticket completati vengono spostati in CHANGELOG.md.
 - **Note:** da una review esterna (punto 3, valido in parte). Tocca `load_sigma_n` / `FactorModel` in `src/factor_exposure.py`; i beta market-implied usano sigma per ufficio, non sigma_N.
 
 ## [TICKET-037] Watchdog dei task in main
-- **Stato:** Da fare
+- **Stato:** In corso
 - **Priorità:** Alta
 - **Creato:** 2026-10-01
 - **Descrizione:** `main.run()` aspetta solo il segnale di stop: se il task executor o inventory muore, i bot continuano a mettere ordini in coda o a quotare con posizioni vecchie. Controllare `done()` e l'età dell'heartbeat di ogni loop; in caso di guasto cancel-all e uscita.
 - **Note:** dal report `text-files/readiness_report.md` (punto 4).
 
 ## [TICKET-038] Alert su crash, kill e watchdog
-- **Stato:** Da fare
+- **Stato:** In corso
 - **Priorità:** Alta
 - **Creato:** 2026-10-01
 - **Descrizione:** notifica (telefono/email) quando il processo esce, scatta il kill switch o il watchdog, i feed esterni sono tutti stale o arrivano 429. Disattivare la sospensione del PC; valutare una VM sempre accesa per election night.
@@ -64,8 +64,8 @@ I ticket completati vengono spostati in CHANGELOG.md.
 - **Stato:** Da fare
 - **Priorità:** Bassa
 - **Creato:** 2026-09-30
-- **Descrizione:** 4 mercati senza Polymarket in `data/market_map.csv`: Alaska Governor e Alaska Senate, D e R (sm 368, 369, 377, 378). Su Polymarket queste gare hanno solo mercati per candidato (primarie top-4), e Kalshi dà solo il partito, quindi il nome non si ricava in automatico.
-- **Note:** decidere a mano quale candidato rappresenta ciascun partito (es. Senate: Mary Peltola D, Dan Sullivan R) oppure sommare i candidati dello stesso partito. `alaska-governor-election-winner` ha 22 candidati.
+- **Descrizione:** Alaska Senate D e R (sm 377, 378) ancora senza Polymarket in `data/all_markets/market_map.csv` (Governor fatto il 2026-10-01). Su Polymarket queste gare hanno solo mercati per candidato (primarie top-4), e Kalshi dà solo il partito, quindi il nome non si ricava in automatico.
+- **Note:** decidere a mano quale candidato rappresenta ciascun partito (es. Senate: Mary Peltola D, Dan Sullivan R) oppure sommare i candidati dello stesso partito. `alaska-governor-election-winner` ha 22 candidati. Il map ora accetta più token separati da `;` (somma dei candidati): per il Senate basta indicare i candidati per partito.
 
 ## [TICKET-023] Taratura del fair value e controllo delle regole di risoluzione
 - **Stato:** Da fare

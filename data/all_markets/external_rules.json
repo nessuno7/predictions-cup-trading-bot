@@ -12,6 +12,14 @@
    "latest_expiration_time": "2027-11-03T15:00:00Z",
    "early_close_condition": "This market will close early following the first person to be sworn in as governor pursuant to the 2026 gubernatorial election.",
    "can_close_early": true
+  },
+  "polymarket": {
+   "id": "635016",
+   "question": "Will Jonathan Kreiss-Tomkins win the 2026 Alaska governor election?",
+   "description": "This market will resolve according to the candidate who wins the 2026 Alaska gubernatorial election currently scheduled for November 3, 2026.  \n\nIf the results of the election are not confirmed by July 31, 2027, this market will resolve to \"Other\".  \n\nThe resolution source for this market is the Associated Press, Fox News, and NBC. This market will resolve once all three sources call the race for the same candidate. If all three sources haven\u2019t called the race in Alaska for the same candidate, this market will resolve based on official certification.",
+   "resolutionSource": "",
+   "endDate": "2026-11-04T04:59:00Z",
+   "groupItemTitle": "Jonathan Kreiss-Tomkins"
   }
  },
  "369": {
@@ -27,6 +35,14 @@
    "latest_expiration_time": "2027-11-03T15:00:00Z",
    "early_close_condition": "This market will close early following the first person to be sworn in as governor pursuant to the 2026 gubernatorial election.",
    "can_close_early": true
+  },
+  "polymarket": {
+   "id": "635012",
+   "question": "Will Bernadette Wilson win the 2026 Alaska governor election?",
+   "description": "This market will resolve according to the candidate who wins the 2026 Alaska gubernatorial election currently scheduled for November 3, 2026.  \n\nIf the results of the election are not confirmed by July 31, 2027, this market will resolve to \"Other\".  \n\nThe resolution source for this market is the Associated Press, Fox News, and NBC. This market will resolve once all three sources call the race for the same candidate. If all three sources haven\u2019t called the race in Alaska for the same candidate, this market will resolve based on official certification.",
+   "resolutionSource": null,
+   "endDate": "2026-11-04T04:59:00Z",
+   "groupItemTitle": "Bernadette Wilson"
   }
  },
  "155": {

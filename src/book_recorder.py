@@ -138,8 +138,12 @@ class BookRecorder:
             wait = self.start_at - self.clock()
             if wait > 0:
                 log.info("recorder: waiting %.0f s for the tournament open", wait)
-                await asyncio.sleep(wait)
+            while wait > 0:          # in steps, so the watchdog still sees a heartbeat
+                self.last_beat = time.monotonic()
+                await asyncio.sleep(min(wait, 60.0))
+                wait = self.start_at - self.clock()
         while True:
+            self.last_beat = time.monotonic()
             t0 = self.clock()
             try:
                 await asyncio.to_thread(self.snapshot)

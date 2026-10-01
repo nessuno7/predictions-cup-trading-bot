@@ -119,6 +119,10 @@ def check(r, node, ext):
         issues.append("Polymarket is a candidate market "
                       f"({r['polymarket_candidate']}); same as the party if the top-two "
                       "general is one D vs one R")
+    if r["race"] == "governor" and r["state"] == "AK" and has_p:
+        issues.append("Polymarket is a candidate market: party = sum of its candidates "
+                      f"({r['polymarket_candidate']}, picked by Nicola); other candidates "
+                      "of the party are left out")
     if r["race"] == "senate" and r["state"] == "FL":
         issues.append("special election (Rubio seat): Kalshi says 'term beginning in 2027', "
                       "Polymarket names the special; same winner")

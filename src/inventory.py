@@ -730,6 +730,7 @@ class InventoryManager:
         self._sync_wanted = asyncio.Event()
         recheck = False
         while True:
+            self.last_beat = time.monotonic()
             self._urgent = self._soft = False
             reason, self._reason = self._reason, "interval"
             self.sync_reasons[reason] = self.sync_reasons.get(reason, 0) + 1
@@ -758,6 +759,7 @@ class InventoryManager:
                 except asyncio.TimeoutError:
                     pass
                 self._sync_wanted.clear()
+                self.last_beat = time.monotonic()
             await asyncio.sleep(min_gap)  # coalesce bursts of requests
 
     async def sync(self):
