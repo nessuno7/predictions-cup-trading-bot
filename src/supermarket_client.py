@@ -423,7 +423,7 @@ class SuperMarket:
                 or not 0 < quantity <= MAX_QUANTITY):
             raise ValueError(f"quantity must be a whole number in 1..{MAX_QUANTITY}, "
                              f"got {quantity!r}")
-        price = _check_price(price, action)
+        price = wire_price(_check_price(price, action), side, action)
         return {"exchangeId": str(exchange_id), "side": side, "action": action,
                 "quantity": quantity, "price": price,
                 "tournamentId": self._tid(tournament_id)}
@@ -661,6 +661,21 @@ def _check_price(price, action):
     return snapped  # removes float noise such as 0.42000000000000004
 
 
+def wire_price(price, side, action=None):
+    """YES price <-> the price the API uses for `side` (the map is its own inverse).
+
+    Seen live on 2026-10-01 (TICKET-056), against the docs: a NO order's `price`, a NO
+    order's `priceLimit` and a NO fill's `price` are per NO share. Everything inside the
+    bot is a YES price, so NO prices are flipped here and nowhere else. None and the
+    market sentinels (buy at 1, sell at 0) pass through.
+    """
+    if price is None or str(side).lower() != "no":
+        return price
+    if (action == "buy" and price == 1) or (action == "sell" and price == 0):
+        return price
+    return round(1 - price, 6)
+
+
 def position_rows(resp):
     """Position rows from GET /portfolio/positions ({positions: [...], summary})."""
     if isinstance(resp, list):
@@ -688,11 +703,11 @@ POSITION_FIELDS = {
 }
 FILL_FIELDS = {
     "id": ("fillId", "tradeId", "id"),
-    "price": ("price", "fillPrice"),       # YES-denominated per the docs (TICKET-002)
+    "price": ("price", "fillPrice"),       # per share of the fill's side (TICKET-056)
     "quantity": ("quantity", "size", "shares", "filledQuantity"),   # negative for NO
 }
-# TICKET-002: are avgCost / lot entryPrice of a NO position YES prices (cost = 1 - p) or
-# what was paid per NO share? Assumed: what was paid per share of the row's own side.
+# avgCost / lot entryPrice of a NO position: what was paid per NO share (seen live on
+# 2026-10-01, TICKET-056).
 NO_COST_IS_YES_PRICE = False
 
 

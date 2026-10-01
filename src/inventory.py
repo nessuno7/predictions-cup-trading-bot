@@ -66,7 +66,7 @@ from config import CONFIG
 from executor import OrderRequest, _item_order_id, _order_ids_in
 from factor_exposure import (factor_penalties, national_exposure, quotes, Reservation,
                              simulation_penalties)
-from supermarket_client import (FILL_FIELDS, field as row_field, position_costs_by_side,
+from supermarket_client import (FILL_FIELDS, field as row_field, position_costs_by_side, wire_price,
                                 position_rows, position_side_qty)
 
 log = logging.getLogger("supermarket.inventory")
@@ -656,6 +656,7 @@ class InventoryManager:
 
         p = self._pos.setdefault(str(ex), {"yes": 0.0, "no": 0.0})
         price = row_field(item, "price", FILL_FIELDS, numeric=True)   # the fill's own price
+        price = wire_price(price, side)                             # NO fills: per NO share
         if price is None:
             price = rec.price if rec else None                      # else our limit
         self._apply_cost(str(ex), side, action, qty, price)
@@ -976,6 +977,13 @@ def _parse_position_costs(resp):
     return out
 
 
+def _yes_limit(price, side):
+    """Order.priceLimit as a YES price (a NO order's limit is per NO share, TICKET-056)."""
+    if isinstance(price, bool) or not isinstance(price, (int, float)):
+        return price
+    return wire_price(price, side)
+
+
 def _parse_order(raw):
     if not isinstance(raw, dict):
         return None
@@ -992,5 +1000,5 @@ def _parse_order(raw):
         filled = qty - remaining if remaining is not None else 0.0
     return {"order_id": oid, "exchange_id": str(ex), "side": str(side).lower(),
             "action": str(action).lower(), "quantity": qty,
-            "price": raw.get("priceLimit", raw.get("price")),  # docs: Order.priceLimit
+            "price": _yes_limit(raw.get("priceLimit", raw.get("price")), side),
             "filled": filled}

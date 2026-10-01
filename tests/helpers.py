@@ -16,5 +16,7 @@ def data_of(resp):
 
 def first_order_id(resp):
     ids = [oid for oid, _ in _order_ids_in(resp)]
+    if not ids and isinstance(data_of(resp), dict) and data_of(resp).get("id") is not None:
+        ids = [str(data_of(resp)["id"])]  # GET /orders/{id} returns Order{id, ...}
     assert ids, f"no orderId in response: {resp}"
     return ids[0]

@@ -12,6 +12,7 @@ import itertools
 import logging
 
 from rate_limiter import BOOKS, CANCEL
+from supermarket_client import wire_price
 
 log = logging.getLogger("supermarket.dryrun")
 
@@ -39,7 +40,8 @@ class DryRunClient:
         oid = f"dry-{next(self._ids)}"
         resting = price is not None
         row = {"id": oid, "exchangeId": str(exchange_id), "side": side, "action": action,
-               "quantity": quantity, "priceLimit": price, "open": resting}
+               "quantity": quantity, "priceLimit": wire_price(price, side, action),
+               "open": resting}
         if resting:
             self.open[oid] = row
         return {"orderId": oid, "exchangeId": str(exchange_id), "open": resting,

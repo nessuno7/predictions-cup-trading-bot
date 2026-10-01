@@ -39,8 +39,8 @@ def test_sell_removes_cost_by_shares_and_books_realized():
     fill(inv, "o2", "1", "yes", "sell", 25, 0.55, fill_price=0.60)
     assert inv._cost["1"]["yes"] == pytest.approx(30.0)                # 75 x 0.40, not proceeds
     assert inv.realized_pnl("1") == pytest.approx(25 * 0.60 - 10.0)
-    fill(inv, "o3", "1", "no", "buy", 50, 0.60, fill_price=0.60)      # NO costs 0.40
-    fill(inv, "o4", "1", "no", "sell", 50, 0.70, fill_price=0.70)     # NO sells at 0.30
+    fill(inv, "o3", "1", "no", "buy", 50, 0.60, fill_price=0.40)      # NO fill price is per NO share
+    fill(inv, "o4", "1", "no", "sell", 50, 0.70, fill_price=0.30)     # (TICKET-056)
     assert inv._cost["1"]["no"] == pytest.approx(0.0)
     assert inv.realized_pnl("1") == pytest.approx(5.0 + 50 * 0.30 - 20.0)
     assert inv.realized_pnl() == inv.realized_pnl("1")
@@ -114,3 +114,16 @@ def test_realized_pnl_survives_a_restart(tmp_path):
     fill(inv, "o1", "1", "yes", "buy", 10, 0.4, fill_price=0.4)
     fill(inv, "o2", "1", "yes", "sell", 10, 0.5, fill_price=0.5)
     assert InventoryManager(None, state_path=path).realized_pnl("1") == pytest.approx(1.0)
+
+
+def test_no_prices_flip_at_the_api_boundary():
+    # TICKET-056: live, a NO order's price / priceLimit and a NO fill's price are per NO share.
+    from supermarket_client import SuperMarket, wire_price
+    from inventory import _parse_order
+    body = SuperMarket.__new__(SuperMarket)._order_body("1", "no", "buy", 1, 0.995, "t")
+    assert body["price"] == 0.005
+    assert SuperMarket.__new__(SuperMarket)._order_body("1", "yes", "buy", 1, 0.995, "t")["price"] == 0.995
+    assert wire_price(1, "no", "buy") == 1 and wire_price(None, "no") is None
+    row = {"id": 7, "exchangeId": "1", "side": "no", "action": "buy", "quantity": 1,
+           "priceLimit": 0.005, "open": True}
+    assert _parse_order(row)["price"] == 0.995
