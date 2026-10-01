@@ -3,13 +3,6 @@
 Ticket aperti. Fonti: `text-files/progress.md`, `text-files/ideas.txt`, `text-files/API-docs.md`.
 I ticket completati vengono spostati in CHANGELOG.md.
 
-## [TICKET-061] Fill WS arrivati prima della risposta all'ordine vengono scartati
-- **Stato:** Da fare
-- **Priorità:** Alta
-- **Creato:** 2026-10-01
-- **Descrizione:** nel live di stage 1 (log `main_20261001_125522.log`) la risposta a POST /orders è arrivata fino a ~100 s dopo il fill (ordini 871295, 871419, 871467: fill WS 14:04:07-14:04:21, risposta 14:05:31). L'executor non conosce ancora l'order id e scarta fill e order update ("dropping fill for unknown order ... (not ours?)", 8 volte); lo strategy bot va in timeout dopo 15 s ("replies missing", 9 volte), poi l'ordine viene registrato come aperto quando è già eseguito. La posizione si corregge solo alla sync REST (18 discrepanze `position`, es. 1058 locale −550/−950/−1150 contro REST −750/−950): nel frattempo il bot non vede la posizione e può ricomprare. Da fare prima di stage 2: tenere in un buffer per ~180 s i fill/update con order id sconosciuto e riapplicarli quando arriva la risposta all'ordine (o quando la sync trova l'ordine); un ordine in timeout resta pending come in TICKET-059.
-- **Note:** 824048 e 834148 scartati e mai registrati: probabilmente trade manuali di Nicola.
-
 ## [TICKET-041] Backup: repo GitHub privato come remote
 - **Stato:** Bloccato
 - **Priorità:** Alta

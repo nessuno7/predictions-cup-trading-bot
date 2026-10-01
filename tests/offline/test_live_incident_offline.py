@@ -203,3 +203,72 @@ async def test_bots_wait_for_the_first_sync_of_the_run():
     await asyncio.sleep(0.05)
     task.cancel()
     assert Bot.steps > 0
+
+
+# ---------------------------------------------------------------------- TICKET-061
+
+def _ws_fill(oid="871467", ex="1058", qty=-200, price=0.25):
+    return {"exchangeId": ex, "orderId": oid, "price": price, "quantity": qty,
+            "executedAt": "2026-10-01T18:04:00.6811192+00:00"}
+
+
+def test_fill_before_reply_is_booked_once():
+    inv = InventoryManager(FakeSM(), state_path=None)
+    req = OrderRequest.place("mm", "1058", "no", "buy", 200, 0.25)
+    inv.add_pending(req)
+    fill = _ws_fill()
+    inv.on_report(ExecutionReport(None, "unowned_fill", order_id="871467", data=fill))
+    assert inv.inventory("1058") == -200          # booked before the reply
+    assert inv.orders("1058") == []               # the filled pending no longer ties up capital
+    inv.on_report(ExecutionReport("mm", "accepted", req.request_id, order_id="871467",
+                                  data={"orderId": 871467, "open": False}, request=req))
+    inv.on_report(ExecutionReport("mm", "fill", order_id="871467", data=fill))  # buffered copy
+    assert inv.inventory("1058") == -200
+    rec = inv._orders["871467"]
+    assert rec.filled == 200 and not rec.is_open
+    assert not any(o.startswith(PENDING) for o in inv._orders)
+
+
+def test_early_fill_without_a_single_pending_match_waits():
+    inv = InventoryManager(FakeSM(), state_path=None)
+    inv.on_report(ExecutionReport(None, "unowned_fill", order_id="9", data=_ws_fill("9")))
+    assert inv.inventory("1058") == 0             # not ours as far as we know: REST decides
+    buy = OrderRequest.place("mm", "1058", "no", "buy", 200, 0.25)
+    sell = OrderRequest.place("delev", "1058", "no", "sell", 200, 0.25)
+    inv.add_pending(buy)
+    inv.add_pending(sell)
+    inv.on_report(ExecutionReport(None, "unowned_fill", order_id="9", data=_ws_fill("9")))
+    assert inv.inventory("1058") == 0             # buy or sell? ambiguous
+
+
+async def test_executor_holds_fills_for_slow_replies_and_tells_listeners():
+    import asyncio
+    import executor as ex_mod
+    from executor import Executor
+    from supermarket_realtime import Event
+
+    assert ex_mod.UNMATCHED_TTL >= 120             # live replies came ~100 s after fills
+
+    class SM:
+        def place_order(self, *a, **kw):
+            return {"orderId": "871467", "open": True}   # reply predates the fill
+
+    ex = Executor(SM(), realtime=False)
+    inbox = ex.register("mm")
+    seen = []
+    ex.add_listener(seen.append)
+    task = asyncio.create_task(ex.run())
+    ex.feed_events.put_nowait(Event("account", "user:x", "account_batch", {
+        "fills": [_ws_fill()],
+        "orderUpdates": [{"orderId": "871467", "open": False, "exchangeId": "1058"}]}))
+    await asyncio.sleep(0.05)
+    assert [r.kind for r in seen] == ["unowned_fill"] and inbox.empty()
+    ex.submit_nowait(OrderRequest.place("mm", "1058", "no", "buy", 200, 0.25, urgent=True))
+    await asyncio.sleep(0.2)
+    kinds = []
+    while not inbox.empty():
+        kinds.append(inbox.get_nowait().kind)
+    assert kinds == ["accepted", "fill", "order_update"]
+    assert "871467" not in ex.open_orders          # the buffered update wins over the reply
+    await ex.stop()
+    await asyncio.wait_for(task, 5)

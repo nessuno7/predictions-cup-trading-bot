@@ -42,7 +42,9 @@ from supermarket_client import SuperMarketError
 log = logging.getLogger("supermarket.executor")
 
 BATCH_LIMIT = 50
-UNMATCHED_TTL = 10.0  # seconds a websocket item waits for its order's owner to be known
+# Seconds a websocket item waits for its order's owner to be known. Live replies to
+# POST /orders came up to ~100 s after the fill (TICKET-061).
+UNMATCHED_TTL = 180.0
 CLOSED_STATUSES = {"filled", "cancelled", "canceled", "closed", "expired", "rejected",
                    "settled"}
 
@@ -96,6 +98,7 @@ class ExecutionReport:
     """Executor -> bot inbox."""
     bot_id: str
     kind: str                # accepted | rejected | fill | order_update | settlement | refund | reconciled
+                             # | unowned_fill (listeners only, TICKET-061)
     request_id: Optional[str] = None
     order_id: Optional[str] = None
     data: object = None      # raw REST result or websocket item
@@ -312,6 +315,9 @@ class Executor:
 
     def _post(self, report):
         self.inboxes[report.bot_id].put_nowait(report)
+        self._notify(report)
+
+    def _notify(self, report):
         for fn in self.listeners:
             try:
                 fn(report)
@@ -361,6 +367,11 @@ class Executor:
                 if bot_id is None:
                     # Websocket can beat the REST reply; hold until we learn the owner.
                     self._unmatched.append((time.monotonic() + UNMATCHED_TTL, kind, oid, item))
+                    if kind == "fill":
+                        # listeners only (no bot owns it yet): the inventory can match it
+                        # to an in-flight order and book the position now (TICKET-061)
+                        self._notify(ExecutionReport(None, "unowned_fill", order_id=oid,
+                                                     data=item))
                 else:
                     self._deliver(bot_id, kind, oid, item)
 
@@ -374,6 +385,8 @@ class Executor:
         for entry in self._unmatched:
             _, kind, oid, item = entry
             if oid == order_id:
+                if kind == "order_update":   # the reply's open flag may predate it
+                    self._update_open_state(oid, item)
                 self._deliver(self.order_owner[oid], kind, oid, item)
             else:
                 keep.append(entry)

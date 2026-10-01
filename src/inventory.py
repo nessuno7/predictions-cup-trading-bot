@@ -40,7 +40,8 @@ names in POSITION_FIELDS, TICKET-002). With attach_market(book, fv):
     remaining_edge(ex)   (fv - SIG mid) in the position's direction
     converged(ex)        |SIG mid - fv| < 0.01
 add_pending() counts an order that is on its way to the exchange until its accepted /
-rejected report.
+rejected report. A websocket fill that arrives before that report (seen live: replies up to
+~100 s late) is booked at once against the matching pending order (TICKET-061).
 
 REST is the source of truth: sync() replaces local state; executor reports (fills, order
 updates) keep it current in between.
@@ -158,6 +159,7 @@ class InventoryManager:
         self.last_discrepancies = []
         self._seen_fills = deque(maxlen=10000)
         self._seen_fill_set = set()
+        self._early_fills = set()    # fill keys booked before their order's reply (TICKET-061)
         self._syncing = False
         self._dirty_during_sync = False
         self._sync_wanted = None
@@ -593,11 +595,21 @@ class InventoryManager:
             self.request_sync()
             self.save()
             return
+        if kind == "unowned_fill":
+            self._apply_early_fill(report.order_id, report.data or {})
+            self.save()
+            return
+        pend = None
         if req is not None and kind in ("accepted", "rejected"):
-            self._orders.pop(PENDING + req.request_id, None)
+            pend = self._orders.pop(PENDING + req.request_id, None)
         if kind == "accepted" and req is not None:
             if req.op == "place":
                 self._record_order(report.order_id, req.params, req.bot_id, report.data)
+                rec = self._orders.get(str(report.order_id))
+                if pend is not None and pend.filled and rec is not None:
+                    rec.filled = max(rec.filled, pend.filled)   # fills booked early
+                    if rec.remaining <= 0:
+                        rec.status = "filled"
             elif req.op == "multi_leg":
                 ids = [oid for oid, _ in _order_ids_in(report.data)]
                 legs = req.params["legs"]
@@ -622,7 +634,11 @@ class InventoryManager:
                 else:
                     self.request_sync()
         elif kind == "fill":
-            self._apply_fill(report.order_id, report.data or {})
+            key = _fill_key(report.order_id, report.data or {})
+            if key in self._early_fills:
+                self._early_fills.discard(key)   # position already booked (TICKET-061)
+            else:
+                self._apply_fill(report.order_id, report.data or {})
         elif kind in ("order_update", "reconciled"):
             data = report.data or {}
             if isinstance(data, dict) and isinstance(data.get("data"), dict):
@@ -645,6 +661,32 @@ class InventoryManager:
             self._orders[oid] = rec
         if isinstance(reply, dict) and reply.get("open") is False:
             rec.status = "done"  # filled or killed at once; fills still arrive by websocket
+
+    def _apply_early_fill(self, order_id, item):
+        """A fill for an order whose reply has not arrived: book it against the oldest
+        pending order on the same exchange and side, if their action is unambiguous.
+        Otherwise leave it to the executor's buffer and the next REST sync."""
+        qty = row_field(item, "quantity", FILL_FIELDS, numeric=True)
+        ex = item.get("exchangeId", item.get("exchange_id"))
+        side = str(item.get("side") or ("no" if qty is not None and float(qty) < 0
+                                         else "yes")).lower()
+        if qty is None or ex is None:
+            return
+        pend = [r for r in self._orders.values()
+                if r.order_id.startswith(PENDING) and r.exchange_id == str(ex)
+                and r.side == side and r.remaining > 0]
+        if not pend or len({r.action for r in pend}) > 1:
+            log.info("early fill on %s for unknown order %s: no single pending match; "
+                     "waiting for the reply", ex, order_id)
+            return
+        rec = min(pend, key=lambda r: r.created_at)
+        key = _fill_key(order_id, item)
+        if key in self._early_fills:
+            return
+        self._early_fills.add(key)
+        log.info("early fill on %s (order %s) booked against %s before its reply",
+                 ex, order_id, rec.order_id)
+        self._apply_fill(rec.order_id, dict(item, action=item.get("action") or rec.action))
 
     def _apply_fill(self, order_id, item):
         fid = row_field(item, "id", FILL_FIELDS)
@@ -994,6 +1036,15 @@ def _num(d, *keys):
         if isinstance(v, (int, float)) and not isinstance(v, bool):
             return float(v)
     return None
+
+
+def _fill_key(order_id, item):
+    """Identity of a websocket fill: its id, else order + time + quantity + price."""
+    fid = row_field(item, "id", FILL_FIELDS)
+    if fid is not None:
+        return (str(order_id), str(fid))
+    return (str(order_id), str(item.get("executedAt")),
+            str(row_field(item, "quantity", FILL_FIELDS)), str(row_field(item, "price", FILL_FIELDS)))
 
 
 def _parse_positions(resp):
