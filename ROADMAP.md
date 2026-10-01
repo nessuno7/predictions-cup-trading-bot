@@ -3,6 +3,13 @@
 Ticket aperti. Fonti: `text-files/progress.md`, `text-files/ideas.txt`, `text-files/API-docs.md`.
 I ticket completati vengono spostati in CHANGELOG.md.
 
+## [TICKET-060] Come i top trader hanno ROI > 500% dopo il primo minuto
+- **Stato:** In corso
+- **Priorità:** Alta
+- **Creato:** 2026-10-01
+- **Descrizione:** capire da leaderboard e trade tape dell'apertura (16:00 UTC) come i primi in classifica hanno ROI del 500% subito dopo l'apertura, e se c'è qualcosa da sfruttare o da cui difendersi.
+- **Note:** ROI della leaderboard = pnl / volume, con tetto a 500. Tutti gli exchange hanno `initialPrice` 0,5.
+
 ## [TICKET-041] Backup: repo GitHub privato come remote
 - **Stato:** Bloccato
 - **Priorità:** Alta
