@@ -5,3 +5,4 @@ __pycache__/
 src/files/*.pkl
 src/files/*.tmp
 src/files/*.jsonl
+EDA/*.npz
