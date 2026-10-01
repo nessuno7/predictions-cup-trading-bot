@@ -1,6 +1,6 @@
 """Map every Super Market market of the tournament to the equivalent Kalshi and Polymarket markets.
 
-Writes data/market_map.csv, one row per Super Market market:
+Writes data/all_markets/market_map.csv, one row per Super Market market:
     sm_market_id, sm_exchange_id, race, state, district, party, title,
     kalshi_event, kalshi_ticker, kalshi_candidate,
     polymarket_event, polymarket_id, polymarket_token_yes, polymarket_candidate,
@@ -20,7 +20,7 @@ CLOB token of its "Yes" outcome (the one to use for order book and prices).
 polymarket_note plays the role of note for Polymarket.
 
 Kalshi's and Polymarket's public market-data APIs need no key.
-Run from the project root: python data/build_market_map.py
+Run from the project root: python data/test_function/build_market_map.py
 """
 import csv
 import json
@@ -30,11 +30,11 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 from supermarket_client import SuperMarket  # noqa: E402
 
-OUT = Path(__file__).resolve().parent / "market_map.csv"
+OUT = ROOT / "data" / "all_markets" / "market_map.csv"
 KALSHI = "https://api.elections.kalshi.com/trade-api/v2"
 POLYMARKET = "https://gamma-api.polymarket.com"
 POLYMARKET_TAGS = ("midterms", "senate-midterms", "governor-midterms", "house-elections")

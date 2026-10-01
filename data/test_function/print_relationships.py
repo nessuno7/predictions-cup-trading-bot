@@ -1,12 +1,12 @@
 """Print all current market relationships to the terminal.
 
-Run: python test_function/print_relationships.py [tournament-slug]
+Run: python data/test_function/print_relationships.py [tournament-slug]
 """
 import json
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 from supermarket_client import SuperMarket
 
 

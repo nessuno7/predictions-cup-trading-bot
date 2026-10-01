@@ -1,19 +1,20 @@
-"""Split all Super Market bets into four text files inside test_function/.
+"""Split all Super Market bets into four text files inside data/all_markets/.
 
   house_by_state.txt  - House district races, grouped by state
   national.txt        - House / Senate control
   governor.txt        - Governor races, by state
   senate_by_state.txt - Senate races, by state
 
-Reads data/market_map.csv (same 237 markets as the live API).
-Run: python test_function/split_markets.py
+Reads data/all_markets/market_map.csv (same 237 markets as the live API).
+Run: python data/test_function/split_markets.py
 """
 import csv
 from collections import defaultdict
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-MAP = HERE.parent / "data" / "market_map.csv"
+OUT_DIR = HERE.parent / "all_markets"
+MAP = OUT_DIR / "market_map.csv"
 
 FILES = {
     "house": ("house_by_state.txt", "House district races, grouped by state"),
@@ -48,7 +49,7 @@ def main():
                 out.append(f"{state} ({len(items)})")
             out += [line(r) for r in items]
             out.append("")
-        (HERE / name).write_text("\n".join(out), encoding="utf-8")
+        (OUT_DIR / name).write_text("\n".join(out), encoding="utf-8")
         print(f"{name}: {n} bets in {len(states)} group(s)")
 
 

@@ -1,4 +1,4 @@
-"""Kalshi YES/NO quotes for Super Market markets, via data/market_map.csv.
+"""Kalshi YES/NO quotes for Super Market markets, via data/all_markets/market_map.csv.
 
 No third-party dependencies, no API key (Kalshi's market data is public).
 
@@ -24,7 +24,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 KALSHI_BASE_URL = "https://api.elections.kalshi.com/trade-api/v2"
-MAP_PATH = Path(__file__).resolve().parents[1] / "data" / "market_map.csv"
+MAP_PATH = Path(__file__).resolve().parents[1] / "data" / "all_markets" / "market_map.csv"
 TICKERS_PER_CALL = 100
 
 
@@ -58,7 +58,7 @@ class KalshiQuote:
 
 
 def load_map(path=MAP_PATH):
-    """Rows of data/market_map.csv that have a Kalshi ticker."""
+    """Rows of data/all_markets/market_map.csv that have a Kalshi ticker."""
     with open(path, newline="", encoding="utf-8") as f:
         return [row for row in csv.DictReader(f) if row.get("kalshi_ticker")]
 

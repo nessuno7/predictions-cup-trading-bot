@@ -1,0 +1,51 @@
+state,abbr,category_2026,pres_2024_winner,pres_2024_margin_approx,cook_pvi,senate_race_2026,senate_incumbent_party,senate_matchup,senate_cook_rating,senate_kalshi_favorite,senate_kalshi_prob_pct,governor_race_2026,governor_incumbent_party,governor_matchup,governor_cook_rating,governor_kalshi_favorite,governor_kalshi_prob_pct,notes
+Alabama,AL,Safe R,R,R+30.5,R+15,Yes (open),R,Barry Moore (R) vs Everett Wess (D),Solid R,R,>95,Yes (open),R,Tommy Tuberville (R) vs Doug Jones (D),Solid R,R,90,
+Alaska,AK,Battleground,R,R+13.1,R+6,Yes,R,Dan Sullivan (R-inc) vs Mary Peltola (D),Toss-up,D,71,Yes (open),R,Top-4 RCV: Bronson (R); Taylor (R); Wilson (R); Kreiss-Tomkins (D),Toss-up,D,80,Ranked-choice general election; Kalshi gov favorite party inferred from Kalshi seat totals
+Arizona,AZ,Battleground,R,R+5.5,R+2,No,,,,,,Yes,D,Katie Hobbs (D-inc) vs Andy Biggs (R),Lean D,D,88,
+Arkansas,AR,Safe R,R,R+30.6,R+15,Yes,R,Tom Cotton (R-inc) vs Hallie Shoffner (D),Solid R,R,94,Yes,R,Sarah Huckabee Sanders (R-inc) vs Fredrick Love (D),Solid R,R,95,
+California,CA,Safe D,D,D+20.2,D+12,No,,,,,,Yes (open),D,Xavier Becerra (D) vs Steve Hilton (R),Solid D,D,>95,
+Colorado,CO,Safe D,D,D+11.0,D+6,Yes,D,John Hickenlooper (D-inc) vs Mark Baisley (R),Solid D,D,>95,Yes (open),D,Phil Weiser (D) vs Victor Marx (R),Solid D,D,95,
+Connecticut,CT,Safe D,D,D+14.5,D+8,No,,,,,,Yes,D,Ned Lamont (D-inc) vs Ryan Fazio (R),Solid D,D,95,
+Delaware,DE,Safe D,D,D+14.7,D+8,Yes,D,Chris Coons (D-inc) vs Michael Katz (R),Solid D,D,>95,No,,,,,,
+Florida,FL,Likely R,R,R+13.1,R+5,Yes (special),R,Ashley Moody (R-inc) vs Angie Nixon (D),Solid R,R,90,Yes (open),R,Byron Donalds (R) vs David Jolly (D),Likely R,R,77,Senate special for rest of Rubio's term
+Georgia,GA,Battleground,R,R+2.2,R+1,Yes,D,Jon Ossoff (D-inc) vs Mike Collins (R),Likely D,D,95,Yes (open),R,Keisha Lance Bottoms (D) vs Rick Jackson (R),Toss-up,Toss-up (<55%),51,Runoff if no one tops 50%; Kalshi gov market too close to show a favorite
+Hawaii,HI,Safe D,D,D+23.1,D+13,No,,,,,,Yes,D,Josh Green (D-inc) vs Gary Cordery (R),Solid D,D,95,
+Idaho,ID,Safe R,R,R+36.5,R+18,Yes,R,Jim Risch (R-inc) vs Todd Achilles (I),Solid R,R,92,Yes,R,Brad Little (R-inc) vs Terri Pickens (D),Solid R,R,95,Main Senate challenger is an independent
+Illinois,IL,Safe D,D,D+10.9,D+6,Yes (open),D,Juliana Stratton (D) vs Don Tracy (R),Solid D,D,>95,Yes,D,JB Pritzker (D-inc) vs Darren Bailey (R),Solid D,D,>95,
+Indiana,IN,No statewide race,R,R+19.0,,No,,,,,,No,,,,,,House races only
+Iowa,IA,Battleground,R,R+13.2,R+6,Yes (open),R,Ashley Hinson (R) vs Josh Turek (D),Toss-up,R,60,Yes (open),R,Rob Sand (D) vs Zach Lahn (R),Lean D (flip),D,85,Senate Kalshi price checked directly via Kalshi API
+Kansas,KS,Battleground,R,R+16.1,R+8,Yes,R,Roger Marshall (R-inc) vs Adam Hamilton (D),Lean R,R,71,Yes (open),D,Cindy Holscher (D) vs Ty Masterson (R),Lean R (flip),R,73,
+Kentucky,KY,Safe R,R,R+30.5,R+15,Yes (open),R,Andy Barr (R) vs Charles Booker (D),Solid R,R,95,No,,,,,,
+Louisiana,LA,Safe R,R,R+22.0,R+11,Yes (open),R,Julia Letlow (R) vs Jamie Davis (D),Solid R,R,91,No,,,,,,Incumbent Cassidy lost primary
+Maine,ME,Battleground,D,D+6.9,D+4,Yes,R,Susan Collins (R-inc) vs Troy Jackson (D),Toss-up,D,60,Yes (open),D,Hannah Pingree (D) vs Robert Charles (R) vs Rick Bennett (I),Solid D,D,95,Ranked-choice voting; Kalshi Senate favorite party inferred from Kalshi seat totals
+Maryland,MD,Safe D,D,D+28.5,D+15,No,,,,,,Yes,D,Wes Moore (D-inc) vs Dan Cox (R),Solid D,D,95,
+Massachusetts,MA,Safe D,D,D+25.2,D+14,Yes,D,Ed Markey (D-inc) vs John Deaton (R),Solid D,D,>95,Yes,D,Maura Healey (D-inc) vs Mike Minogue (R),Solid D,D,95,
+Michigan,MI,Battleground,R,R+1.4,EVEN,Yes (open),D,Abdul El-Sayed (D) vs Mike Rogers (R),Toss-up,D,74,Yes (open),D,Jocelyn Benson (D) vs John James (R),Lean D,D,91,
+Minnesota,MN,Likely D,D,D+4.2,D+3,Yes (open),D,Peggy Flanagan (D) vs Michele Tafoya (R),Likely D,D,89,Yes (open),D,Amy Klobuchar (D) vs Lisa Demuth (R),Solid D,D,95,
+Mississippi,MS,Safe R,R,R+22.9,R+11,Yes,R,Cindy Hyde-Smith (R-inc) vs Scott Colom (D),Solid R,R,90,No,,,,,,
+Missouri,MO,No statewide race,R,R+18.4,,No,,,,,,No,,,,,,House races only
+Montana,MT,Safe R,R,R+20.0,R+10,Yes (open),R,Kurt Alme (R) vs Alani Bankhead (D) vs Seth Bodnar (I),Solid R,R,91,No,,,,,,Independent Bodnar endorsed by Jon Tester
+Nebraska,NE,Likely R,R,R+20.5,R+10,Yes,R,Pete Ricketts (R-inc) vs Dan Osborn (I),Likely R,R,73,Yes,R,Jim Pillen (R-inc) vs Lynne Walz (D),Solid R,R,89,Main Senate challenger is an independent backed by state Democrats
+Nevada,NV,Battleground,R,R+3.1,R+1,No,,,,,,Yes,R,Joe Lombardo (R-inc) vs Aaron Ford (D),Toss-up,Toss-up (<55%),52,Kalshi gov market too close to show a favorite
+New Hampshire,NH,Battleground,D,D+2.8,D+2,Yes (open),D,Chris Pappas (D) vs John E. Sununu (R),Toss-up,D,87,Yes,R,Kelly Ayotte (R-inc) vs Cinde Warmington (D),Likely R,R,90,Cook has Senate at Toss-up but most other forecasters and Kalshi lean D
+New Jersey,NJ,Safe D,D,D+5.9,D+4,Yes,D,Cory Booker (D-inc) vs Justin Murphy (R),Solid D,D,>95,No,,,,,,
+New Mexico,NM,Safe D,D,D+6.0,D+4,Yes,D,Ben Ray Lujan (D-inc) vs Larry Marker (R),Solid D,D,>95,Yes (open),D,Deb Haaland (D) vs Gregg Hull (R),Solid D,D,93,
+New York,NY,Safe D,D,D+12.6,D+8,No,,,,,,Yes,D,Kathy Hochul (D-inc) vs Bruce Blakeman (R),Solid D,D,94,
+North Carolina,NC,Battleground,R,R+3.2,R+1,Yes (open),R,Roy Cooper (D) vs Michael Whatley (R),Lean D (flip),D,94,No,,,,,,
+North Dakota,ND,No statewide race,R,R+36.5,,No,,,,,,No,,,,,,House races only
+Ohio,OH,Battleground,R,R+11.2,R+5,Yes (special),R,Jon Husted (R-inc) vs Sherrod Brown (D),Toss-up,D,61,Yes (open),R,Vivek Ramaswamy (R) vs Amy Acton (D),Toss-up,D,60,Senate special for rest of Vance's term; Kalshi favorite parties inferred from Kalshi seat totals
+Oklahoma,OK,Safe R,R,R+34.3,R+17,Yes (open),R,Kevin Hern (R) vs N'Kiyla Jasmine Thomas (D),Solid R,R,>95,Yes (open),R,Mike Mazzei (R) vs Cyndi Munson (D),Solid R,R,91,
+Oregon,OR,Battleground,D,D+14.3,D+8,Yes,D,Jeff Merkley (D-inc) vs David Brock Smith (R),Solid D,D,>95,Yes,D,Tina Kotek (D-inc) vs Christine Drazan (R),Lean D,D,81,Gov rating read from Cook's Sep 17 list (was Likely D in August)
+Pennsylvania,PA,Safe D,R,R+1.7,R+1,No,,,,,,Yes,D,Josh Shapiro (D-inc) vs Stacy Garrity (R),Solid D,D,>95,Swing state at presidential level but the only 2026 statewide race is safe
+Rhode Island,RI,Safe D,D,D+13.8,D+8,Yes,D,Jack Reed (D-inc) vs Raymond McKay (R),Solid D,D,>95,Yes (open),D,Helena Foulkes (D) vs Aaron Guckian (R) vs Ken Block (I),Solid D,D,>95,Incumbent Gov McKee lost primary
+South Carolina,SC,Likely R,R,R+17.8,R+8,Yes,R,Darline Graham (R-inc) vs Annie Andrews (D),Likely R,R,88,Yes (open),R,Alan Wilson (R) vs Jermaine Johnson (D),Solid R,R,93,Darline Graham appointed after Lindsey Graham's death
+South Dakota,SD,Safe R,R,R+29.2,R+15,Yes,R,Mike Rounds (R-inc) vs Brian Bengs (I),Solid R,R,92,Yes,R,Larry Rhoden (R-inc) vs Dan Ahlers (D),Solid R,R,95,
+Tennessee,TN,Safe R,R,R+29.7,R+14,Yes,R,Bill Hagerty (R-inc) vs Marquita Bradshaw (D),Solid R,R,>95,Yes (open),R,Marsha Blackburn (R) vs Jerri Green (D),Solid R,R,93,
+Texas,TX,Battleground,R,R+13.7,R+6,Yes (open),R,Ken Paxton (R) vs James Talarico (D),Toss-up,D,60,Yes,R,Greg Abbott (R-inc) vs Gina Hinojosa (D),Likely R,R,78,Incumbent Cornyn lost primary; Kalshi Senate favorite party inferred from Kalshi seat totals
+Utah,UT,No statewide race,R,R+21.6,,No,,,,,,No,,,,,,House races only
+Vermont,VT,Safe R,D,D+31.5,D+17,No,,,,,,Yes,R,Phil Scott (R-inc) vs Amanda Janoo (D),Solid R,R,83,Very Democratic state but popular Republican governor
+Virginia,VA,Safe D,D,D+5.8,D+3,Yes,D,Mark Warner (D-inc) vs Bert Mizusawa (R),Solid D,D,>95,No,,,,,,
+Washington,WA,No statewide race,D,D+18.2,,No,,,,,,No,,,,,,House races only
+West Virginia,WV,Safe R,R,R+41.9,R+21,Yes,R,Shelley Moore Capito (R-inc) vs Rachel Fetty Anderson (D),Solid R,R,>95,No,,,,,,
+Wisconsin,WI,Battleground,R,R+0.9,EVEN,No,,,,,,Yes (open),D,David Crowley (D) vs Tom Tiffany (R),Toss-up,D,83,
+Wyoming,WY,Safe R,R,R+45.8,R+23,Yes (open),R,Harriet Hageman (R) vs James Byrd (D),Solid R,R,>95,Yes (open),R,Eric Barlow (R) vs Ken Casner (D),Solid R,R,>95,

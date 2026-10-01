@@ -26,7 +26,7 @@ from pathlib import Path
 
 KALSHI_BASE_URL = "https://api.elections.kalshi.com/trade-api/v2"
 POLYMARKET_CLOB_URL = "https://clob.polymarket.com"
-MAP_PATH = Path(__file__).resolve().parents[1] / "data" / "market_map.csv"
+MAP_PATH = Path(__file__).resolve().parents[1] / "data" / "all_markets" / "market_map.csv"
 BOOKS_PER_CALL = 100    # Kalshi rejects more tickers per /markets/orderbooks call
 DEPTH_WINDOW = 0.02     # near_size counts levels within this of the best bid / ask
 
