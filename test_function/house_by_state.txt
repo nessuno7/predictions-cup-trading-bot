@@ -1,0 +1,137 @@
+House district races, grouped by state - 92 bets
+
+AL (2)
+  [market 318 | exch 1007] Will the Democratic Party win the AL-02 House race?
+  [market 319 | exch 1008] Will the Republican Party win the AL-02 House race?
+
+AZ (4)
+  [market 197 | exch  886] Will the Democratic Party win the AZ-01 House race?
+  [market 198 | exch  887] Will the Republican Party win the AZ-01 House race?
+  [market 199 | exch  888] Will the Democratic Party win the AZ-06 House race?
+  [market 200 | exch  889] Will the Republican Party win the AZ-06 House race?
+
+CA (4)
+  [market 201 | exch  890] Will the Democratic Party win the CA-22 House race?
+  [market 202 | exch  891] Will the Republican Party win the CA-22 House race?
+  [market 203 | exch  892] Will the Democratic Party win the CA-48 House race?
+  [market 204 | exch  893] Will the Republican Party win the CA-48 House race?
+
+CO (6)
+  [market 205 | exch  894] Will the Democratic Party win the CO-03 House race?
+  [market 206 | exch  895] Will the Republican Party win the CO-03 House race?
+  [market 207 | exch  896] Will the Democratic Party win the CO-04 House race?
+  [market 208 | exch  897] Will the Republican Party win the CO-04 House race?
+  [market 209 | exch  898] Will the Democratic Party win the CO-08 House race?
+  [market 210 | exch  899] Will the Republican Party win the CO-08 House race?
+
+FL (12)
+  [market 320 | exch 1009] Will the Democratic Party win the FL-07 House race?
+  [market 321 | exch 1010] Will the Republican Party win the FL-07 House race?
+  [market 211 | exch  900] Will the Democratic Party win the FL-09 House race?
+  [market 322 | exch 1011] Will the Republican Party win the FL-09 House race?
+  [market 323 | exch 1012] Will the Democratic Party win the FL-13 House race?
+  [market 212 | exch  901] Will the Republican Party win the FL-13 House race?
+  [market 324 | exch 1013] Will the Democratic Party win the FL-16 House race?
+  [market 325 | exch 1014] Will the Republican Party win the FL-16 House race?
+  [market 326 | exch 1015] Will the Democratic Party win the FL-20 House race?
+  [market 327 | exch 1016] Will the Republican Party win the FL-20 House race?
+  [market 328 | exch 1017] Will the Democratic Party win the FL-22 House race?
+  [market 329 | exch 1018] Will the Republican Party win the FL-22 House race?
+
+IA (6)
+  [market 213 | exch  902] Will the Democratic Party win the IA-01 House race?
+  [market 214 | exch  903] Will the Republican Party win the IA-01 House race?
+  [market 215 | exch  904] Will the Democratic Party win the IA-02 House race?
+  [market 216 | exch  905] Will the Republican Party win the IA-02 House race?
+  [market 217 | exch  906] Will the Democratic Party win the IA-03 House race?
+  [market 218 | exch  907] Will the Republican Party win the IA-03 House race?
+
+KY (2)
+  [market 219 | exch  908] Will the Democratic Party win the KY-04 House race?
+  [market 220 | exch  909] Will the Republican Party win the KY-04 House race?
+
+ME (2)
+  [market 221 | exch  910] Will the Democratic Party win the ME-02 House race?
+  [market 222 | exch  911] Will the Republican Party win the ME-02 House race?
+
+MI (4)
+  [market 330 | exch 1019] Will the Democratic Party win the MI-07 House race?
+  [market 331 | exch 1020] Will the Republican Party win the MI-07 House race?
+  [market 332 | exch 1021] Will the Democratic Party win the MI-10 House race?
+  [market 333 | exch 1022] Will the Republican Party win the MI-10 House race?
+
+MN (6)
+  [market 334 | exch 1023] Will the Democratic Party win the MN-01 House race?
+  [market 335 | exch 1024] Will the Republican Party win the MN-01 House race?
+  [market 336 | exch 1025] Will the Democratic Party win the MN-02 House race?
+  [market 337 | exch 1026] Will the Republican Party win the MN-02 House race?
+  [market 338 | exch 1027] Will the Democratic Party win the MN-05 House race?
+  [market 339 | exch 1028] Will the Republican Party win the MN-05 House race?
+
+MT (2)
+  [market 223 | exch  912] Will the Democratic Party win the MT-01 House race?
+  [market 224 | exch  913] Will the Republican Party win the MT-01 House race?
+
+NE (2)
+  [market 225 | exch  914] Will the Democratic Party win the NE-02 House race?
+  [market 226 | exch  915] Will the Republican Party win the NE-02 House race?
+
+NH (2)
+  [market 375 | exch 1064] Will the Democratic Party win the NH-01 House race?
+  [market 376 | exch 1065] Will the Republican Party win the NH-01 House race?
+
+NJ (2)
+  [market 227 | exch  916] Will the Democratic Party win the NJ-07 House race?
+  [market 228 | exch  917] Will the Republican Party win the NJ-07 House race?
+
+NY (4)
+  [market 229 | exch  918] Will the Democratic Party win the NY-13 House race?
+  [market 230 | exch  919] Will the Republican Party win the NY-13 House race?
+  [market 231 | exch  920] Will the Democratic Party win the NY-17 House race?
+  [market 232 | exch  921] Will the Republican Party win the NY-17 House race?
+
+PA (8)
+  [market 233 | exch  922] Will the Democratic Party win the PA-01 House race?
+  [market 234 | exch  923] Will the Republican Party win the PA-01 House race?
+  [market 235 | exch  924] Will the Democratic Party win the PA-07 House race?
+  [market 236 | exch  925] Will the Republican Party win the PA-07 House race?
+  [market 237 | exch  926] Will the Democratic Party win the PA-08 House race?
+  [market 238 | exch  927] Will the Republican Party win the PA-08 House race?
+  [market 239 | exch  928] Will the Democratic Party win the PA-10 House race?
+  [market 240 | exch  929] Will the Republican Party win the PA-10 House race?
+
+SC (2)
+  [market 241 | exch  930] Will the Democratic Party win the SC-01 House race?
+  [market 242 | exch  931] Will the Republican Party win the SC-01 House race?
+
+TN (2)
+  [market 340 | exch 1029] Will the Democratic Party win the TN-05 House race?
+  [market 341 | exch 1030] Will the Republican Party win the TN-05 House race?
+
+TX (6)
+  [market 243 | exch  932] Will the Democratic Party win the TX-15 House race?
+  [market 244 | exch  933] Will the Republican Party win the TX-15 House race?
+  [market 245 | exch  934] Will the Democratic Party win the TX-23 House race?
+  [market 246 | exch  935] Will the Republican Party win the TX-23 House race?
+  [market 247 | exch  936] Will the Democratic Party win the TX-28 House race?
+  [market 248 | exch  937] Will the Republican Party win the TX-28 House race?
+
+VA (8)
+  [market 342 | exch 1031] Will the Democratic Party win the VA-01 House race?
+  [market 249 | exch  938] Will the Republican Party win the VA-01 House race?
+  [market 343 | exch 1032] Will the Democratic Party win the VA-02 House race?
+  [market 250 | exch  939] Will the Republican Party win the VA-02 House race?
+  [market 344 | exch 1033] Will the Democratic Party win the VA-05 House race?
+  [market 345 | exch 1034] Will the Republican Party win the VA-05 House race?
+  [market 251 | exch  940] Will the Democratic Party win the VA-07 House race?
+  [market 346 | exch 1035] Will the Republican Party win the VA-07 House race?
+
+WA (2)
+  [market 347 | exch 1036] Will the Democratic Party win the WA-03 House race?
+  [market 348 | exch 1037] Will the Republican Party win the WA-03 House race?
+
+WI (4)
+  [market 349 | exch 1038] Will the Democratic Party win the WI-01 House race?
+  [market 350 | exch 1039] Will the Republican Party win the WI-01 House race?
+  [market 351 | exch 1040] Will the Democratic Party win the WI-03 House race?
+  [market 352 | exch 1041] Will the Republican Party win the WI-03 House race?

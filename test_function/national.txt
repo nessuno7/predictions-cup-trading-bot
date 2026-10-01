@@ -1,0 +1,6 @@
+National bets (chamber control) - 4 bets
+
+  [market 151 | exch  840] Will the Democratic Party win the U.S. House?
+  [market 152 | exch  841] Will the Republican Party win the U.S. House?
+  [market 153 | exch  842] Will the Democratic Party win the U.S. Senate?
+  [market 154 | exch  843] Will the Republican Party win the U.S. Senate?

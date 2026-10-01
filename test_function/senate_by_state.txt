@@ -1,0 +1,139 @@
+Senate races, by state - 70 bets
+
+AK (2)
+  [market 377 | exch 1066] Will the Democratic Party win the Alaska Senate?
+  [market 378 | exch 1067] Will the Republican Party win the Alaska Senate?
+
+AL (2)
+  [market 252 | exch  941] Will the Democratic Party win the Alabama Senate?
+  [market 253 | exch  942] Will the Republican Party win the Alabama Senate?
+
+AR (2)
+  [market 254 | exch  943] Will the Democratic Party win the Arkansas Senate?
+  [market 255 | exch  944] Will the Republican Party win the Arkansas Senate?
+
+CO (2)
+  [market 256 | exch  945] Will the Democratic Party win the Colorado Senate?
+  [market 257 | exch  946] Will the Republican Party win the Colorado Senate?
+
+DE (2)
+  [market 353 | exch 1042] Will the Democratic Party win the Delaware Senate?
+  [market 386 | exch 1075] Will the Republican Party win the Delaware Senate?
+
+FL (2)
+  [market 354 | exch 1043] Will the Democratic Party win the Florida Senate?
+  [market 355 | exch 1044] Will the Republican Party win the Florida Senate?
+
+GA (2)
+  [market 258 | exch  947] Will the Democratic Party win the Georgia Senate?
+  [market 259 | exch  948] Will the Republican Party win the Georgia Senate?
+
+IA (2)
+  [market 260 | exch  949] Will the Democratic Party win the Iowa Senate?
+  [market 261 | exch  950] Will the Republican Party win the Iowa Senate?
+
+ID (2)
+  [market 262 | exch  951] Will the Democratic Party win the Idaho Senate?
+  [market 263 | exch  952] Will the Republican Party win the Idaho Senate?
+
+IL (2)
+  [market 264 | exch  953] Will the Democratic Party win the Illinois Senate?
+  [market 265 | exch  954] Will the Republican Party win the Illinois Senate?
+
+KS (2)
+  [market 356 | exch 1045] Will the Democratic Party win the Kansas Senate?
+  [market 357 | exch 1046] Will the Republican Party win the Kansas Senate?
+
+KY (2)
+  [market 266 | exch  955] Will the Democratic Party win the Kentucky Senate?
+  [market 267 | exch  956] Will the Republican Party win the Kentucky Senate?
+
+LA (2)
+  [market 268 | exch  957] Will the Democratic Party win the Louisiana Senate?
+  [market 269 | exch  958] Will the Republican Party win the Louisiana Senate?
+
+MA (2)
+  [market 379 | exch 1068] Will the Democratic Party win the Massachusetts Senate?
+  [market 380 | exch 1069] Will the Republican Party win the Massachusetts Senate?
+
+ME (2)
+  [market 270 | exch  959] Will the Democratic Party win the Maine Senate?
+  [market 271 | exch  960] Will the Republican Party win the Maine Senate?
+
+MI (2)
+  [market 358 | exch 1047] Will the Democratic Party win the Michigan Senate?
+  [market 359 | exch 1048] Will the Republican Party win the Michigan Senate?
+
+MN (2)
+  [market 360 | exch 1049] Will the Democratic Party win the Minnesota Senate?
+  [market 361 | exch 1050] Will the Republican Party win the Minnesota Senate?
+
+MS (2)
+  [market 272 | exch  961] Will the Democratic Party win the Mississippi Senate?
+  [market 273 | exch  962] Will the Republican Party win the Mississippi Senate?
+
+MT (3)
+  [market 274 | exch  963] Will the Democratic Party win the Montana Senate?
+  [market 276 | exch  965] Will the Independent Party win the Montana Senate?
+  [market 275 | exch  964] Will the Republican Party win the Montana Senate?
+
+NC (2)
+  [market 277 | exch  966] Will the Democratic Party win the North Carolina Senate?
+  [market 278 | exch  967] Will the Republican Party win the North Carolina Senate?
+
+NE (3)
+  [market 279 | exch  968] Will the Democratic Party win the Nebraska Senate?
+  [market 280 | exch  969] Will the Independent Party win the Nebraska Senate?
+  [market 281 | exch  970] Will the Republican Party win the Nebraska Senate?
+
+NH (2)
+  [market 381 | exch 1070] Will the Democratic Party win the New Hampshire Senate?
+  [market 382 | exch 1071] Will the Republican Party win the New Hampshire Senate?
+
+NJ (2)
+  [market 282 | exch  971] Will the Democratic Party win the New Jersey Senate?
+  [market 283 | exch  972] Will the Republican Party win the New Jersey Senate?
+
+NM (2)
+  [market 284 | exch  973] Will the Democratic Party win the New Mexico Senate?
+  [market 285 | exch  974] Will the Republican Party win the New Mexico Senate?
+
+OK (2)
+  [market 383 | exch 1072] Will the Democratic Party win the Oklahoma Senate?
+  [market 286 | exch  975] Will the Republican Party win the Oklahoma Senate?
+
+OR (2)
+  [market 287 | exch  976] Will the Democratic Party win the Oregon Senate?
+  [market 288 | exch  977] Will the Republican Party win the Oregon Senate?
+
+RI (2)
+  [market 387 | exch 1076] Will the Democratic Party win the Rhode Island Senate?
+  [market 388 | exch 1077] Will the Republican Party win the Rhode Island Senate?
+
+SC (2)
+  [market 289 | exch  978] Will the Democratic Party win the South Carolina Senate?
+  [market 290 | exch  979] Will the Republican Party win the South Carolina Senate?
+
+SD (2)
+  [market 291 | exch  980] Will the Democratic Party win the South Dakota Senate?
+  [market 292 | exch  981] Will the Republican Party win the South Dakota Senate?
+
+TN (2)
+  [market 362 | exch 1051] Will the Democratic Party win the Tennessee Senate?
+  [market 363 | exch 1052] Will the Republican Party win the Tennessee Senate?
+
+TX (2)
+  [market 293 | exch  982] Will the Democratic Party win the Texas Senate?
+  [market 294 | exch  983] Will the Republican Party win the Texas Senate?
+
+VA (2)
+  [market 295 | exch  984] Will the Democratic Party win the Virginia Senate?
+  [market 364 | exch 1053] Will the Republican Party win the Virginia Senate?
+
+WV (2)
+  [market 296 | exch  985] Will the Democratic Party win the West Virginia Senate?
+  [market 297 | exch  986] Will the Republican Party win the West Virginia Senate?
+
+WY (2)
+  [market 365 | exch 1054] Will the Democratic Party win the Wyoming Senate?
+  [market 366 | exch 1055] Will the Republican Party win the Wyoming Senate?

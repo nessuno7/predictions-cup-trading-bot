@@ -1,0 +1,142 @@
+Governor races, by state - 71 bets
+
+AK (2)
+  [market 368 | exch 1057] Will the Democratic Party win the Alaska Governor?
+  [market 369 | exch 1058] Will the Republican Party win the Alaska Governor?
+
+AL (2)
+  [market 155 | exch  844] Will the Democratic Party win the Alabama Governor?
+  [market 156 | exch  845] Will the Republican Party win the Alabama Governor?
+
+AR (2)
+  [market 157 | exch  846] Will the Democratic Party win the Arkansas Governor?
+  [market 158 | exch  847] Will the Republican Party win the Arkansas Governor?
+
+AZ (2)
+  [market 159 | exch  848] Will the Democratic Party win the Arizona Governor?
+  [market 160 | exch  849] Will the Republican Party win the Arizona Governor?
+
+CA (2)
+  [market 161 | exch  850] Will the Democratic Party win the California Governor?
+  [market 162 | exch  851] Will the Republican Party win the California Governor?
+
+CO (2)
+  [market 163 | exch  852] Will the Democratic Party win the Colorado Governor?
+  [market 164 | exch  853] Will the Republican Party win the Colorado Governor?
+
+CT (2)
+  [market 298 | exch  987] Will the Democratic Party win the Connecticut Governor?
+  [market 165 | exch  854] Will the Republican Party win the Connecticut Governor?
+
+FL (2)
+  [market 299 | exch  988] Will the Democratic Party win the Florida Governor?
+  [market 300 | exch  989] Will the Republican Party win the Florida Governor?
+
+GA (2)
+  [market 166 | exch  855] Will the Democratic Party win the Georgia Governor?
+  [market 167 | exch  856] Will the Republican Party win the Georgia Governor?
+
+HI (2)
+  [market 301 | exch  990] Will the Democratic Party win the Hawaii Governor?
+  [market 302 | exch  991] Will the Republican Party win the Hawaii Governor?
+
+IA (2)
+  [market 168 | exch  857] Will the Democratic Party win the Iowa Governor?
+  [market 169 | exch  858] Will the Republican Party win the Iowa Governor?
+
+ID (2)
+  [market 170 | exch  859] Will the Democratic Party win the Idaho Governor?
+  [market 171 | exch  860] Will the Republican Party win the Idaho Governor?
+
+IL (2)
+  [market 172 | exch  861] Will the Democratic Party win the Illinois Governor?
+  [market 173 | exch  862] Will the Republican Party win the Illinois Governor?
+
+KS (2)
+  [market 303 | exch  992] Will the Democratic Party win the Kansas Governor?
+  [market 304 | exch  993] Will the Republican Party win the Kansas Governor?
+
+MA (2)
+  [market 370 | exch 1059] Will the Democratic Party win the Massachusetts Governor?
+  [market 371 | exch 1060] Will the Republican Party win the Massachusetts Governor?
+
+MD (2)
+  [market 174 | exch  863] Will the Democratic Party win the Maryland Governor?
+  [market 175 | exch  864] Will the Republican Party win the Maryland Governor?
+
+ME (2)
+  [market 176 | exch  865] Will the Democratic Party win the Maine Governor?
+  [market 177 | exch  866] Will the Republican Party win the Maine Governor?
+
+MI (2)
+  [market 305 | exch  994] Will the Democratic Party win the Michigan Governor?
+  [market 306 | exch  995] Will the Republican Party win the Michigan Governor?
+
+MN (2)
+  [market 307 | exch  996] Will the Democratic Party win the Minnesota Governor?
+  [market 308 | exch  997] Will the Republican Party win the Minnesota Governor?
+
+NE (2)
+  [market 178 | exch  867] Will the Democratic Party win the Nebraska Governor?
+  [market 179 | exch  868] Will the Republican Party win the Nebraska Governor?
+
+NH (2)
+  [market 372 | exch 1061] Will the Democratic Party win the New Hampshire Governor?
+  [market 373 | exch 1062] Will the Republican Party win the New Hampshire Governor?
+
+NM (2)
+  [market 180 | exch  869] Will the Democratic Party win the New Mexico Governor?
+  [market 181 | exch  870] Will the Republican Party win the New Mexico Governor?
+
+NV (2)
+  [market 182 | exch  871] Will the Democratic Party win the Nevada Governor?
+  [market 183 | exch  872] Will the Republican Party win the Nevada Governor?
+
+NY (2)
+  [market 184 | exch  873] Will the Democratic Party win the New York Governor?
+  [market 185 | exch  874] Will the Republican Party win the New York Governor?
+
+OK (2)
+  [market 186 | exch  875] Will the Democratic Party win the Oklahoma Governor?
+  [market 374 | exch 1063] Will the Republican Party win the Oklahoma Governor?
+
+OR (2)
+  [market 187 | exch  876] Will the Democratic Party win the Oregon Governor?
+  [market 188 | exch  877] Will the Republican Party win the Oregon Governor?
+
+PA (2)
+  [market 189 | exch  878] Will the Democratic Party win the Pennsylvania Governor?
+  [market 190 | exch  879] Will the Republican Party win the Pennsylvania Governor?
+
+RI (3)
+  [market 384 | exch 1073] Will the Democratic Party win the Rhode Island Governor?
+  [market 191 | exch  880] Will the Independent Party win the Rhode Island Governor?
+  [market 385 | exch 1074] Will the Republican Party win the Rhode Island Governor?
+
+SC (2)
+  [market 192 | exch  881] Will the Democratic Party win the South Carolina Governor?
+  [market 193 | exch  882] Will the Republican Party win the South Carolina Governor?
+
+SD (2)
+  [market 194 | exch  883] Will the Democratic Party win the South Dakota Governor?
+  [market 309 | exch  998] Will the Republican Party win the South Dakota Governor?
+
+TN (2)
+  [market 310 | exch  999] Will the Democratic Party win the Tennessee Governor?
+  [market 311 | exch 1000] Will the Republican Party win the Tennessee Governor?
+
+TX (2)
+  [market 195 | exch  884] Will the Democratic Party win the Texas Governor?
+  [market 196 | exch  885] Will the Republican Party win the Texas Governor?
+
+VT (2)
+  [market 312 | exch 1001] Will the Democratic Party win the Vermont Governor?
+  [market 313 | exch 1002] Will the Republican Party win the Vermont Governor?
+
+WI (2)
+  [market 314 | exch 1003] Will the Democratic Party win the Wisconsin Governor?
+  [market 315 | exch 1004] Will the Republican Party win the Wisconsin Governor?
+
+WY (2)
+  [market 316 | exch 1005] Will the Democratic Party win the Wyoming Governor?
+  [market 317 | exch 1006] Will the Republican Party win the Wyoming Governor?
