@@ -365,8 +365,8 @@ over 5 minutes.
 - `data/all_markets/market_map.csv` is the join key for everything:
   `sm_exchange_id`, race, state, district, party, `kalshi_ticker`, `polymarket_token_yes`,
   and the `exclude_kalshi`/`exclude_polymarket` flags.
-  - The exclusion flags are set by the resolution-rule check; for example, Georgia is
-    excluded because of its runoff rules.
+  - The exclusion flags are set by the resolution-rule check (TICKET-023). As of the
+    latest check no market is excluded; Georgia and chamber control are included.
   - 233 of 237 markets are mapped to Polymarket. The four Alaska markets are Kalshi-only.
 - House model (`EDA/`):
   - It is a mixed model of district margin on partisan lean, incumbency and a national

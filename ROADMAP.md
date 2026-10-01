@@ -11,6 +11,20 @@ I ticket completati vengono spostati in CHANGELOG.md.
 - **Note:** `.gitignore` fatto. `gh` non è installato: serve l'URL di un remote da Nicola. La storia git è già pulita (nessuna chiave, pkl, npz o log mai committati).
 
 
+## [TICKET-051] Comprare YES quando si hanno NO: vendere prima i NO
+- **Stato:** Da fare
+- **Priorità:** Media
+- **Creato:** 2026-10-01
+- **Descrizione:** `market_plan()` in `src/trading_bot.py` riceve solo `held_yes`. Il lato vendita è già giusto (`_sell` vende le YES detenute prima di comprare NO), ma il lato acquisto (take a ask e quote bid) compra sempre YES anche se si hanno NO. Si crea una coppia YES+NO che blocca capitale fino alla risoluzione (rischio nullo, nessun rendimento) e riduce l'headroom del cap. Simmetrico a `_sell`: con NO detenute, vendere NO (`side="no", action="sell"`, stesso prezzo YES) fino alle quote detenute.
+- **Note:** da una review esterna (punto 4: il lato vendita era già corretto, il problema è quello opposto). Verificare live se SIG compensa da solo le coppie YES+NO (TICKET-002). `src/trading_bot.py` è in modifica nell'altra sessione: coordinarsi prima.
+
+## [TICKET-052] sigma_N in funzione dei giorni alle elezioni
+- **Stato:** Da fare
+- **Priorità:** Bassa
+- **Creato:** 2026-10-01
+- **Descrizione:** `sigma_N` = 3,40 fisso (RMSE generic ballot pooled sui bin 0-60 giorni). Usare il bin dei giorni rimanenti da `eda_results.json` (midterm pooled: 31-60 giorni 2,89, 8-30 giorni 2,23, 0-7 giorni 1,94; 538: 3,74 / 3,20 / 2,93). L'errore dei sondaggi verso il risultato NON va a zero il giorno delle elezioni, quindi niente scala sqrt(giorni/33) a zero: l'incertezza si risolve solo con i risultati, già gestita da beta = 0 per le gare chiamate di notte.
+- **Note:** da una review esterna (punto 3, valido in parte). Tocca `load_sigma_n` / `FactorModel` in `src/factor_exposure.py`; i beta market-implied usano sigma per ufficio, non sigma_N.
+
 ## [TICKET-037] Watchdog dei task in main
 - **Stato:** Da fare
 - **Priorità:** Alta
