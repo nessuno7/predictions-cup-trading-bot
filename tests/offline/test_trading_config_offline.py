@@ -283,6 +283,25 @@ def test_take_thresholds():
     assert ("no", "buy", 2000, 0.53, "take") in orders
 
 
+def test_buy_side_sells_held_no_first():
+    """TICKET-051: with NO held, the buy side sells NO instead of buying YES (no YES + NO
+    pair); only the held shares are sold, and it ranks like the YES buy it replaces."""
+    m = mfv(0.50, sigma=0.01)
+    _, _, orders = tb.market_plan(m, 0.50, sig_bid=0.40, sig_ask=0.475, held_no=300)
+    assert ("no", "sell", 300, 0.475, "take") in orders
+    assert not [o for o in orders if o.side == "yes" and o.action == "buy"]
+    _, _, orders = tb.market_plan(m, 0.50, sig_bid=0.40, sig_ask=0.60, held_no=800)
+    assert ("no", "sell", 500, 0.485, "quote") in orders
+    # the sell side is unchanged: no YES held -> buy NO
+    assert ("no", "buy", 500, 0.515, "quote") in orders
+    # under one share held: buy YES as before
+    _, _, orders = tb.market_plan(m, 0.50, sig_bid=0.40, sig_ask=0.475, held_no=0.5)
+    assert ("yes", "buy", 2000, 0.475, "take") in orders
+    sell_no = tb.Order("no", "sell", 300, 0.475, "take")
+    buy_yes = tb.Order("yes", "buy", 300, 0.475, "take")
+    assert tb._edge(0.50, sell_no) == tb._edge(0.50, buy_yes) > 0
+
+
 def test_make_quotes_and_no_crossing():
     m = mfv(0.50, sigma=0.01)
     _, _, orders = tb.market_plan(m, 0.50, sig_bid=0.40, sig_ask=0.60)

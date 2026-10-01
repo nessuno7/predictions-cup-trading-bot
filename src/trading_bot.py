@@ -3,8 +3,9 @@
 Per market, r = reservation price (inventory.reservation_price, p = blended fv) and the
 SIG best bid / ask:
     threshold = max(take_threshold_min, fv_sigma)       h = max(make_half_spread_min, fv_sigma)
-    take:  buy YES at the ask if ask < r - threshold; sell YES (none held: buy NO) at the
-           bid if bid > r + threshold; max_take_size shares, repeated on the next loop
+    take:  buy YES (NO held: sell NO) at the ask if ask < r - threshold; sell YES (none
+           held: buy NO) at the bid if bid > r + threshold; max_take_size shares, repeated
+           on the next loop
     make:  bid r - h, ask r + h, quote_size per side. A quote never crosses the SIG book (it
            would be a take inside the threshold): bid <= ask - tick, ask >= bid + tick;
            no quote on a side that is taking this loop
@@ -101,9 +102,19 @@ def _sell(held_yes, qty, price, kind):
     return Order("no", "buy", qty, price, kind)
 
 
-def market_plan(m, r, sig_bid, sig_ask, held_yes=0.0, night=False, cfg=CONFIG):
+def _buy(held_no, qty, price, kind):
+    """Sell NO we hold, else buy YES (both at YES price `price`). Buying YES on top of
+    held NO would make a YES + NO pair that ties up capital until settlement for nothing
+    (TICKET-051)."""
+    if held_no >= 1:
+        return Order("no", "sell", int(min(qty, math.floor(held_no))), price, kind)
+    return Order("yes", "buy", qty, price, kind)
+
+
+def market_plan(m, r, sig_bid, sig_ask, held_yes=0.0, night=False, cfg=CONFIG, held_no=0.0):
     """(skip reason or None, cancel everything in this market first?, [Order]) for one
-    market. m: fair_value.MarketFV; r: reservation price or None."""
+    market. m: fair_value.MarketFV; r: reservation price or None. Held shares are sold
+    before taking the opposite side: held YES on the sell side, held NO on the buy side."""
     if m.fv is None:
         return "no_fv", False, []
     if m.stale:
@@ -119,7 +130,7 @@ def market_plan(m, r, sig_bid, sig_ask, held_yes=0.0, night=False, cfg=CONFIG):
     take_sell = sig_bid is not None and sig_bid > r + thr
     take_qty = int(cfg["max_take_size"] * k)
     if take_buy:
-        orders.append(Order("yes", "buy", take_qty, sig_ask, "take"))
+        orders.append(_buy(held_no, take_qty, sig_ask, "take"))
     if take_sell:
         orders.append(_sell(held_yes, take_qty, sig_bid, "take"))
     quote_qty = int(cfg["quote_size"] * k)
@@ -128,7 +139,7 @@ def market_plan(m, r, sig_bid, sig_ask, held_yes=0.0, night=False, cfg=CONFIG):
         if sig_ask is not None:
             bid = min(bid, round(sig_ask - tick, 6))
         if bid >= lo:
-            orders.append(Order("yes", "buy", quote_qty, round(bid, 6), "quote"))
+            orders.append(_buy(held_no, quote_qty, round(bid, 6), "quote"))
     if not take_sell:
         ask = _tick_up(r + h, tick)
         if sig_bid is not None:
@@ -308,7 +319,8 @@ class FairValueBot(StrategyBot):
             r = rs[e] = res.r if res else None
             bid, ask = books.get(e, (None, None))
             skip, cancel_market, orders = market_plan(
-                m, r, bid, ask, self.inv.shares(e, "yes"), night, self.cfg)
+                m, r, bid, ask, self.inv.shares(e, "yes"), night, self.cfg,
+                held_no=self.inv.shares(e, "no"))
             if not skip:
                 skip, orders = self._ramp_filter(m, orders)
             mine = self.inv.orders(e, bot_id=self.bot_id)   # pending ones match, can't cancel
