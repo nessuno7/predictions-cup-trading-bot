@@ -195,8 +195,12 @@ def build(args, limiter=None):
     ids = sorted(titles, key=int)
 
     ex = Executor(client, realtime=False)
+    # a dry run keeps its own inventory state: its fake orders never reach the live file
+    import inventory as inventory_mod
+    state = (inventory_mod.STATE_PATH if args.live
+             else inventory_mod.STATE_PATH.with_name("inventory_dryrun.pkl"))
     inv = InventoryManager(client, tournament_id=real.tournament_id, slug=args.slug,
-                           sync_interval=30.0)
+                           sync_interval=30.0, state_path=state)
     classes, unassigned = build_classes()
     apply_classes(inv, classes)
     inv.attach(ex)

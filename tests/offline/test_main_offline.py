@@ -104,6 +104,7 @@ def test_build_wires_one_limiter_and_the_classes(monkeypatch):
     assert app["inventory"].class_of("841") == "house_control"
     assert app["inventory"].factor is app["factor"]
     assert len(app["ids"]) == 237
+    assert app["inventory"].state_path.name == "inventory_dryrun.pkl"
 
 
 def test_state_file_has_what_the_dashboard_needs(tmp_path, monkeypatch):
