@@ -207,7 +207,7 @@ async def test_bots_wait_for_the_first_sync_of_the_run():
 
 # ---------------------------------------------------------------------- TICKET-061
 
-def _ws_fill(oid="871467", ex="1058", qty=-200, price=0.25):
+def _ws_fill(oid="871467", ex="1058", qty=200, price=0.25):   # live: NO fills are positive
     return {"exchangeId": ex, "orderId": oid, "price": price, "quantity": qty,
             "executedAt": "2026-10-01T18:04:00.6811192+00:00"}
 
@@ -239,6 +239,11 @@ def test_early_fill_without_a_single_pending_match_waits():
     inv.add_pending(sell)
     inv.on_report(ExecutionReport(None, "unowned_fill", order_id="9", data=_ws_fill("9")))
     assert inv.inventory("1058") == 0             # buy or sell? ambiguous
+    inv2 = InventoryManager(FakeSM(), state_path=None)
+    inv2.add_pending(OrderRequest.place("mm", "1058", "no", "buy", 200, 0.25))
+    inv2.add_pending(OrderRequest.place("mm", "1058", "yes", "buy", 200, 0.2))
+    inv2.on_report(ExecutionReport(None, "unowned_fill", order_id="9", data=_ws_fill("9")))
+    assert inv2.inventory("1058") == 0            # YES or NO? the fill doesn't say
 
 
 async def test_executor_holds_fills_for_slow_replies_and_tells_listeners():

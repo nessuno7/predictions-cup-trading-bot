@@ -664,18 +664,19 @@ class InventoryManager:
 
     def _apply_early_fill(self, order_id, item):
         """A fill for an order whose reply has not arrived: book it against the oldest
-        pending order on the same exchange and side, if their action is unambiguous.
-        Otherwise leave it to the executor's buffer and the next REST sync."""
+        pending order on the same exchange, if all of them there share side and action.
+        Otherwise leave it to the executor's buffer and the next REST sync.
+        Websocket fills carry no side and a positive quantity even for NO (seen live on
+        2026-10-01), so the side comes from the pending order, not from the fill."""
         qty = row_field(item, "quantity", FILL_FIELDS, numeric=True)
         ex = item.get("exchangeId", item.get("exchange_id"))
-        side = str(item.get("side") or ("no" if qty is not None and float(qty) < 0
-                                         else "yes")).lower()
         if qty is None or ex is None:
             return
+        side = str(item.get("side") or "").lower()
         pend = [r for r in self._orders.values()
                 if r.order_id.startswith(PENDING) and r.exchange_id == str(ex)
-                and r.side == side and r.remaining > 0]
-        if not pend or len({r.action for r in pend}) > 1:
+                and (not side or r.side == side) and r.remaining > 0]
+        if not pend or len({(r.side, r.action) for r in pend}) > 1:
             log.info("early fill on %s for unknown order %s: no single pending match; "
                      "waiting for the reply", ex, order_id)
             return
