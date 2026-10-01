@@ -192,6 +192,7 @@ class FairValueBot(StrategyBot):
         self.last_fv = {}               # exchange_id -> last blended fv seen
         self._done = {}                 # exchange_id -> (fv, stale) when last processed
         self._carry = set()             # markets deferred by the budget
+        self.stage = None               # ramp.Stage of the current loop (TICKET-043)
         factor.gamma = self.cfg["gamma"]
         inventory.attach_factor(factor)
         inventory.set_limit(NATIONAL, self.cfg["national_limit"])
@@ -247,6 +248,8 @@ class FairValueBot(StrategyBot):
             self.closed = True
             return self._send([OrderRequest.cancel_everything(self.bot_id)])
         night = md == "night"
+        self.stage = self.ramp.stage() if self.ramp is not None else None
+        self.cap.share_cap = self.stage.committed_share if self.stage is not None else None
         self.fvs.params.stale_after = self.cfg["night_stale_after" if night else "stale_after"]
         markets = await asyncio.to_thread(self.fvs.markets, self.ids)
         called = {e for e, m in markets.items() if night and is_called(m.fv, self.cfg)}
@@ -304,6 +307,8 @@ class FairValueBot(StrategyBot):
             bid, ask = books.get(e, (None, None))
             skip, cancel_market, orders = market_plan(
                 m, r, bid, ask, self.inv.shares(e, "yes"), night, self.cfg)
+            if not skip:
+                skip, orders = self._ramp_filter(m, orders)
             mine = self.inv.orders(e, bot_id=self.bot_id)   # pending ones match, can't cancel
             if skip:
                 groups.append((e, self._market_cancels(e, mine), []))
@@ -322,6 +327,7 @@ class FairValueBot(StrategyBot):
                     g_places.append((e, o, r))
             groups.append((e, g_cancels + self._market_cancels(e, mine), g_places))
 
+        groups = self._ramp_markets(groups)
         cancels, places = self._fit_budget(groups)
         for e, m in markets.items():
             if e not in self._carry:
@@ -330,8 +336,12 @@ class FairValueBot(StrategyBot):
         # Best edge per capital first, so when cash binds it goes to the best orders; each
         # sized order is added as pending, so the checks after it see the capital it uses.
         places.sort(key=lambda p: -_edge(p[2], p[1]))
+        allow = self._warm_allowance(len(places))
         out, short = [], []
         for e, o, r in places:
+            if len(out) >= allow:      # start-up warm-up: the rest waits for later loops
+                self._carry.add(e)
+                continue
             req = OrderRequest.place(self.bot_id, e, o.side, o.action, o.quantity, o.price,
                                      urgent=o.kind == "take")
             room = min(o.quantity, self.inv.max_exposure(req)["max_quantity"])
@@ -345,6 +355,8 @@ class FairValueBot(StrategyBot):
             req.params["quantity"] = qty
             self.inv.add_pending(req)
             out.append(req)
+        if self.ramp is not None and out:
+            self.ramp.warm_sent(len(out))
 
         if short:   # cancel lower-edge resting orders so these go out on a later loop
             resting = [Resting(o.order_id, _edge(rs[o.exchange_id], o), self.inv.order_collateral(o))
@@ -405,9 +417,61 @@ class FairValueBot(StrategyBot):
         return cancels, places
 
     def _send(self, requests):
+        requests = self.gate(requests)
         for r in requests:
             self.ex.submit_nowait(r)
         return requests
+
+    # ---- go-live ramp (TICKET-043)
+
+    def _ramp_filter(self, m, orders):
+        """(skip reason or None, orders) for one market under the current stage: markets
+        without fresh quotes on both venues or with the disagreement flag are skipped
+        (our orders there cancelled); quotes dropped when takes only; sizes multiplied."""
+        st = self.stage
+        if st is None:
+            return None, orders
+        if not st.orders:
+            return None, []
+        if st.both_venues and len(set(m.fresh_venues) & {"kalshi", "polymarket"}) < 2:
+            return "ramp_one_venue", []
+        if st.no_disagreement and m.disagreement:
+            return "ramp_disagreement", []
+        out = []
+        for o in orders:
+            if o.kind == "quote" and not st.quotes:
+                continue
+            q = int(math.floor(o.quantity * st.size_mult + 1e-9))
+            if q >= 1:
+                out.append(o._replace(quantity=q))
+        return None, out
+
+    def _active(self, e):
+        return (self.inv.shares(e, "yes") > 0 or self.inv.shares(e, "no") > 0
+                or bool(self.inv.orders(e, bot_id=self.bot_id)))
+
+    def _ramp_markets(self, groups):
+        """At most max_markets markets with a position or orders: new markets are let in
+        best edge first; the others keep their cancels and lose their placements."""
+        st = self.stage
+        if st is None or not st.max_markets:
+            return groups
+        active = {e for e in self.ids if self._active(e)}
+        new = [g for g in groups if g[2] and g[0] not in active]
+        room = max(st.max_markets - len(active), 0)
+        new.sort(key=lambda g: -max(_edge(r, o) for _, o, r in g[2]))
+        keep = {g[0] for g in new[:room]}
+        out = []
+        for g in groups:
+            if g[2] and g[0] not in active and g[0] not in keep:
+                g = (g[0], g[1], [])
+            out.append(g)
+        return out
+
+    def _warm_allowance(self, wanted):
+        if self.ramp is None or not wanted:
+            return wanted
+        return self.ramp.warm_allowance(wanted)    # wall clock, not the schedule's `now`
 
 
 TradingBot = FairValueBot

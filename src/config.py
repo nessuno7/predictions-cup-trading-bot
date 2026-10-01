@@ -107,6 +107,28 @@ CONFIG = {
     "state_path": "src/files/bot_state.json",   # written by src/main.py, read by the dashboard
     "state_seconds": 30.0,
 
+    # ------------------------------------------------------------ go-live ramp (TICKET-043)
+    # stage set only by `python -m src.main --stage N` (file stage_path), never advanced
+    # by the bot; missing file = stage 0. See src/ramp.py.
+    "ramp": {
+        "stage_path": "src/files/STAGE",
+        "warmup_seconds": 300.0,      # start-up: first loop's orders spread over this
+        "stages": {
+            0: {"orders": False, "size_mult": 0.0, "max_markets": 0, "both_venues": True,
+                "no_disagreement": True, "quotes": False, "committed_share": None,
+                "bots": ()},
+            1: {"orders": True, "size_mult": 0.10, "max_markets": 20, "both_venues": True,
+                "no_disagreement": True, "quotes": False, "committed_share": 0.10,
+                "bots": ("mm", "delev")},
+            2: {"orders": True, "size_mult": 0.5, "max_markets": None, "both_venues": False,
+                "no_disagreement": False, "quotes": True, "committed_share": None,
+                "bots": ("mm", "delev", "arb")},
+            3: {"orders": True, "size_mult": 1.0, "max_markets": None, "both_venues": False,
+                "no_disagreement": False, "quotes": True, "committed_share": None,
+                "bots": ("mm", "delev", "arb")},
+        },
+    },
+
     # ------------------------------------------------------------ election night (TICKET-034)
     "night_stale_after": 15.0,
     "called_band": (0.02, 0.98),  # fv outside: race effectively called

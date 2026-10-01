@@ -196,6 +196,7 @@ class MarketFV(NamedTuple):
     spread: float | None      # combined external spread (best ask - best bid over venues)
     stale: bool               # no fresh external venue
     jump: bool                # Kalman jump flag on this update
+    fresh_venues: tuple = ()  # venues whose book passed the filter (fresh and sane)
 
 
 def fv_sigma(est):
@@ -252,8 +253,9 @@ def market_fv(est, p_model, cfg=None):
     spread = combined_spread(est)
     stale = bool(est.diagnostics.get("stale"))
     fv, w, dis = blend(est.fv_prob, p_model, spread, stale, cfg)
+    fresh = tuple(sorted(v for v, d in est.diagnostics.get("venues", {}).items() if "bid" in d))
     return MarketFV(fv, est.fv_prob, p_model, w, dis, fv_sigma(est), spread, stale,
-                    bool(est.diagnostics.get("jump")))
+                    bool(est.diagnostics.get("jump")), fresh)
 
 
 class BlendedFairValue(FairValue):

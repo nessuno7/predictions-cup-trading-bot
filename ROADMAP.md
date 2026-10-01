@@ -10,12 +10,6 @@ I ticket completati vengono spostati in CHANGELOG.md.
 - **Descrizione:** creare un repo GitHub PRIVATO, aggiungerlo come remote e fare push di tutti i commit; `.gitignore` deve escludere chiavi API, `.env`, inventory `*.pkl`, log e il `.npz` grande.
 - **Note:** `.gitignore` fatto. `gh` non è installato: serve l'URL di un remote da Nicola. La storia git è già pulita (nessuna chiave, pkl, npz o log mai committati).
 
-## [TICKET-043] Rampa di go-live (CONFIG "ramp")
-- **Stato:** Da fare
-- **Priorità:** Alta
-- **Creato:** 2026-10-01
-- **Descrizione:** stage 0 = nessun ordine; stage 1 = size ×0,10, max 20 mercati, solo mercati con quote esterne fresche su ENTRAMBE le venue e senza disagreement, solo take (niente quote), capitale impegnato ≤ 10%; stage 2 = size ×0,5, quote, tutti i mercati eleggibili, calendario normale; stage 3 = size piena. Stage impostato solo da comando (`python -m src.main --stage N`), mai avanzato in automatico. All'avvio gli ordini del primo loop vanno distribuiti su almeno 5 minuti, edge più alto per primo.
-
 ## [TICKET-044] Pool sync: WebSocket per lo stato live, REST ogni 60 s
 - **Stato:** Da fare
 - **Priorità:** Alta

@@ -26,6 +26,7 @@ import time
 log = logging.getLogger("supermarket.strategy")
 
 REPLY_KINDS = ("accepted", "rejected")
+CANCEL_OPS = ("cancel", "cancel_all", "cancel_everything")
 
 
 class FeedRouter:
@@ -67,6 +68,7 @@ class StrategyBot:
         self.inbox = executor.register(bot_id)
         self.events = asyncio.Queue()
         self.replies = {}            # request_id -> accepted / rejected report
+        self.ramp = None             # ramp.Ramp: go-live stage gate (TICKET-043), set by main
 
     # ---- market data
 
@@ -97,7 +99,19 @@ class StrategyBot:
 
     # ---- sending
 
+    def gate(self, requests):
+        """Drop placements when the go-live stage doesn't allow this bot to place orders
+        (cancels always pass)."""
+        if self.ramp is None or self.ramp.allows(self.bot_id):
+            return list(requests)
+        dropped = [r for r in requests if r.op not in CANCEL_OPS]
+        if dropped:
+            log.info("%s: stage %s, %d placement(s) not sent", self.bot_id,
+                     self.ramp.stage().stage, len(dropped))
+        return [r for r in requests if r.op in CANCEL_OPS]
+
     def send(self, requests):
+        requests = self.gate(requests)
         for r in requests:
             if r.op == "place":
                 self.inv.add_pending(r)

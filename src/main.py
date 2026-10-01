@@ -8,6 +8,12 @@ Run it with the python of the conda env `sigtrading` (never base):
     python -m src.main --live          sends orders
     python -m src.main --kill          cancel every open order and pause all bots
                                        (same as `python src/trading_bot.py kill`)
+    python -m src.main --stage N       set the go-live stage 0-3 (TICKET-043, src/ramp.py)
+                                       and exit; a running live bot picks it up next loop
+    python -m src.main --live --stage N   set the stage and trade; --live alone uses the
+                                       stage in src/files/STAGE (missing = 0, no orders)
+    python -m src.main --dry-run --stage N   dry run at stage N (default 3); the stage
+                                       file is never touched by a dry run
     options: --keep-orders (don't cancel our open orders on exit), --duration SECONDS,
              --slug SLUG, --no-arb
 
@@ -47,6 +53,7 @@ from factor_exposure import MAP_PATH, FactorModel  # noqa: E402
 from fair_value import BlendedFairValue  # noqa: E402
 from inventory import InventoryManager  # noqa: E402
 from rate_limiter import POOLS, RateLimiter  # noqa: E402
+import ramp as ramp_mod  # noqa: E402
 from relationship_classes import apply_classes, build_classes, report  # noqa: E402
 from sig_books import SigBooks  # noqa: E402
 from strategy_bot import FeedRouter  # noqa: E402
@@ -108,6 +115,7 @@ def build_state(app):
     return {
         "time": datetime.now(timezone.utc).isoformat(),
         "mode": "live" if app["live"] else "dry-run",
+        "stage": app["ramp"].stage().stage,
         "tournament": app["tournament"],
         "cash": cap.cash,
         "free_cash": cap.free_cash(),
@@ -162,8 +170,12 @@ async def cash_loop(cap):
 def startup_report(app, classes, unassigned):
     cfg, cap, lim = CONFIG, app["capital"], app["limiter"]
     now = time.time()
+    st = app["ramp"].stage()
     lines = [
         f"mode: {'LIVE - orders are sent' if app['live'] else 'DRY RUN - nothing is sent'}",
+        f"go-live stage {st.stage}{' (fixed, dry run)' if app['ramp'].fixed is not None else ''}: "
+        f"{ramp_mod.describe(st)}; start-up orders spread over "
+        f"{app['ramp'].warmup_seconds:.0f} s",
         f"tournament: {app['tournament'].get('name')} ({app['tournament'].get('status')}), "
         f"{len(app['ids'])} markets",
         f"config: gamma {cfg['gamma']:.2e}, E_MAX {cfg['national_limit']:,.0f}, "
@@ -215,7 +227,12 @@ def build(args, limiter=None):
     inv.attach_market(books.get, bot.last_fv.get)
     arb = RelationshipArbBot(ex, inv, cap, tournament_id=real.tournament_id, limiter=lim)
     delev = DeleverageBot(ex, inv, cap, client=client, limiter=lim)
-    app = {"delev": delev, "limiter": lim, "real": real, "client": client, "executor": ex, "inventory": inv,
+    # live: the stage file (only `--stage N` writes it); dry run: fixed, default 3
+    ramp = (ramp_mod.Ramp() if args.live
+            else ramp_mod.Ramp(fixed=3 if args.stage is None else args.stage))
+    for b in (bot, arb, delev):
+        b.ramp = ramp
+    app = {"ramp": ramp, "delev": delev, "limiter": lim, "real": real, "client": client, "executor": ex, "inventory": inv,
            "capital": cap, "books": books, "bot": bot, "arb": arb, "factor": factor,
            "fvs": fvs, "titles": titles, "ids": ids, "live": args.live,
            "tournament": {k: tournament.get(k) for k in (
@@ -299,7 +316,7 @@ async def shutdown(app, tasks, feed, keep_orders=False):
 def parse_args(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     mode = ap.add_mutually_exclusive_group()
-    mode.add_argument("--dry-run", action="store_true", default=True,
+    mode.add_argument("--dry-run", action="store_true", default=False,
                       help="default: compute and log every order, send nothing")
     mode.add_argument("--live", action="store_true", help="send orders")
     mode.add_argument("--kill", action="store_true",
@@ -309,9 +326,14 @@ def parse_args(argv=None):
     ap.add_argument("--duration", type=float, default=None, help="stop after SECONDS")
     ap.add_argument("--slug", default=DEFAULT_SLUG)
     ap.add_argument("--no-arb", action="store_true", help="don't start the arbitrage skeleton")
+    ap.add_argument("--stage", type=int, choices=ramp_mod.STAGES, default=None,
+                    help="go-live stage 0-3; alone: set it and exit (TICKET-043)")
     args = ap.parse_args(argv)
-    if args.live:
-        args.dry_run = False
+    # `--stage N` alone only sets the stage; with --live / --dry-run / --duration it runs
+    args.set_stage_only = (args.stage is not None and not args.live and not args.dry_run
+                           and args.duration is None and not args.kill)
+    if not args.live:
+        args.dry_run = True
     return args
 
 
@@ -321,6 +343,13 @@ def main(argv=None):
         print("cancel-all:", tb.kill())
         print(f"trading paused ({tb.PAUSE_PATH}); `python src/trading_bot.py resume` to restart")
         return
+    if args.stage is not None and (args.live or args.set_stage_only):
+        n = ramp_mod.write_stage(args.stage)
+        print(f"go-live stage set to {n}: {ramp_mod.describe(ramp_mod.stage_params(n))}")
+        if args.set_stage_only:
+            print("a running live bot picks it up on its next loop "
+                  "(dry run at this stage: --dry-run --stage N)")
+            return
     path = setup_logging()
     print(f"log file: {path}")
     try:

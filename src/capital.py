@@ -98,6 +98,7 @@ class CapitalManager:
         self.clock = clock
         self.cash = None              # last REST cash balance
         self.cash_at = None
+        self.share_cap = None         # go-live ramp cap on the schedule share (TICKET-043)
 
     # ---- inputs
 
@@ -133,8 +134,10 @@ class CapitalManager:
         return schedule_phase(self.clock() if now is None else now, self.cfg)
 
     def cap_share(self, now=None):
-        """Committed-capital cap as a share of the starting balance (the schedule)."""
-        return cap_share(self.clock() if now is None else now, self.cfg)
+        """Committed-capital cap as a share of the starting balance: the schedule, or
+        the go-live ramp's share_cap if lower."""
+        share = cap_share(self.clock() if now is None else now, self.cfg)
+        return share if self.share_cap is None else min(share, self.share_cap)
 
     def phase_limit(self, now=None):
         """Committed-capital cap in SUSQies now."""

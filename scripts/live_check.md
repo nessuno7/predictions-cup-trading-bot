@@ -162,7 +162,16 @@ A resting buy of 1000 YES at 0.01 ties up 10 SUSQies.
 
 ```powershell
 python -m pytest -m offline
-python -m src.main --duration 300          # dry run on the live tournament, nothing sent
+python -m src.main --dry-run --stage 1 --duration 900   # dry run at stage 1, nothing sent
 ```
 Check the log in `src/files/logs/` (budget per pool every window, no 429, no "unparseable")
-and `src/files/bot_state.json`. Only then `python -m src.main --live`.
+and `src/files/bot_state.json`. Only then go live through the ramp (TICKET-043, never
+advanced automatically; `src/files/STAGE`, missing = 0):
+
+```powershell
+scriptsun_bot.bat --live --stage 1     # x0.10 sizes, <= 20 markets, takes only, <= 10% capital
+scriptsun_bot.bat --stage 2            # from another terminal, when Nicola decides
+scriptsun_bot.bat --stage 3            # full size
+scriptsun_bot.bat --stage 0            # back to verification: no new orders
+```
+The first loop's orders are spread over 5 minutes, best edge first.
