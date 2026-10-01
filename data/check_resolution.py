@@ -23,6 +23,15 @@ Kalshi: who is sworn in / inaugurated (eventual winner, runoffs and RCV included
 determination on a media consensus. Polymarket: AP + Fox + NBC call or certification;
 Senate "inclusive of any run-offs"; House: independents count for the party they caucus with.
 
+SIG "Info" tab (same text on every district / seat / governor market, read by Nicola on
+2026-10-01): resolves on which party wins the race, YES if the winning candidate is
+affiliated with the party; a fusion candidate counts for every party on the ticket (more
+than one party's market can resolve YES); source: official results from the election
+authorities; resolution is based on final, CERTIFIED results and may be delayed for
+recounts or legal challenges. So SIG waits for the result (the 2026-11-04 settlementDate
+is not a cut-off) and ranked-choice tabulation / slow counts pay the same winner as Kalshi
+and Polymarket, only later.
+
 Rule: a venue is excluded when a plausible outcome pays differently on it than on SIG
 (structural mismatch). Timing-only differences (race not called before 2026-11-04 17:00 UTC,
 so SIG pays a submitted price) and low-probability wording differences are flagged, not
@@ -44,8 +53,9 @@ SIG_END = "2026-11-04 17:00 UTC"
 RUNOFF_STATES = {"GA"}              # general needs 50% + 1, runoff 2026-12-01
 RCV = {("senate", "AK", ""), ("governor", "AK", ""), ("senate", "ME", ""), ("house", "ME", "2")}
 SLOW_COUNT = {("house", "CA", "22"), ("house", "CA", "48"), ("governor", "CA", "")}
-TIMING = (f"timing: SIG settles at {SIG_END}; if not called by then it is end-settled at an "
-          "organizer-submitted price, Kalshi/Polymarket wait for the result")
+TIMING = ("timing: SIG resolves on final certified results (Info tab), later than Kalshi / "
+          "Polymarket media calls; same winner unless a call is reversed")
+FUSION_STATES = {"NY", "CT", "VT", "SC", "OR", "DE", "ID", "MS"}   # fusion voting allowed
 
 
 def category(r):
@@ -61,7 +71,9 @@ def sig_summary(r, node):
     return (f"{cd.get('contractType')} / {cd.get('resolutionType')}: YES if winner of "
             f"'{cd.get('raceName')}' stage {cd.get('raceStage')} (race {cd.get('raceId')}, "
             f"stage {cd.get('stageId')}, election {cd.get('electionDate')}) is "
-            f"'{cd.get('winnerName')}'; settles {node.get('settlement_date')}")
+            f"'{cd.get('winnerName')}' (fusion: every party on the ticket); final certified "
+            f"official results, delayed for recounts / challenges; nominal settlement "
+            f"{node.get('settlement_date')}")
 
 
 def check(r, node, ext):
@@ -76,19 +88,20 @@ def check(r, node, ext):
     cd = node.get("contract_details") or {}
 
     if r["state"] in RUNOFF_STATES and not r["race"].endswith("control"):
-        issues.append("runoff: Georgia needs 50%+1, runoff 2026-12-01; SIG settles the "
-                      "General stage at tournament end (no General winner -> NO or a "
-                      "submitted price), Kalshi/Polymarket follow the runoff winner")
+        issues.append("runoff: Georgia needs 50%+1, runoff 2026-12-01. The SIG Info text "
+                      "('which party wins', certified results) reads like the eventual "
+                      "winner, but the contract is tied to the General stage "
+                      "(raceStage General, its own stageId), whose certified result has no "
+                      "winner in a runoff. Kept excluded until SIG confirms; "
+                      "Kalshi/Polymarket follow the runoff winner")
         km, pm = ("no" if has_k else km), ("no" if has_p else pm)
         ek, ep = has_k, has_p
     if key in RCV:
-        issues.append("RCV: if nobody passes 50% in round 1 the tabulation comes after "
-                      f"{SIG_END} (Maine ~1 week, Alaska ~2026-11-18) -> SIG submitted price; "
-                      "same winner definition otherwise")
-        km = "partial" if km == "yes" else km
-        pm = "partial" if pm == "yes" else pm
+        issues.append("RCV: final-round winner on all three (SIG waits for certified "
+                      "results); only later (Maine ~1 week, Alaska ~2026-11-18)")
     if key in SLOW_COUNT:
-        issues.append("slow count (California): often not called by " + SIG_END)
+        issues.append("slow count (California): resolution weeks after election day on all "
+                      "venues; same winner")
     if r["race"] == "senate_control":
         issues.append("50-50 Senate / independents: SIG 'party holding the majority of "
                       "seats' vs Kalshi (President pro tempore) and Polymarket (VP breaks "
@@ -115,6 +128,12 @@ def check(r, node, ext):
     if r["race"] == "senate" and r["state"] == "FL":
         issues.append("special election (Rubio seat): Kalshi says 'term beginning in 2027', "
                       "Polymarket names the special; same winner")
+    if r["state"] in FUSION_STATES and not r["race"].endswith("control") and r["party"] in "DR":
+        issues.append("fusion: SIG pays every party on a fusion ticket; Kalshi/Polymarket pay "
+                      "the party of the member / nominee. Differs only if one candidate is on "
+                      "both the D and R lines")
+        km = "partial" if km == "yes" else km
+        pm = "partial" if pm == "yes" else pm
     if not has_k:
         issues.append("no Kalshi market")
     if not has_p:
@@ -126,6 +145,7 @@ TAGS = (("runoff", "runoff"), ("RCV", "rcv"), ("slow count", "slow_count"),
         ("50-50", "senate_tie"), ("manual settlement", "manual_control"),
         ("Polymarket House counts", "pm_house_caucus"), ("SIG pays winnerName", "named_independent"),
         ("Polymarket is a candidate", "pm_candidate"), ("special election", "special"),
+        ("fusion", "fusion"),
         ("no Kalshi", "no_kalshi"), ("no Polymarket", "no_polymarket"))
 
 
