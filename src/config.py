@@ -120,6 +120,19 @@ CONFIG = {
     "state_path": "src/files/bot_state.json",   # written by src/main.py, read by the dashboard
     "state_seconds": 30.0,
 
+    # ------------------------------------------------------------ watchdog / alerts (TICKET-037/038)
+    # every `interval` s: a task that ended, or a loop whose heartbeat (last_beat) is older
+    # than max_age s, stops the process with cancel-all (exit code 2). A loop with no
+    # heartbeat yet counts from start-up + grace. Tasks not in max_age: done() only.
+    "watchdog": {
+        "interval": 10.0,
+        "grace": 120.0,
+        "max_age": {"executor": 30.0, "inventory": 240.0, "bot": 180.0, "delev": 300.0,
+                    "recorder": 300.0},
+        "ping_seconds": 60.0,         # healthchecks.io ping while healthy
+        "stale_share": 0.9,           # alert when this share of markets has stale ext. books
+    },
+
     # ------------------------------------------------------------ go-live ramp (TICKET-043)
     # stage set only by `python -m src.main --stage N` (file stage_path), never advanced
     # by the bot; missing file = stage 0. See src/ramp.py.

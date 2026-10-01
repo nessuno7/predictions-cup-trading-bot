@@ -15,7 +15,7 @@ Run it with the python of the conda env `sigtrading` (never base):
     python -m src.main --dry-run --stage N   dry run at stage N (default 3); the stage
                                        file is never touched by a dry run
     options: --keep-orders (don't cancel our open orders on exit), --duration SECONDS,
-             --slug SLUG, --no-arb
+             --slug SLUG, --no-arb, --alerts (phone alerts in a dry run too)
 
 Wiring: SuperMarket(limiter) [-> DryRunClient in dry run] -> Executor; InventoryManager
 with the factor model and the relationship classes (relationship_classes.py);
@@ -26,6 +26,12 @@ schedule, daily liquidity check). Logs: src/files/logs/. State
 file (positions, E, committed capital, free cash, budget use per pool, last fair values)
 every 30 s at config state_path, for the dashboard. On exit: cancel all open orders unless
 --keep-orders, stop the feed.
+
+Watchdog (TICKET-037, src/watchdog.py): a dead or hung task stops the process with
+cancel-all (even with --keep-orders) and exit code 2. Alerts (TICKET-038, src/alerts.py):
+ntfy.sh push on start, exit, crash, watchdog, kill / pause, stale feeds and 429s, plus a
+healthchecks.io ping every minute; live only unless --alerts. On Windows the PC is kept
+from sleeping while the bot runs.
 """
 import argparse
 import asyncio
@@ -43,6 +49,7 @@ SRC = Path(__file__).resolve().parent
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
+from alerts import Alerter  # noqa: E402
 from arb_bot import RelationshipArbBot  # noqa: E402
 from book_recorder import BookRecorder  # noqa: E402
 from capital import CapitalManager  # noqa: E402
@@ -61,6 +68,7 @@ from strategy_bot import FeedRouter  # noqa: E402
 from supermarket_client import SuperMarket  # noqa: E402
 from supermarket_realtime import RealtimeFeed  # noqa: E402
 import trading_bot as tb  # noqa: E402
+from watchdog import Watchdog  # noqa: E402
 
 log = logging.getLogger("supermarket.main")
 
@@ -170,6 +178,21 @@ async def cash_loop(cap):
             log.warning("cash refresh failed: %s", e)
 
 
+def keep_awake(on=True):
+    """Windows: no idle system sleep while the bot runs (TICKET-038). Closing the lid or a
+    manual sleep still wins (see scripts/live_check.md, "Alerts and uptime")."""
+    if sys.platform != "win32":
+        return False
+    try:
+        import ctypes
+        es_continuous, es_system_required = 0x80000000, 0x00000001
+        flags = es_continuous | (es_system_required if on else 0)
+        return bool(ctypes.windll.kernel32.SetThreadExecutionState(flags))
+    except Exception as e:
+        log.warning("keep-awake not set: %s", e)
+        return False
+
+
 # ---------------------------------------------------------------------- startup
 
 def startup_report(app, classes, unassigned):
@@ -253,10 +276,14 @@ def build(args, limiter=None):
     return app, classes, unassigned
 
 
-async def run(args):
+async def run(args, alerter=None):
+    """Returns True if the watchdog stopped the bot (main exits with 2)."""
     app, classes, unassigned = build(args)
+    app["alerter"] = alerter or Alerter.from_env(
+        enabled=args.live or args.alerts, prefix="" if args.live else "[dry run] ")
     await app["capital"].refresh()
     startup_report(app, classes, unassigned)
+    print(app["alerter"].describe())
     loop = asyncio.get_running_loop()
     ex, inv, books, bot, arb = (app[k] for k in ("executor", "inventory", "books", "bot", "arb"))
 
@@ -281,23 +308,48 @@ async def run(args):
         tasks.append(asyncio.create_task(arb.run(), name="arb"))
 
     stop = asyncio.Event()
+    watchdog = Watchdog(app, list(tasks), stop, app["alerter"])
+    tasks.append(asyncio.create_task(watchdog.run(), name="watchdog"))
+    keep_awake(True)
+    await app["alerter"].aping("start")
+    await app["alerter"].asend(
+        "bot started", f"{'LIVE' if args.live else 'dry run'}, stage "
+        f"{app['ramp'].stage().stage}, {len(app['ids'])} markets", tags=["rocket"])
     for sig in (signal.SIGINT, signal.SIGTERM):
         try:
             loop.add_signal_handler(sig, stop.set)
         except (NotImplementedError, RuntimeError):   # Windows
             signal.signal(sig, lambda *_: loop.call_soon_threadsafe(stop.set))
+    app.setdefault("exit_reason", "stop signal")
     try:
         if args.duration:
             await asyncio.wait_for(stop.wait(), args.duration)
         else:
             await stop.wait()
     except asyncio.TimeoutError:
-        pass
+        app["exit_reason"] = f"--duration {args.duration:.0f} s reached"
+    except asyncio.CancelledError:
+        app["exit_reason"] = "interrupted"
+        raise
+    except Exception as e:
+        app["failed"] = True
+        app["exit_reason"] = f"crash: {type(e).__name__}: {e}"
+        raise
     finally:
-        await shutdown(app, tasks, feed, keep_orders=args.keep_orders)
+        try:
+            await shutdown(app, tasks, feed, keep_orders=args.keep_orders)
+        finally:
+            keep_awake(False)
+    return bool(app.get("failed"))
 
 
 async def shutdown(app, tasks, feed, keep_orders=False):
+    failed = bool(app.get("failed"))
+    alerter = app.get("alerter")
+    cancel_note = "open orders kept"
+    if failed and keep_orders:
+        log.warning("exit after a failure: cancelling every order despite --keep-orders")
+        keep_orders = False
     for t in tasks:
         if t.get_name() != "executor":
             t.cancel()
@@ -308,9 +360,12 @@ async def shutdown(app, tasks, feed, keep_orders=False):
             res = await asyncio.to_thread(app["client"].cancel_everything)
             log.info("exit: cancel-all %s", res)
             print(f"exit: cancelled open orders ({res})")
+            cancel_note = f"cancel-all {res}"
         except Exception as e:
             log.error("exit: cancel-all failed: %s", e)
             print(f"exit: CANCEL-ALL FAILED ({e}); run `python -m src.main --kill`")
+            cancel_note = f"CANCEL-ALL FAILED ({e}): run python -m src.main --kill"
+            failed = True
     else:
         print("exit: open orders kept (--keep-orders)")
     try:
@@ -329,6 +384,13 @@ async def shutdown(app, tasks, feed, keep_orders=False):
     for t in tasks:
         t.cancel()
     await asyncio.to_thread(feed.stop)
+    if alerter is not None:
+        reason = app.get("exit_reason", "stop")
+        await alerter.asend("bot stopped" + (" (FAILURE)" if failed else ""),
+                            f"{reason}; {cancel_note}",
+                            priority="urgent" if failed else "default",
+                            tags=["rotating_light" if failed else "stop_sign"])
+        await alerter.aping("fail" if failed else "")
 
 
 def parse_args(argv=None):
@@ -344,6 +406,8 @@ def parse_args(argv=None):
     ap.add_argument("--duration", type=float, default=None, help="stop after SECONDS")
     ap.add_argument("--slug", default=DEFAULT_SLUG)
     ap.add_argument("--no-arb", action="store_true", help="don't start the arbitrage skeleton")
+    ap.add_argument("--alerts", action="store_true",
+                    help="phone alerts / healthcheck pings in a dry run too (live: always)")
     ap.add_argument("--stage", type=int, choices=ramp_mod.STAGES, default=None,
                     help="go-live stage 0-3; alone: set it and exit (TICKET-043)")
     args = ap.parse_args(argv)
@@ -358,8 +422,11 @@ def parse_args(argv=None):
 def main(argv=None):
     args = parse_args(argv)
     if args.kill:
-        print("cancel-all:", tb.kill())
+        res = tb.kill()
+        print("cancel-all:", res)
         print(f"trading paused ({tb.PAUSE_PATH}); `python src/trading_bot.py resume` to restart")
+        Alerter.from_env().send("KILL SWITCH", f"manual kill: cancel-all {res}; trading paused",
+                                priority="urgent", tags=["octagonal_sign"])
         return
     if args.stage is not None and (args.live or args.set_stage_only):
         n = ramp_mod.write_stage(args.stage)
@@ -371,9 +438,20 @@ def main(argv=None):
     path = setup_logging()
     print(f"log file: {path}")
     try:
-        asyncio.run(run(args))
+        failed = asyncio.run(run(args))
     except KeyboardInterrupt:
         print("interrupted")
+        return
+    except Exception as e:
+        log.exception("bot crashed")
+        alerter = Alerter.from_env(enabled=args.live or args.alerts)
+        alerter.send("BOT CRASHED", f"{type(e).__name__}: {e}. Check open orders: "
+                     "python -m src.main --kill", priority="urgent", tags=["rotating_light"])
+        alerter.ping("fail")
+        raise
+    if failed:
+        print("exit: stopped by the watchdog (exit code 2)")
+        sys.exit(2)
 
 
 if __name__ == "__main__":

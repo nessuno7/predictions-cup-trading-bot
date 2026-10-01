@@ -516,8 +516,12 @@ def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     cmd = argv[0] if argv else ""
     if cmd == "kill":
-        print("cancel-all:", kill())
+        res = kill()
+        print("cancel-all:", res)
         print(f"trading paused ({PAUSE_PATH}); `python src/trading_bot.py resume` to restart")
+        from alerts import Alerter
+        Alerter.from_env().send("KILL SWITCH", f"manual kill: cancel-all {res}; trading paused",
+                                priority="urgent", tags=["octagonal_sign"])
     elif cmd == "resume":
         resume()
         print("pause file removed; running bots resume on their next loop")

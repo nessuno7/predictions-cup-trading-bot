@@ -169,9 +169,49 @@ and `src/files/bot_state.json`. Only then go live through the ramp (TICKET-043, 
 advanced automatically; `src/files/STAGE`, missing = 0):
 
 ```powershell
-scriptsun_bot.bat --live --stage 1     # x0.10 sizes, <= 20 markets, takes only, <= 10% capital
-scriptsun_bot.bat --stage 2            # from another terminal, when Nicola decides
-scriptsun_bot.bat --stage 3            # full size
-scriptsun_bot.bat --stage 0            # back to verification: no new orders
+scripts\run_bot.bat --live --stage 1     # x0.10 sizes, <= 20 markets, takes only, <= 10% capital
+scripts\run_bot.bat --stage 2            # from another terminal, when Nicola decides
+scripts\run_bot.bat --stage 3            # full size
+scripts\run_bot.bat --stage 0            # back to verification: no new orders
 ```
 The first loop's orders are spread over 5 minutes, best edge first.
+
+## 7. Alerts and uptime (TICKET-037 / TICKET-038)
+
+The watchdog (`src/watchdog.py`) checks every 10 s that no task has ended and that each
+loop's heartbeat is fresh (`CONFIG["watchdog"]`). On a failure it cancels every order (even
+with `--keep-orders`), sends an urgent alert and exits with code **2**. Phone alerts
+(`src/alerts.py`) go out in live mode (dry run: add `--alerts`):
+
+| Event | Priority |
+|---|---|
+| bot started / stopped normally | default |
+| watchdog trip, crash, exit with a failure, cancel-all failed on exit | urgent |
+| manual kill (`--kill`, `trading_bot.py kill`) | urgent |
+| pause file seen, >= 90% of markets with stale external books, new 429s | high (same alert at most every 10 min) |
+
+Setup, once:
+1. **ntfy** (push): install the *ntfy* app on the phone, subscribe to a long random topic
+   name (anyone who knows it can read the alerts), e.g. `sig-bot-7f3k2q9x`.
+2. **healthchecks.io** (dead-man switch: crash, PC asleep, network down): free account,
+   new check with **period 1 minute, grace 3 minutes**, notifications to the phone (its
+   own app, email, or the same ntfy topic via the ntfy integration). The bot pings every
+   minute while healthy, `/start` at start-up and `/fail` on a failed exit.
+3. In `.env` (see `.env.example`):
+   ```
+   NTFY_TOPIC=sig-bot-7f3k2q9x
+   HEALTHCHECK_URL=https://hc-ping.com/<uuid>
+   ```
+4. Test: `python -m src.alerts test`. The phone gets a notification and the check turns
+   green.
+5. **No sleep.** While the bot runs it asks Windows not to sleep (`SetThreadExecutionState`).
+   That doesn't cover closing the lid or a manual sleep, so on mains power also run:
+   ```powershell
+   powercfg /change standby-timeout-ac 0
+   powercfg /change hibernate-timeout-ac 0
+   ```
+   and set "When I close the lid: Do nothing" (Control Panel > Power Options).
+6. A watchdog exit is not restarted automatically. Read the log, fix the cause, restart.
+
+Election night (3-4 Nov): a home PC still loses power and network. An always-on cloud VM
+is the safer host; that is TICKET-054 (not done).

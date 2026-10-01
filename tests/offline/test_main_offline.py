@@ -130,3 +130,53 @@ def test_state_file_has_what_the_dashboard_needs(tmp_path, monkeypatch):
     from dashboard import Portfolio
     snap = Portfolio(path, snapshot_path=tmp_path / "s.jsonl").snapshot()
     assert snap["cash"] == 90000.0 and len(snap["positions"]) == 2
+
+
+class _Alerts:
+    def __init__(self):
+        self.sent, self.pings = [], []
+
+    async def asend(self, title, message="", priority="default", **kw):
+        self.sent.append((title, message, priority))
+
+    async def aping(self, kind=""):
+        self.pings.append(kind)
+
+
+def _shutdown_app(failed):
+    cancelled = []
+
+    async def stop():
+        pass
+    app = {"client": SimpleNamespace(cancel_everything=lambda: cancelled.append(1) or {"n": 3}),
+           "recorder": SimpleNamespace(flush=lambda: None), "limiter": RateLimiter(),
+           "executor": SimpleNamespace(stop=stop), "alerter": _Alerts(),
+           "exit_reason": "watchdog: task executor ended" if failed else "stop signal"}
+    if failed:
+        app["failed"] = True
+    return app, cancelled
+
+
+@pytest.mark.parametrize("failed", [True, False])
+async def test_shutdown_after_a_watchdog_trip_cancels_despite_keep_orders(monkeypatch, failed):
+    """TICKET-037/038: a failure always cancels every order and sends an urgent alert."""
+    monkeypatch.setattr(main_mod, "write_state", lambda app: None)
+    app, cancelled = _shutdown_app(failed)
+    await main_mod.shutdown(app, [], SimpleNamespace(stop=lambda: None), keep_orders=True)
+    assert cancelled == ([1] if failed else [])
+    (title, msg, prio), = app["alerter"].sent
+    assert prio == ("urgent" if failed else "default") and app["exit_reason"] in msg
+    assert app["alerter"].pings == (["fail"] if failed else [""])
+
+
+async def test_failed_cancel_all_on_exit_is_an_urgent_alert(monkeypatch):
+    monkeypatch.setattr(main_mod, "write_state", lambda app: None)
+    app, _ = _shutdown_app(False)
+    app["client"] = SimpleNamespace(cancel_everything=lambda: 1 / 0)
+    await main_mod.shutdown(app, [], SimpleNamespace(stop=lambda: None))
+    (title, msg, prio), = app["alerter"].sent
+    assert prio == "urgent" and "CANCEL-ALL FAILED" in msg and app["alerter"].pings == ["fail"]
+
+
+def test_args_alerts_flag():
+    assert not main_mod.parse_args([]).alerts and main_mod.parse_args(["--alerts"]).alerts

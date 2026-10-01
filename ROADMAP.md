@@ -18,19 +18,12 @@ I ticket completati vengono spostati in CHANGELOG.md.
 - **Descrizione:** `sigma_N` = 3,40 fisso (RMSE generic ballot pooled sui bin 0-60 giorni). Usare il bin dei giorni rimanenti da `eda_results.json` (midterm pooled: 31-60 giorni 2,89, 8-30 giorni 2,23, 0-7 giorni 1,94; 538: 3,74 / 3,20 / 2,93). L'errore dei sondaggi verso il risultato NON va a zero il giorno delle elezioni, quindi niente scala sqrt(giorni/33) a zero: l'incertezza si risolve solo con i risultati, già gestita da beta = 0 per le gare chiamate di notte.
 - **Note:** da una review esterna (punto 3, valido in parte). Tocca `load_sigma_n` / `FactorModel` in `src/factor_exposure.py`; i beta market-implied usano sigma per ufficio, non sigma_N.
 
-## [TICKET-037] Watchdog dei task in main
-- **Stato:** In corso
-- **Priorità:** Alta
+## [TICKET-054] VM sempre accesa per election night
+- **Stato:** Da fare
+- **Priorità:** Bassa
 - **Creato:** 2026-10-01
-- **Descrizione:** `main.run()` aspetta solo il segnale di stop: se il task executor o inventory muore, i bot continuano a mettere ordini in coda o a quotare con posizioni vecchie. Controllare `done()` e l'età dell'heartbeat di ogni loop; in caso di guasto cancel-all e uscita.
-- **Note:** dal report `text-files/readiness_report.md` (punto 4).
-
-## [TICKET-038] Alert su crash, kill e watchdog
-- **Stato:** In corso
-- **Priorità:** Alta
-- **Creato:** 2026-10-01
-- **Descrizione:** notifica (telefono/email) quando il processo esce, scatta il kill switch o il watchdog, i feed esterni sono tutti stale o arrivano 429. Disattivare la sospensione del PC; valutare una VM sempre accesa per election night.
-- **Note:** report punto 6.
+- **Descrizione:** il PC di casa può perdere corrente o rete il 3-4 novembre. Valutare una piccola VM cloud sempre accesa (Windows o Linux con l'env conda), con chiavi fuori dal repo, sync dell'orologio e un process manager che riavvia; il dead-man switch di healthchecks.io (TICKET-038) avvisa già se il bot smette di girare.
+- **Note:** resto di TICKET-038. Il watchdog esce con codice 2 e non riavvia da solo: un riavvio automatico va deciso insieme alla VM.
 
 ## [TICKET-039] Fill simulati nel dry run
 - **Stato:** Da fare

@@ -29,3 +29,16 @@ def fake_server():
     yield make
     for s in servers:
         s.stop()
+
+
+@pytest.fixture(autouse=True)
+def no_real_alerts(monkeypatch):
+    """No test ever sends a phone alert or a healthcheck ping (TICKET-038)."""
+    import alerts
+    sent = []
+    monkeypatch.setattr(alerts, "load_env", lambda *a, **k: None)
+    monkeypatch.setattr(alerts, "http_post", lambda url, data=None, headers=None, **k:
+                        sent.append((url, data, headers)) or 200)
+    for k in ("NTFY_TOPIC", "NTFY_SERVER", "HEALTHCHECK_URL"):
+        monkeypatch.delenv(k, raising=False)
+    return sent
