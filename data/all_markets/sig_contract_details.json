@@ -1,0 +1,5658 @@
+{
+ "368": {
+  "root": {
+   "node_id": "369",
+   "node_type": "contract",
+   "contract_id": "369",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the Alaska Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76612",
+    "stageId": "118815",
+    "usState": "AK",
+    "raceName": "Governor of Alaska",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "369": {
+  "root": {
+   "node_id": "370",
+   "node_type": "contract",
+   "contract_id": "370",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the Alaska Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76612",
+    "stageId": "118815",
+    "usState": "AK",
+    "raceName": "Governor of Alaska",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "155": {
+  "root": {
+   "node_id": "156",
+   "node_type": "contract",
+   "contract_id": "156",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the Alabama Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76599",
+    "stageId": "118802",
+    "usState": "AL",
+    "raceName": "Governor of Alabama",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "156": {
+  "root": {
+   "node_id": "157",
+   "node_type": "contract",
+   "contract_id": "157",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the Alabama Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76599",
+    "stageId": "118802",
+    "usState": "AL",
+    "raceName": "Governor of Alabama",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "157": {
+  "root": {
+   "node_id": "158",
+   "node_type": "contract",
+   "contract_id": "158",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the Arkansas Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76621",
+    "stageId": "118824",
+    "usState": "AR",
+    "raceName": "Governor of Arkansas",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "158": {
+  "root": {
+   "node_id": "159",
+   "node_type": "contract",
+   "contract_id": "159",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the Arkansas Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76621",
+    "stageId": "118824",
+    "usState": "AR",
+    "raceName": "Governor of Arkansas",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "159": {
+  "root": {
+   "node_id": "160",
+   "node_type": "contract",
+   "contract_id": "160",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the Arizona Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76614",
+    "stageId": "118817",
+    "usState": "AZ",
+    "raceName": "Governor of Arizona",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "160": {
+  "root": {
+   "node_id": "161",
+   "node_type": "contract",
+   "contract_id": "161",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the Arizona Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76614",
+    "stageId": "118817",
+    "usState": "AZ",
+    "raceName": "Governor of Arizona",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "161": {
+  "root": {
+   "node_id": "162",
+   "node_type": "contract",
+   "contract_id": "162",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the California Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76628",
+    "stageId": "118831",
+    "usState": "CA",
+    "raceName": "Governor of California",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "162": {
+  "root": {
+   "node_id": "163",
+   "node_type": "contract",
+   "contract_id": "163",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the California Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76628",
+    "stageId": "118831",
+    "usState": "CA",
+    "raceName": "Governor of California",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "163": {
+  "root": {
+   "node_id": "164",
+   "node_type": "contract",
+   "contract_id": "164",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the Colorado Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76640",
+    "stageId": "118843",
+    "usState": "CO",
+    "raceName": "Governor of Colorado",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "164": {
+  "root": {
+   "node_id": "165",
+   "node_type": "contract",
+   "contract_id": "165",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the Colorado Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76640",
+    "stageId": "118843",
+    "usState": "CO",
+    "raceName": "Governor of Colorado",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "298": {
+  "root": {
+   "node_id": "299",
+   "node_type": "contract",
+   "contract_id": "299",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the Connecticut Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76651",
+    "stageId": "118854",
+    "usState": "CT",
+    "raceName": "Governor of Connecticut",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "165": {
+  "root": {
+   "node_id": "166",
+   "node_type": "contract",
+   "contract_id": "166",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the Connecticut Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76651",
+    "stageId": "118854",
+    "usState": "CT",
+    "raceName": "Governor of Connecticut",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "299": {
+  "root": {
+   "node_id": "300",
+   "node_type": "contract",
+   "contract_id": "300",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the Florida Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76660",
+    "stageId": "118863",
+    "usState": "FL",
+    "raceName": "Governor of Florida",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "300": {
+  "root": {
+   "node_id": "301",
+   "node_type": "contract",
+   "contract_id": "301",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the Florida Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76660",
+    "stageId": "118863",
+    "usState": "FL",
+    "raceName": "Governor of Florida",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "166": {
+  "root": {
+   "node_id": "167",
+   "node_type": "contract",
+   "contract_id": "167",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the Georgia Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76665",
+    "stageId": "118868",
+    "usState": "GA",
+    "raceName": "Governor of Georgia",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "167": {
+  "root": {
+   "node_id": "168",
+   "node_type": "contract",
+   "contract_id": "168",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the Georgia Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76665",
+    "stageId": "118868",
+    "usState": "GA",
+    "raceName": "Governor of Georgia",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "301": {
+  "root": {
+   "node_id": "302",
+   "node_type": "contract",
+   "contract_id": "302",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the Hawaii Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76675",
+    "stageId": "118878",
+    "usState": "HI",
+    "raceName": "Governor of Hawaii",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "302": {
+  "root": {
+   "node_id": "303",
+   "node_type": "contract",
+   "contract_id": "303",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the Hawaii Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76675",
+    "stageId": "118878",
+    "usState": "HI",
+    "raceName": "Governor of Hawaii",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "168": {
+  "root": {
+   "node_id": "169",
+   "node_type": "contract",
+   "contract_id": "169",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the Iowa Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76696",
+    "stageId": "118899",
+    "usState": "IA",
+    "raceName": "Governor of Iowa",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "169": {
+  "root": {
+   "node_id": "170",
+   "node_type": "contract",
+   "contract_id": "170",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the Iowa Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76696",
+    "stageId": "118899",
+    "usState": "IA",
+    "raceName": "Governor of Iowa",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "170": {
+  "root": {
+   "node_id": "171",
+   "node_type": "contract",
+   "contract_id": "171",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the Idaho Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76680",
+    "stageId": "118883",
+    "usState": "ID",
+    "raceName": "Governor of Idaho",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "171": {
+  "root": {
+   "node_id": "172",
+   "node_type": "contract",
+   "contract_id": "172",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the Idaho Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76680",
+    "stageId": "118883",
+    "usState": "ID",
+    "raceName": "Governor of Idaho",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "172": {
+  "root": {
+   "node_id": "173",
+   "node_type": "contract",
+   "contract_id": "173",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the Illinois Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76687",
+    "stageId": "118890",
+    "usState": "IL",
+    "raceName": "Governor of Illinois",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "173": {
+  "root": {
+   "node_id": "174",
+   "node_type": "contract",
+   "contract_id": "174",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the Illinois Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76687",
+    "stageId": "118890",
+    "usState": "IL",
+    "raceName": "Governor of Illinois",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "303": {
+  "root": {
+   "node_id": "304",
+   "node_type": "contract",
+   "contract_id": "304",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the Kansas Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76703",
+    "stageId": "118906",
+    "usState": "KS",
+    "raceName": "Governor of Kansas",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "304": {
+  "root": {
+   "node_id": "305",
+   "node_type": "contract",
+   "contract_id": "305",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the Kansas Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76703",
+    "stageId": "118906",
+    "usState": "KS",
+    "raceName": "Governor of Kansas",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "370": {
+  "root": {
+   "node_id": "371",
+   "node_type": "contract",
+   "contract_id": "371",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the Massachusetts Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76721",
+    "stageId": "118924",
+    "usState": "MA",
+    "raceName": "Governor of Massachusetts",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "371": {
+  "root": {
+   "node_id": "372",
+   "node_type": "contract",
+   "contract_id": "372",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the Massachusetts Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76721",
+    "stageId": "118924",
+    "usState": "MA",
+    "raceName": "Governor of Massachusetts",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "174": {
+  "root": {
+   "node_id": "175",
+   "node_type": "contract",
+   "contract_id": "175",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the Maryland Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76717",
+    "stageId": "118920",
+    "usState": "MD",
+    "raceName": "Governor of Maryland",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "175": {
+  "root": {
+   "node_id": "176",
+   "node_type": "contract",
+   "contract_id": "176",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the Maryland Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76717",
+    "stageId": "118920",
+    "usState": "MD",
+    "raceName": "Governor of Maryland",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "176": {
+  "root": {
+   "node_id": "177",
+   "node_type": "contract",
+   "contract_id": "177",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the Maine Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76716",
+    "stageId": "118919",
+    "usState": "ME",
+    "raceName": "Governor of Maine",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "177": {
+  "root": {
+   "node_id": "178",
+   "node_type": "contract",
+   "contract_id": "178",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the Maine Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76716",
+    "stageId": "118919",
+    "usState": "ME",
+    "raceName": "Governor of Maine",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "305": {
+  "root": {
+   "node_id": "306",
+   "node_type": "contract",
+   "contract_id": "306",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the Michigan Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76735",
+    "stageId": "118938",
+    "usState": "MI",
+    "raceName": "Governor of Michigan",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "306": {
+  "root": {
+   "node_id": "307",
+   "node_type": "contract",
+   "contract_id": "307",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the Michigan Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76735",
+    "stageId": "118938",
+    "usState": "MI",
+    "raceName": "Governor of Michigan",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "307": {
+  "root": {
+   "node_id": "308",
+   "node_type": "contract",
+   "contract_id": "308",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the Minnesota Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76742",
+    "stageId": "118945",
+    "usState": "MN",
+    "raceName": "Governor of Minnesota",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "308": {
+  "root": {
+   "node_id": "309",
+   "node_type": "contract",
+   "contract_id": "309",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the Minnesota Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76742",
+    "stageId": "118945",
+    "usState": "MN",
+    "raceName": "Governor of Minnesota",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "178": {
+  "root": {
+   "node_id": "179",
+   "node_type": "contract",
+   "contract_id": "179",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the Nebraska Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76750",
+    "stageId": "118953",
+    "usState": "NE",
+    "raceName": "Governor of Nebraska",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "179": {
+  "root": {
+   "node_id": "180",
+   "node_type": "contract",
+   "contract_id": "180",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the Nebraska Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76750",
+    "stageId": "118953",
+    "usState": "NE",
+    "raceName": "Governor of Nebraska",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "372": {
+  "root": {
+   "node_id": "373",
+   "node_type": "contract",
+   "contract_id": "373",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the New Hampshire Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76772",
+    "stageId": "118975",
+    "usState": "NH",
+    "raceName": "Governor of New Hampshire",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "373": {
+  "root": {
+   "node_id": "374",
+   "node_type": "contract",
+   "contract_id": "374",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the New Hampshire Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76772",
+    "stageId": "118975",
+    "usState": "NH",
+    "raceName": "Governor of New Hampshire",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "180": {
+  "root": {
+   "node_id": "181",
+   "node_type": "contract",
+   "contract_id": "181",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the New Mexico Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76778",
+    "stageId": "118981",
+    "usState": "NM",
+    "raceName": "Governor of New Mexico",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "181": {
+  "root": {
+   "node_id": "182",
+   "node_type": "contract",
+   "contract_id": "182",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the New Mexico Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76778",
+    "stageId": "118981",
+    "usState": "NM",
+    "raceName": "Governor of New Mexico",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "182": {
+  "root": {
+   "node_id": "183",
+   "node_type": "contract",
+   "contract_id": "183",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the Nevada Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76762",
+    "stageId": "118965",
+    "usState": "NV",
+    "raceName": "Governor of Nevada",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "183": {
+  "root": {
+   "node_id": "184",
+   "node_type": "contract",
+   "contract_id": "184",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the Nevada Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76762",
+    "stageId": "118965",
+    "usState": "NV",
+    "raceName": "Governor of Nevada",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "184": {
+  "root": {
+   "node_id": "185",
+   "node_type": "contract",
+   "contract_id": "185",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the New York Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76790",
+    "stageId": "118993",
+    "usState": "NY",
+    "raceName": "Governor of New York",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "185": {
+  "root": {
+   "node_id": "186",
+   "node_type": "contract",
+   "contract_id": "186",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the New York Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76790",
+    "stageId": "118993",
+    "usState": "NY",
+    "raceName": "Governor of New York",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "186": {
+  "root": {
+   "node_id": "187",
+   "node_type": "contract",
+   "contract_id": "187",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the Oklahoma Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76810",
+    "stageId": "119013",
+    "usState": "OK",
+    "raceName": "Governor of Oklahoma",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "374": {
+  "root": {
+   "node_id": "375",
+   "node_type": "contract",
+   "contract_id": "375",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the Oklahoma Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76810",
+    "stageId": "119013",
+    "usState": "OK",
+    "raceName": "Governor of Oklahoma",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "187": {
+  "root": {
+   "node_id": "188",
+   "node_type": "contract",
+   "contract_id": "188",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the Oregon Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76819",
+    "stageId": "119022",
+    "usState": "OR",
+    "raceName": "Governor of Oregon",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "188": {
+  "root": {
+   "node_id": "189",
+   "node_type": "contract",
+   "contract_id": "189",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the Oregon Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76819",
+    "stageId": "119022",
+    "usState": "OR",
+    "raceName": "Governor of Oregon",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "189": {
+  "root": {
+   "node_id": "190",
+   "node_type": "contract",
+   "contract_id": "190",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the Pennsylvania Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76821",
+    "stageId": "119024",
+    "usState": "PA",
+    "raceName": "Governor of Pennsylvania",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "190": {
+  "root": {
+   "node_id": "191",
+   "node_type": "contract",
+   "contract_id": "191",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the Pennsylvania Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76821",
+    "stageId": "119024",
+    "usState": "PA",
+    "raceName": "Governor of Pennsylvania",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "384": {
+  "root": {
+   "node_id": "385",
+   "node_type": "contract",
+   "contract_id": "385",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the Rhode Island Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76823",
+    "stageId": "119026",
+    "usState": "RI",
+    "raceName": "Governor of Rhode Island",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "191": {
+  "root": {
+   "node_id": "192",
+   "node_type": "contract",
+   "contract_id": "192",
+   "contract_type": "Election Outcome",
+   "title": "Will the Independent Party win the Rhode Island Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76823",
+    "stageId": "119026",
+    "usState": "RI",
+    "raceName": "Governor of Rhode Island",
+    "raceStage": "General",
+    "winnerName": "Independent",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "385": {
+  "root": {
+   "node_id": "386",
+   "node_type": "contract",
+   "contract_id": "386",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the Rhode Island Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76823",
+    "stageId": "119026",
+    "usState": "RI",
+    "raceName": "Governor of Rhode Island",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "192": {
+  "root": {
+   "node_id": "193",
+   "node_type": "contract",
+   "contract_id": "193",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the South Carolina Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76828",
+    "stageId": "119031",
+    "usState": "SC",
+    "raceName": "Governor of South Carolina",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "193": {
+  "root": {
+   "node_id": "194",
+   "node_type": "contract",
+   "contract_id": "194",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the South Carolina Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76828",
+    "stageId": "119031",
+    "usState": "SC",
+    "raceName": "Governor of South Carolina",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "194": {
+  "root": {
+   "node_id": "195",
+   "node_type": "contract",
+   "contract_id": "195",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the South Dakota Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76836",
+    "stageId": "119039",
+    "usState": "SD",
+    "raceName": "Governor of South Dakota",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "309": {
+  "root": {
+   "node_id": "310",
+   "node_type": "contract",
+   "contract_id": "310",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the South Dakota Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76836",
+    "stageId": "119039",
+    "usState": "SD",
+    "raceName": "Governor of South Dakota",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "310": {
+  "root": {
+   "node_id": "311",
+   "node_type": "contract",
+   "contract_id": "311",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the Tennessee Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76844",
+    "stageId": "119047",
+    "usState": "TN",
+    "raceName": "Governor of Tennessee",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "311": {
+  "root": {
+   "node_id": "312",
+   "node_type": "contract",
+   "contract_id": "312",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the Tennessee Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76844",
+    "stageId": "119047",
+    "usState": "TN",
+    "raceName": "Governor of Tennessee",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "195": {
+  "root": {
+   "node_id": "196",
+   "node_type": "contract",
+   "contract_id": "196",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the Texas Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76845",
+    "stageId": "119048",
+    "usState": "TX",
+    "raceName": "Governor of Texas",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "196": {
+  "root": {
+   "node_id": "197",
+   "node_type": "contract",
+   "contract_id": "197",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the Texas Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76845",
+    "stageId": "119048",
+    "usState": "TX",
+    "raceName": "Governor of Texas",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "312": {
+  "root": {
+   "node_id": "313",
+   "node_type": "contract",
+   "contract_id": "313",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the Vermont Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76866",
+    "stageId": "119069",
+    "usState": "VT",
+    "raceName": "Governor of Vermont",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "313": {
+  "root": {
+   "node_id": "314",
+   "node_type": "contract",
+   "contract_id": "314",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the Vermont Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76866",
+    "stageId": "119069",
+    "usState": "VT",
+    "raceName": "Governor of Vermont",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "314": {
+  "root": {
+   "node_id": "315",
+   "node_type": "contract",
+   "contract_id": "315",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the Wisconsin Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76872",
+    "stageId": "119075",
+    "usState": "WI",
+    "raceName": "Governor of Wisconsin",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "315": {
+  "root": {
+   "node_id": "316",
+   "node_type": "contract",
+   "contract_id": "316",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the Wisconsin Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76872",
+    "stageId": "119075",
+    "usState": "WI",
+    "raceName": "Governor of Wisconsin",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "316": {
+  "root": {
+   "node_id": "317",
+   "node_type": "contract",
+   "contract_id": "317",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the Wyoming Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76877",
+    "stageId": "119080",
+    "usState": "WY",
+    "raceName": "Governor of Wyoming",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "317": {
+  "root": {
+   "node_id": "318",
+   "node_type": "contract",
+   "contract_id": "318",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the Wyoming Governor?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "76877",
+    "stageId": "119080",
+    "usState": "WY",
+    "raceName": "Governor of Wyoming",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "State",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "318": {
+  "root": {
+   "node_id": "319",
+   "node_type": "contract",
+   "contract_id": "319",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the AL-02 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64242",
+    "stageId": "99551",
+    "usState": "AL",
+    "raceName": "U.S. House Alabama District 2",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "319": {
+  "root": {
+   "node_id": "320",
+   "node_type": "contract",
+   "contract_id": "320",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the AL-02 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64242",
+    "stageId": "99551",
+    "usState": "AL",
+    "raceName": "U.S. House Alabama District 2",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "197": {
+  "root": {
+   "node_id": "198",
+   "node_type": "contract",
+   "contract_id": "198",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the AZ-01 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64250",
+    "stageId": "99559",
+    "usState": "AZ",
+    "raceName": "U.S. House Arizona District 1",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "198": {
+  "root": {
+   "node_id": "199",
+   "node_type": "contract",
+   "contract_id": "199",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the AZ-01 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64250",
+    "stageId": "99559",
+    "usState": "AZ",
+    "raceName": "U.S. House Arizona District 1",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "199": {
+  "root": {
+   "node_id": "200",
+   "node_type": "contract",
+   "contract_id": "200",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the AZ-06 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64255",
+    "stageId": "99564",
+    "usState": "AZ",
+    "raceName": "U.S. House Arizona District 6",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "200": {
+  "root": {
+   "node_id": "201",
+   "node_type": "contract",
+   "contract_id": "201",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the AZ-06 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64255",
+    "stageId": "99564",
+    "usState": "AZ",
+    "raceName": "U.S. House Arizona District 6",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "201": {
+  "root": {
+   "node_id": "202",
+   "node_type": "contract",
+   "contract_id": "202",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the CA-22 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64283",
+    "stageId": "99592",
+    "usState": "CA",
+    "raceName": "U.S. House California District 22",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "202": {
+  "root": {
+   "node_id": "203",
+   "node_type": "contract",
+   "contract_id": "203",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the CA-22 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64283",
+    "stageId": "99592",
+    "usState": "CA",
+    "raceName": "U.S. House California District 22",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "203": {
+  "root": {
+   "node_id": "204",
+   "node_type": "contract",
+   "contract_id": "204",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the CA-48 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64309",
+    "stageId": "99618",
+    "usState": "CA",
+    "raceName": "U.S. House California District 48",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "204": {
+  "root": {
+   "node_id": "205",
+   "node_type": "contract",
+   "contract_id": "205",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the CA-48 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64309",
+    "stageId": "99618",
+    "usState": "CA",
+    "raceName": "U.S. House California District 48",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "205": {
+  "root": {
+   "node_id": "206",
+   "node_type": "contract",
+   "contract_id": "206",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the CO-03 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64317",
+    "stageId": "99626",
+    "usState": "CO",
+    "raceName": "U.S. House Colorado District 3",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "206": {
+  "root": {
+   "node_id": "207",
+   "node_type": "contract",
+   "contract_id": "207",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the CO-03 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64317",
+    "stageId": "99626",
+    "usState": "CO",
+    "raceName": "U.S. House Colorado District 3",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "207": {
+  "root": {
+   "node_id": "208",
+   "node_type": "contract",
+   "contract_id": "208",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the CO-04 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64318",
+    "stageId": "99627",
+    "usState": "CO",
+    "raceName": "U.S. House Colorado District 4",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "208": {
+  "root": {
+   "node_id": "209",
+   "node_type": "contract",
+   "contract_id": "209",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the CO-04 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64318",
+    "stageId": "99627",
+    "usState": "CO",
+    "raceName": "U.S. House Colorado District 4",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "209": {
+  "root": {
+   "node_id": "210",
+   "node_type": "contract",
+   "contract_id": "210",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the CO-08 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "70608",
+    "stageId": "106261",
+    "usState": "CO",
+    "raceName": "U.S. House Colorado District 8",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "210": {
+  "root": {
+   "node_id": "211",
+   "node_type": "contract",
+   "contract_id": "211",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the CO-08 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "70608",
+    "stageId": "106261",
+    "usState": "CO",
+    "raceName": "U.S. House Colorado District 8",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "320": {
+  "root": {
+   "node_id": "321",
+   "node_type": "contract",
+   "contract_id": "321",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the FL-07 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64334",
+    "stageId": "99643",
+    "usState": "FL",
+    "raceName": "U.S. House Florida District 7",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "321": {
+  "root": {
+   "node_id": "322",
+   "node_type": "contract",
+   "contract_id": "322",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the FL-07 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64334",
+    "stageId": "99643",
+    "usState": "FL",
+    "raceName": "U.S. House Florida District 7",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "211": {
+  "root": {
+   "node_id": "212",
+   "node_type": "contract",
+   "contract_id": "212",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the FL-09 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64336",
+    "stageId": "99645",
+    "usState": "FL",
+    "raceName": "U.S. House Florida District 9",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "322": {
+  "root": {
+   "node_id": "323",
+   "node_type": "contract",
+   "contract_id": "323",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the FL-09 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64336",
+    "stageId": "99645",
+    "usState": "FL",
+    "raceName": "U.S. House Florida District 9",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "323": {
+  "root": {
+   "node_id": "324",
+   "node_type": "contract",
+   "contract_id": "324",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the FL-13 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64340",
+    "stageId": "99649",
+    "usState": "FL",
+    "raceName": "U.S. House Florida District 13",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "212": {
+  "root": {
+   "node_id": "213",
+   "node_type": "contract",
+   "contract_id": "213",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the FL-13 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64340",
+    "stageId": "99649",
+    "usState": "FL",
+    "raceName": "U.S. House Florida District 13",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "324": {
+  "root": {
+   "node_id": "325",
+   "node_type": "contract",
+   "contract_id": "325",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the FL-16 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64343",
+    "stageId": "99652",
+    "usState": "FL",
+    "raceName": "U.S. House Florida District 16",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "325": {
+  "root": {
+   "node_id": "326",
+   "node_type": "contract",
+   "contract_id": "326",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the FL-16 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64343",
+    "stageId": "99652",
+    "usState": "FL",
+    "raceName": "U.S. House Florida District 16",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "326": {
+  "root": {
+   "node_id": "327",
+   "node_type": "contract",
+   "contract_id": "327",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the FL-20 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64347",
+    "stageId": "99656",
+    "usState": "FL",
+    "raceName": "U.S. House Florida District 20",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "327": {
+  "root": {
+   "node_id": "328",
+   "node_type": "contract",
+   "contract_id": "328",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the FL-20 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64347",
+    "stageId": "99656",
+    "usState": "FL",
+    "raceName": "U.S. House Florida District 20",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "328": {
+  "root": {
+   "node_id": "329",
+   "node_type": "contract",
+   "contract_id": "329",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the FL-22 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64349",
+    "stageId": "99658",
+    "usState": "FL",
+    "raceName": "U.S. House Florida District 22",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "329": {
+  "root": {
+   "node_id": "330",
+   "node_type": "contract",
+   "contract_id": "330",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the FL-22 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64349",
+    "stageId": "99658",
+    "usState": "FL",
+    "raceName": "U.S. House Florida District 22",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "213": {
+  "root": {
+   "node_id": "214",
+   "node_type": "contract",
+   "contract_id": "214",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the IA-01 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64401",
+    "stageId": "99710",
+    "usState": "IA",
+    "raceName": "U.S. House Iowa District 1",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "214": {
+  "root": {
+   "node_id": "215",
+   "node_type": "contract",
+   "contract_id": "215",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the IA-01 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64401",
+    "stageId": "99710",
+    "usState": "IA",
+    "raceName": "U.S. House Iowa District 1",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "215": {
+  "root": {
+   "node_id": "216",
+   "node_type": "contract",
+   "contract_id": "216",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the IA-02 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64402",
+    "stageId": "99711",
+    "usState": "IA",
+    "raceName": "U.S. House Iowa District 2",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "216": {
+  "root": {
+   "node_id": "217",
+   "node_type": "contract",
+   "contract_id": "217",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the IA-02 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64402",
+    "stageId": "99711",
+    "usState": "IA",
+    "raceName": "U.S. House Iowa District 2",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "217": {
+  "root": {
+   "node_id": "218",
+   "node_type": "contract",
+   "contract_id": "218",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the IA-03 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64403",
+    "stageId": "99712",
+    "usState": "IA",
+    "raceName": "U.S. House Iowa District 3",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "218": {
+  "root": {
+   "node_id": "219",
+   "node_type": "contract",
+   "contract_id": "219",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the IA-03 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64403",
+    "stageId": "99712",
+    "usState": "IA",
+    "raceName": "U.S. House Iowa District 3",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "219": {
+  "root": {
+   "node_id": "220",
+   "node_type": "contract",
+   "contract_id": "220",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the KY-04 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64412",
+    "stageId": "99721",
+    "usState": "KY",
+    "raceName": "U.S. House Kentucky District 4",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "220": {
+  "root": {
+   "node_id": "221",
+   "node_type": "contract",
+   "contract_id": "221",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the KY-04 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64412",
+    "stageId": "99721",
+    "usState": "KY",
+    "raceName": "U.S. House Kentucky District 4",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "221": {
+  "root": {
+   "node_id": "222",
+   "node_type": "contract",
+   "contract_id": "222",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the ME-02 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64422",
+    "stageId": "99731",
+    "usState": "ME",
+    "raceName": "U.S. House Maine District 2",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "222": {
+  "root": {
+   "node_id": "223",
+   "node_type": "contract",
+   "contract_id": "223",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the ME-02 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64422",
+    "stageId": "99731",
+    "usState": "ME",
+    "raceName": "U.S. House Maine District 2",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "330": {
+  "root": {
+   "node_id": "331",
+   "node_type": "contract",
+   "contract_id": "331",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the MI-07 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64446",
+    "stageId": "99755",
+    "usState": "MI",
+    "raceName": "U.S. House Michigan District 7",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "331": {
+  "root": {
+   "node_id": "332",
+   "node_type": "contract",
+   "contract_id": "332",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the MI-07 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64446",
+    "stageId": "99755",
+    "usState": "MI",
+    "raceName": "U.S. House Michigan District 7",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "332": {
+  "root": {
+   "node_id": "333",
+   "node_type": "contract",
+   "contract_id": "333",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the MI-10 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64449",
+    "stageId": "99758",
+    "usState": "MI",
+    "raceName": "U.S. House Michigan District 10",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "333": {
+  "root": {
+   "node_id": "334",
+   "node_type": "contract",
+   "contract_id": "334",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the MI-10 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64449",
+    "stageId": "99758",
+    "usState": "MI",
+    "raceName": "U.S. House Michigan District 10",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "334": {
+  "root": {
+   "node_id": "335",
+   "node_type": "contract",
+   "contract_id": "335",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the MN-01 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64454",
+    "stageId": "99763",
+    "usState": "MN",
+    "raceName": "U.S. House Minnesota District 1",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "335": {
+  "root": {
+   "node_id": "336",
+   "node_type": "contract",
+   "contract_id": "336",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the MN-01 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64454",
+    "stageId": "99763",
+    "usState": "MN",
+    "raceName": "U.S. House Minnesota District 1",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "336": {
+  "root": {
+   "node_id": "337",
+   "node_type": "contract",
+   "contract_id": "337",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the MN-02 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64455",
+    "stageId": "99764",
+    "usState": "MN",
+    "raceName": "U.S. House Minnesota District 2",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "337": {
+  "root": {
+   "node_id": "338",
+   "node_type": "contract",
+   "contract_id": "338",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the MN-02 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64455",
+    "stageId": "99764",
+    "usState": "MN",
+    "raceName": "U.S. House Minnesota District 2",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "338": {
+  "root": {
+   "node_id": "339",
+   "node_type": "contract",
+   "contract_id": "339",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the MN-05 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64458",
+    "stageId": "99767",
+    "usState": "MN",
+    "raceName": "U.S. House Minnesota District 5",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "339": {
+  "root": {
+   "node_id": "340",
+   "node_type": "contract",
+   "contract_id": "340",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the MN-05 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64458",
+    "stageId": "99767",
+    "usState": "MN",
+    "raceName": "U.S. House Minnesota District 5",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "223": {
+  "root": {
+   "node_id": "224",
+   "node_type": "contract",
+   "contract_id": "224",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the MT-01 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "70581",
+    "stageId": "106227",
+    "usState": "MT",
+    "raceName": "U.S. House Montana District 1",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "224": {
+  "root": {
+   "node_id": "225",
+   "node_type": "contract",
+   "contract_id": "225",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the MT-01 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "70581",
+    "stageId": "106227",
+    "usState": "MT",
+    "raceName": "U.S. House Montana District 1",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "225": {
+  "root": {
+   "node_id": "226",
+   "node_type": "contract",
+   "contract_id": "226",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the NE-02 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64476",
+    "stageId": "99785",
+    "usState": "NE",
+    "raceName": "U.S. House Nebraska District 2",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "226": {
+  "root": {
+   "node_id": "227",
+   "node_type": "contract",
+   "contract_id": "227",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the NE-02 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64476",
+    "stageId": "99785",
+    "usState": "NE",
+    "raceName": "U.S. House Nebraska District 2",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "375": {
+  "root": {
+   "node_id": "376",
+   "node_type": "contract",
+   "contract_id": "376",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the NH-01 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64482",
+    "stageId": "99791",
+    "usState": "NH",
+    "raceName": "U.S. House New Hampshire District 1",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "376": {
+  "root": {
+   "node_id": "377",
+   "node_type": "contract",
+   "contract_id": "377",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the NH-01 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64482",
+    "stageId": "99791",
+    "usState": "NH",
+    "raceName": "U.S. House New Hampshire District 1",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "227": {
+  "root": {
+   "node_id": "228",
+   "node_type": "contract",
+   "contract_id": "228",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the NJ-07 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64490",
+    "stageId": "99799",
+    "usState": "NJ",
+    "raceName": "U.S. House New Jersey District 7",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "228": {
+  "root": {
+   "node_id": "229",
+   "node_type": "contract",
+   "contract_id": "229",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the NJ-07 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64490",
+    "stageId": "99799",
+    "usState": "NJ",
+    "raceName": "U.S. House New Jersey District 7",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "229": {
+  "root": {
+   "node_id": "230",
+   "node_type": "contract",
+   "contract_id": "230",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the NY-13 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64511",
+    "stageId": "99820",
+    "usState": "NY",
+    "raceName": "U.S. House New York District 13",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "230": {
+  "root": {
+   "node_id": "231",
+   "node_type": "contract",
+   "contract_id": "231",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the NY-13 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64511",
+    "stageId": "99820",
+    "usState": "NY",
+    "raceName": "U.S. House New York District 13",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "231": {
+  "root": {
+   "node_id": "232",
+   "node_type": "contract",
+   "contract_id": "232",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the NY-17 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64515",
+    "stageId": "99824",
+    "usState": "NY",
+    "raceName": "U.S. House New York District 17",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "232": {
+  "root": {
+   "node_id": "233",
+   "node_type": "contract",
+   "contract_id": "233",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the NY-17 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64515",
+    "stageId": "99824",
+    "usState": "NY",
+    "raceName": "U.S. House New York District 17",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "233": {
+  "root": {
+   "node_id": "234",
+   "node_type": "contract",
+   "contract_id": "234",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the PA-01 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64568",
+    "stageId": "99876",
+    "usState": "PA",
+    "raceName": "U.S. House Pennsylvania District 1",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "234": {
+  "root": {
+   "node_id": "235",
+   "node_type": "contract",
+   "contract_id": "235",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the PA-01 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64568",
+    "stageId": "99876",
+    "usState": "PA",
+    "raceName": "U.S. House Pennsylvania District 1",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "235": {
+  "root": {
+   "node_id": "236",
+   "node_type": "contract",
+   "contract_id": "236",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the PA-07 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64574",
+    "stageId": "99882",
+    "usState": "PA",
+    "raceName": "U.S. House Pennsylvania District 7",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "236": {
+  "root": {
+   "node_id": "237",
+   "node_type": "contract",
+   "contract_id": "237",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the PA-07 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64574",
+    "stageId": "99882",
+    "usState": "PA",
+    "raceName": "U.S. House Pennsylvania District 7",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "237": {
+  "root": {
+   "node_id": "238",
+   "node_type": "contract",
+   "contract_id": "238",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the PA-08 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64575",
+    "stageId": "99883",
+    "usState": "PA",
+    "raceName": "U.S. House Pennsylvania District 8",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "238": {
+  "root": {
+   "node_id": "239",
+   "node_type": "contract",
+   "contract_id": "239",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the PA-08 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64575",
+    "stageId": "99883",
+    "usState": "PA",
+    "raceName": "U.S. House Pennsylvania District 8",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "239": {
+  "root": {
+   "node_id": "240",
+   "node_type": "contract",
+   "contract_id": "240",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the PA-10 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64577",
+    "stageId": "99885",
+    "usState": "PA",
+    "raceName": "U.S. House Pennsylvania District 10",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "240": {
+  "root": {
+   "node_id": "241",
+   "node_type": "contract",
+   "contract_id": "241",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the PA-10 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64577",
+    "stageId": "99885",
+    "usState": "PA",
+    "raceName": "U.S. House Pennsylvania District 10",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "241": {
+  "root": {
+   "node_id": "242",
+   "node_type": "contract",
+   "contract_id": "242",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the SC-01 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64588",
+    "stageId": "99896",
+    "usState": "SC",
+    "raceName": "U.S. House South Carolina District 1",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "242": {
+  "root": {
+   "node_id": "243",
+   "node_type": "contract",
+   "contract_id": "243",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the SC-01 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64588",
+    "stageId": "99896",
+    "usState": "SC",
+    "raceName": "U.S. House South Carolina District 1",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "340": {
+  "root": {
+   "node_id": "341",
+   "node_type": "contract",
+   "contract_id": "341",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the TN-05 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64600",
+    "stageId": "99908",
+    "usState": "TN",
+    "raceName": "U.S. House Tennessee District 5",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "341": {
+  "root": {
+   "node_id": "342",
+   "node_type": "contract",
+   "contract_id": "342",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the TN-05 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64600",
+    "stageId": "99908",
+    "usState": "TN",
+    "raceName": "U.S. House Tennessee District 5",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "243": {
+  "root": {
+   "node_id": "244",
+   "node_type": "contract",
+   "contract_id": "244",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the TX-15 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64619",
+    "stageId": "99927",
+    "usState": "TX",
+    "raceName": "U.S. House Texas District 15",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "244": {
+  "root": {
+   "node_id": "245",
+   "node_type": "contract",
+   "contract_id": "245",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the TX-15 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64619",
+    "stageId": "99927",
+    "usState": "TX",
+    "raceName": "U.S. House Texas District 15",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "245": {
+  "root": {
+   "node_id": "246",
+   "node_type": "contract",
+   "contract_id": "246",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the TX-23 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64627",
+    "stageId": "99935",
+    "usState": "TX",
+    "raceName": "U.S. House Texas District 23",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "246": {
+  "root": {
+   "node_id": "247",
+   "node_type": "contract",
+   "contract_id": "247",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the TX-23 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64627",
+    "stageId": "99935",
+    "usState": "TX",
+    "raceName": "U.S. House Texas District 23",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "247": {
+  "root": {
+   "node_id": "248",
+   "node_type": "contract",
+   "contract_id": "248",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the TX-28 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64632",
+    "stageId": "99940",
+    "usState": "TX",
+    "raceName": "U.S. House Texas District 28",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "248": {
+  "root": {
+   "node_id": "249",
+   "node_type": "contract",
+   "contract_id": "249",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the TX-28 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64632",
+    "stageId": "99940",
+    "usState": "TX",
+    "raceName": "U.S. House Texas District 28",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "342": {
+  "root": {
+   "node_id": "343",
+   "node_type": "contract",
+   "contract_id": "343",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the VA-01 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64647",
+    "stageId": "99955",
+    "usState": "VA",
+    "raceName": "U.S. House Virginia District 1",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "249": {
+  "root": {
+   "node_id": "250",
+   "node_type": "contract",
+   "contract_id": "250",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the VA-01 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64647",
+    "stageId": "99955",
+    "usState": "VA",
+    "raceName": "U.S. House Virginia District 1",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "343": {
+  "root": {
+   "node_id": "344",
+   "node_type": "contract",
+   "contract_id": "344",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the VA-02 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64648",
+    "stageId": "99956",
+    "usState": "VA",
+    "raceName": "U.S. House Virginia District 2",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "250": {
+  "root": {
+   "node_id": "251",
+   "node_type": "contract",
+   "contract_id": "251",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the VA-02 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64648",
+    "stageId": "99956",
+    "usState": "VA",
+    "raceName": "U.S. House Virginia District 2",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "344": {
+  "root": {
+   "node_id": "345",
+   "node_type": "contract",
+   "contract_id": "345",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the VA-05 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64651",
+    "stageId": "99959",
+    "usState": "VA",
+    "raceName": "U.S. House Virginia District 5",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "345": {
+  "root": {
+   "node_id": "346",
+   "node_type": "contract",
+   "contract_id": "346",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the VA-05 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64651",
+    "stageId": "99959",
+    "usState": "VA",
+    "raceName": "U.S. House Virginia District 5",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "251": {
+  "root": {
+   "node_id": "252",
+   "node_type": "contract",
+   "contract_id": "252",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the VA-07 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64653",
+    "stageId": "99961",
+    "usState": "VA",
+    "raceName": "U.S. House Virginia District 7",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "346": {
+  "root": {
+   "node_id": "347",
+   "node_type": "contract",
+   "contract_id": "347",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the VA-07 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64653",
+    "stageId": "99961",
+    "usState": "VA",
+    "raceName": "U.S. House Virginia District 7",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "347": {
+  "root": {
+   "node_id": "348",
+   "node_type": "contract",
+   "contract_id": "348",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the WA-03 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64660",
+    "stageId": "99968",
+    "usState": "WA",
+    "raceName": "U.S. House Washington District 3",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "348": {
+  "root": {
+   "node_id": "349",
+   "node_type": "contract",
+   "contract_id": "349",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the WA-03 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64660",
+    "stageId": "99968",
+    "usState": "WA",
+    "raceName": "U.S. House Washington District 3",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "349": {
+  "root": {
+   "node_id": "350",
+   "node_type": "contract",
+   "contract_id": "350",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the WI-01 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64672",
+    "stageId": "99980",
+    "usState": "WI",
+    "raceName": "U.S. House Wisconsin District 1",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "350": {
+  "root": {
+   "node_id": "351",
+   "node_type": "contract",
+   "contract_id": "351",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the WI-01 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64672",
+    "stageId": "99980",
+    "usState": "WI",
+    "raceName": "U.S. House Wisconsin District 1",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "351": {
+  "root": {
+   "node_id": "352",
+   "node_type": "contract",
+   "contract_id": "352",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the WI-03 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64674",
+    "stageId": "99982",
+    "usState": "WI",
+    "raceName": "U.S. House Wisconsin District 3",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "352": {
+  "root": {
+   "node_id": "353",
+   "node_type": "contract",
+   "contract_id": "353",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the WI-03 House race?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "64674",
+    "stageId": "99982",
+    "usState": "WI",
+    "raceName": "U.S. House Wisconsin District 3",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "151": {
+  "root": {
+   "node_id": "152",
+   "node_type": "contract",
+   "contract_id": "152",
+   "contract_type": "Freeform",
+   "title": "Will the Democratic Party win the U.S. House?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "description": "Resolves YES if the Democratic Party wins majority control of the U.S. House of Representatives in the November 3, 2026 U.S. midterm elections, and NO otherwise. Control is determined by the party holding the majority of seats when the new Congress is seated; the market is settled manually once major news organizations have called control of the chamber.",
+    "contractType": "Freeform"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "152": {
+  "root": {
+   "node_id": "153",
+   "node_type": "contract",
+   "contract_id": "153",
+   "contract_type": "Freeform",
+   "title": "Will the Republican Party win the U.S. House?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "description": "Resolves YES if the Republican Party wins majority control of the U.S. House of Representatives in the November 3, 2026 U.S. midterm elections, and NO otherwise. Control is determined by the party holding the majority of seats when the new Congress is seated; the market is settled manually once major news organizations have called control of the chamber.",
+    "contractType": "Freeform"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "377": {
+  "root": {
+   "node_id": "378",
+   "node_type": "contract",
+   "contract_id": "378",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the Alaska Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62954",
+    "stageId": "98084",
+    "usState": "AK",
+    "raceName": "U.S. Senate Alaska",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "378": {
+  "root": {
+   "node_id": "379",
+   "node_type": "contract",
+   "contract_id": "379",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the Alaska Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62954",
+    "stageId": "98084",
+    "usState": "AK",
+    "raceName": "U.S. Senate Alaska",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "252": {
+  "root": {
+   "node_id": "253",
+   "node_type": "contract",
+   "contract_id": "253",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the Alabama Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62953",
+    "stageId": "98083",
+    "usState": "AL",
+    "raceName": "U.S. Senate Alabama",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "253": {
+  "root": {
+   "node_id": "254",
+   "node_type": "contract",
+   "contract_id": "254",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the Alabama Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62953",
+    "stageId": "98083",
+    "usState": "AL",
+    "raceName": "U.S. Senate Alabama",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "254": {
+  "root": {
+   "node_id": "255",
+   "node_type": "contract",
+   "contract_id": "255",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the Arkansas Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62955",
+    "stageId": "98085",
+    "usState": "AR",
+    "raceName": "U.S. Senate Arkansas",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "255": {
+  "root": {
+   "node_id": "256",
+   "node_type": "contract",
+   "contract_id": "256",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the Arkansas Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62955",
+    "stageId": "98085",
+    "usState": "AR",
+    "raceName": "U.S. Senate Arkansas",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "256": {
+  "root": {
+   "node_id": "257",
+   "node_type": "contract",
+   "contract_id": "257",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the Colorado Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62956",
+    "stageId": "98086",
+    "usState": "CO",
+    "raceName": "U.S. Senate Colorado",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "257": {
+  "root": {
+   "node_id": "258",
+   "node_type": "contract",
+   "contract_id": "258",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the Colorado Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62956",
+    "stageId": "98086",
+    "usState": "CO",
+    "raceName": "U.S. Senate Colorado",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "353": {
+  "root": {
+   "node_id": "354",
+   "node_type": "contract",
+   "contract_id": "354",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the Delaware Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62957",
+    "stageId": "98087",
+    "usState": "DE",
+    "raceName": "U.S. Senate Delaware",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "386": {
+  "root": {
+   "node_id": "387",
+   "node_type": "contract",
+   "contract_id": "387",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the Delaware Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62957",
+    "stageId": "98087",
+    "usState": "DE",
+    "raceName": "U.S. Senate Delaware",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "354": {
+  "root": {
+   "node_id": "355",
+   "node_type": "contract",
+   "contract_id": "355",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the Florida Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "201483",
+    "stageId": "299058",
+    "usState": "FL",
+    "raceName": "U.S. Senate Florida",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "355": {
+  "root": {
+   "node_id": "356",
+   "node_type": "contract",
+   "contract_id": "356",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the Florida Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "201483",
+    "stageId": "299058",
+    "usState": "FL",
+    "raceName": "U.S. Senate Florida",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "258": {
+  "root": {
+   "node_id": "259",
+   "node_type": "contract",
+   "contract_id": "259",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the Georgia Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62958",
+    "stageId": "98088",
+    "usState": "GA",
+    "raceName": "U.S. Senate Georgia",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "259": {
+  "root": {
+   "node_id": "260",
+   "node_type": "contract",
+   "contract_id": "260",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the Georgia Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62958",
+    "stageId": "98088",
+    "usState": "GA",
+    "raceName": "U.S. Senate Georgia",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "260": {
+  "root": {
+   "node_id": "261",
+   "node_type": "contract",
+   "contract_id": "261",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the Iowa Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62961",
+    "stageId": "98091",
+    "usState": "IA",
+    "raceName": "U.S. Senate Iowa",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "261": {
+  "root": {
+   "node_id": "262",
+   "node_type": "contract",
+   "contract_id": "262",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the Iowa Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62961",
+    "stageId": "98091",
+    "usState": "IA",
+    "raceName": "U.S. Senate Iowa",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "262": {
+  "root": {
+   "node_id": "263",
+   "node_type": "contract",
+   "contract_id": "263",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the Idaho Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62959",
+    "stageId": "98089",
+    "usState": "ID",
+    "raceName": "U.S. Senate Idaho",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "263": {
+  "root": {
+   "node_id": "264",
+   "node_type": "contract",
+   "contract_id": "264",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the Idaho Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62959",
+    "stageId": "98089",
+    "usState": "ID",
+    "raceName": "U.S. Senate Idaho",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "264": {
+  "root": {
+   "node_id": "265",
+   "node_type": "contract",
+   "contract_id": "265",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the Illinois Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62960",
+    "stageId": "98090",
+    "usState": "IL",
+    "raceName": "U.S. Senate Illinois",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "265": {
+  "root": {
+   "node_id": "266",
+   "node_type": "contract",
+   "contract_id": "266",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the Illinois Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62960",
+    "stageId": "98090",
+    "usState": "IL",
+    "raceName": "U.S. Senate Illinois",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "356": {
+  "root": {
+   "node_id": "357",
+   "node_type": "contract",
+   "contract_id": "357",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the Kansas Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62962",
+    "stageId": "98092",
+    "usState": "KS",
+    "raceName": "U.S. Senate Kansas",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "357": {
+  "root": {
+   "node_id": "358",
+   "node_type": "contract",
+   "contract_id": "358",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the Kansas Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62962",
+    "stageId": "98092",
+    "usState": "KS",
+    "raceName": "U.S. Senate Kansas",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "266": {
+  "root": {
+   "node_id": "267",
+   "node_type": "contract",
+   "contract_id": "267",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the Kentucky Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62963",
+    "stageId": "98093",
+    "usState": "KY",
+    "raceName": "U.S. Senate Kentucky",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "267": {
+  "root": {
+   "node_id": "268",
+   "node_type": "contract",
+   "contract_id": "268",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the Kentucky Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62963",
+    "stageId": "98093",
+    "usState": "KY",
+    "raceName": "U.S. Senate Kentucky",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "268": {
+  "root": {
+   "node_id": "269",
+   "node_type": "contract",
+   "contract_id": "269",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the Louisiana Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62964",
+    "stageId": "98094",
+    "usState": "LA",
+    "raceName": "U.S. Senate Louisiana",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "269": {
+  "root": {
+   "node_id": "270",
+   "node_type": "contract",
+   "contract_id": "270",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the Louisiana Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62964",
+    "stageId": "98094",
+    "usState": "LA",
+    "raceName": "U.S. Senate Louisiana",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "379": {
+  "root": {
+   "node_id": "380",
+   "node_type": "contract",
+   "contract_id": "380",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the Massachusetts Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62966",
+    "stageId": "98096",
+    "usState": "MA",
+    "raceName": "U.S. Senate Massachusetts",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "380": {
+  "root": {
+   "node_id": "381",
+   "node_type": "contract",
+   "contract_id": "381",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the Massachusetts Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62966",
+    "stageId": "98096",
+    "usState": "MA",
+    "raceName": "U.S. Senate Massachusetts",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "270": {
+  "root": {
+   "node_id": "271",
+   "node_type": "contract",
+   "contract_id": "271",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the Maine Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62965",
+    "stageId": "98095",
+    "usState": "ME",
+    "raceName": "U.S. Senate Maine",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "271": {
+  "root": {
+   "node_id": "272",
+   "node_type": "contract",
+   "contract_id": "272",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the Maine Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62965",
+    "stageId": "98095",
+    "usState": "ME",
+    "raceName": "U.S. Senate Maine",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "358": {
+  "root": {
+   "node_id": "359",
+   "node_type": "contract",
+   "contract_id": "359",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the Michigan Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62967",
+    "stageId": "98097",
+    "usState": "MI",
+    "raceName": "U.S. Senate Michigan",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "359": {
+  "root": {
+   "node_id": "360",
+   "node_type": "contract",
+   "contract_id": "360",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the Michigan Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62967",
+    "stageId": "98097",
+    "usState": "MI",
+    "raceName": "U.S. Senate Michigan",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "360": {
+  "root": {
+   "node_id": "361",
+   "node_type": "contract",
+   "contract_id": "361",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the Minnesota Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62968",
+    "stageId": "98098",
+    "usState": "MN",
+    "raceName": "U.S. Senate Minnesota",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "361": {
+  "root": {
+   "node_id": "362",
+   "node_type": "contract",
+   "contract_id": "362",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the Minnesota Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62968",
+    "stageId": "98098",
+    "usState": "MN",
+    "raceName": "U.S. Senate Minnesota",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "272": {
+  "root": {
+   "node_id": "273",
+   "node_type": "contract",
+   "contract_id": "273",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the Mississippi Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62969",
+    "stageId": "98099",
+    "usState": "MS",
+    "raceName": "U.S. Senate Mississippi",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "273": {
+  "root": {
+   "node_id": "274",
+   "node_type": "contract",
+   "contract_id": "274",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the Mississippi Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62969",
+    "stageId": "98099",
+    "usState": "MS",
+    "raceName": "U.S. Senate Mississippi",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "274": {
+  "root": {
+   "node_id": "275",
+   "node_type": "contract",
+   "contract_id": "275",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the Montana Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62970",
+    "stageId": "98100",
+    "usState": "MT",
+    "raceName": "U.S. Senate Montana",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "276": {
+  "root": {
+   "node_id": "277",
+   "node_type": "contract",
+   "contract_id": "277",
+   "contract_type": "Election Outcome",
+   "title": "Will the Independent Party win the Montana Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62970",
+    "stageId": "98100",
+    "usState": "MT",
+    "raceName": "U.S. Senate Montana",
+    "raceStage": "General",
+    "winnerName": "Independent",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "275": {
+  "root": {
+   "node_id": "276",
+   "node_type": "contract",
+   "contract_id": "276",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the Montana Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62970",
+    "stageId": "98100",
+    "usState": "MT",
+    "raceName": "U.S. Senate Montana",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "277": {
+  "root": {
+   "node_id": "278",
+   "node_type": "contract",
+   "contract_id": "278",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the North Carolina Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62975",
+    "stageId": "98105",
+    "usState": "NC",
+    "raceName": "U.S. Senate North Carolina",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "278": {
+  "root": {
+   "node_id": "279",
+   "node_type": "contract",
+   "contract_id": "279",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the North Carolina Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62975",
+    "stageId": "98105",
+    "usState": "NC",
+    "raceName": "U.S. Senate North Carolina",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "279": {
+  "root": {
+   "node_id": "280",
+   "node_type": "contract",
+   "contract_id": "280",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the Nebraska Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62971",
+    "stageId": "98101",
+    "usState": "NE",
+    "raceName": "U.S. Senate Nebraska",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "280": {
+  "root": {
+   "node_id": "281",
+   "node_type": "contract",
+   "contract_id": "281",
+   "contract_type": "Election Outcome",
+   "title": "Will the Independent Party win the Nebraska Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62971",
+    "stageId": "98101",
+    "usState": "NE",
+    "raceName": "U.S. Senate Nebraska",
+    "raceStage": "General",
+    "winnerName": "Nonpartisan",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "281": {
+  "root": {
+   "node_id": "282",
+   "node_type": "contract",
+   "contract_id": "282",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the Nebraska Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62971",
+    "stageId": "98101",
+    "usState": "NE",
+    "raceName": "U.S. Senate Nebraska",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "381": {
+  "root": {
+   "node_id": "382",
+   "node_type": "contract",
+   "contract_id": "382",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the New Hampshire Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62972",
+    "stageId": "98102",
+    "usState": "NH",
+    "raceName": "U.S. Senate New Hampshire",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "382": {
+  "root": {
+   "node_id": "383",
+   "node_type": "contract",
+   "contract_id": "383",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the New Hampshire Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62972",
+    "stageId": "98102",
+    "usState": "NH",
+    "raceName": "U.S. Senate New Hampshire",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "282": {
+  "root": {
+   "node_id": "283",
+   "node_type": "contract",
+   "contract_id": "283",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the New Jersey Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62973",
+    "stageId": "98103",
+    "usState": "NJ",
+    "raceName": "U.S. Senate New Jersey",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "283": {
+  "root": {
+   "node_id": "284",
+   "node_type": "contract",
+   "contract_id": "284",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the New Jersey Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62973",
+    "stageId": "98103",
+    "usState": "NJ",
+    "raceName": "U.S. Senate New Jersey",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "284": {
+  "root": {
+   "node_id": "285",
+   "node_type": "contract",
+   "contract_id": "285",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the New Mexico Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62974",
+    "stageId": "98104",
+    "usState": "NM",
+    "raceName": "U.S. Senate New Mexico",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "285": {
+  "root": {
+   "node_id": "286",
+   "node_type": "contract",
+   "contract_id": "286",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the New Mexico Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62974",
+    "stageId": "98104",
+    "usState": "NM",
+    "raceName": "U.S. Senate New Mexico",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "383": {
+  "root": {
+   "node_id": "384",
+   "node_type": "contract",
+   "contract_id": "384",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the Oklahoma Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62976",
+    "stageId": "98106",
+    "usState": "OK",
+    "raceName": "U.S. Senate Oklahoma",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "286": {
+  "root": {
+   "node_id": "287",
+   "node_type": "contract",
+   "contract_id": "287",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the Oklahoma Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62976",
+    "stageId": "98106",
+    "usState": "OK",
+    "raceName": "U.S. Senate Oklahoma",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "287": {
+  "root": {
+   "node_id": "288",
+   "node_type": "contract",
+   "contract_id": "288",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the Oregon Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62977",
+    "stageId": "98107",
+    "usState": "OR",
+    "raceName": "U.S. Senate Oregon",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "288": {
+  "root": {
+   "node_id": "289",
+   "node_type": "contract",
+   "contract_id": "289",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the Oregon Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62977",
+    "stageId": "98107",
+    "usState": "OR",
+    "raceName": "U.S. Senate Oregon",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "387": {
+  "root": {
+   "node_id": "388",
+   "node_type": "contract",
+   "contract_id": "388",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the Rhode Island Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62978",
+    "stageId": "98108",
+    "usState": "RI",
+    "raceName": "U.S. Senate Rhode Island",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "388": {
+  "root": {
+   "node_id": "389",
+   "node_type": "contract",
+   "contract_id": "389",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the Rhode Island Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62978",
+    "stageId": "98108",
+    "usState": "RI",
+    "raceName": "U.S. Senate Rhode Island",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "289": {
+  "root": {
+   "node_id": "290",
+   "node_type": "contract",
+   "contract_id": "290",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the South Carolina Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62979",
+    "stageId": "98109",
+    "usState": "SC",
+    "raceName": "U.S. Senate South Carolina",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "290": {
+  "root": {
+   "node_id": "291",
+   "node_type": "contract",
+   "contract_id": "291",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the South Carolina Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62979",
+    "stageId": "98109",
+    "usState": "SC",
+    "raceName": "U.S. Senate South Carolina",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "291": {
+  "root": {
+   "node_id": "292",
+   "node_type": "contract",
+   "contract_id": "292",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the South Dakota Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62980",
+    "stageId": "98110",
+    "usState": "SD",
+    "raceName": "U.S. Senate South Dakota",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "292": {
+  "root": {
+   "node_id": "293",
+   "node_type": "contract",
+   "contract_id": "293",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the South Dakota Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62980",
+    "stageId": "98110",
+    "usState": "SD",
+    "raceName": "U.S. Senate South Dakota",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "362": {
+  "root": {
+   "node_id": "363",
+   "node_type": "contract",
+   "contract_id": "363",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the Tennessee Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62981",
+    "stageId": "98111",
+    "usState": "TN",
+    "raceName": "U.S. Senate Tennessee",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "363": {
+  "root": {
+   "node_id": "364",
+   "node_type": "contract",
+   "contract_id": "364",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the Tennessee Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62981",
+    "stageId": "98111",
+    "usState": "TN",
+    "raceName": "U.S. Senate Tennessee",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "293": {
+  "root": {
+   "node_id": "294",
+   "node_type": "contract",
+   "contract_id": "294",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the Texas Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62982",
+    "stageId": "98112",
+    "usState": "TX",
+    "raceName": "U.S. Senate Texas",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "294": {
+  "root": {
+   "node_id": "295",
+   "node_type": "contract",
+   "contract_id": "295",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the Texas Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62982",
+    "stageId": "98112",
+    "usState": "TX",
+    "raceName": "U.S. Senate Texas",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "295": {
+  "root": {
+   "node_id": "296",
+   "node_type": "contract",
+   "contract_id": "296",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the Virginia Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62983",
+    "stageId": "98113",
+    "usState": "VA",
+    "raceName": "U.S. Senate Virginia",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "364": {
+  "root": {
+   "node_id": "365",
+   "node_type": "contract",
+   "contract_id": "365",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the Virginia Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62983",
+    "stageId": "98113",
+    "usState": "VA",
+    "raceName": "U.S. Senate Virginia",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "296": {
+  "root": {
+   "node_id": "297",
+   "node_type": "contract",
+   "contract_id": "297",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the West Virginia Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62984",
+    "stageId": "98114",
+    "usState": "WV",
+    "raceName": "U.S. Senate West Virginia",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "297": {
+  "root": {
+   "node_id": "298",
+   "node_type": "contract",
+   "contract_id": "298",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the West Virginia Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62984",
+    "stageId": "98114",
+    "usState": "WV",
+    "raceName": "U.S. Senate West Virginia",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "365": {
+  "root": {
+   "node_id": "366",
+   "node_type": "contract",
+   "contract_id": "366",
+   "contract_type": "Election Outcome",
+   "title": "Will the Democratic Party win the Wyoming Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62985",
+    "stageId": "98115",
+    "usState": "WY",
+    "raceName": "U.S. Senate Wyoming",
+    "raceStage": "General",
+    "winnerName": "Democratic Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "366": {
+  "root": {
+   "node_id": "367",
+   "node_type": "contract",
+   "contract_id": "367",
+   "contract_type": "Election Outcome",
+   "title": "Will the Republican Party win the Wyoming Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "raceId": "62985",
+    "stageId": "98115",
+    "usState": "WY",
+    "raceName": "U.S. Senate Wyoming",
+    "raceStage": "General",
+    "winnerName": "Republican Party",
+    "officeLevel": "Federal",
+    "contractType": "Election Outcome",
+    "electionDate": "2026-11-03",
+    "resolutionType": "Party Winner"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "153": {
+  "root": {
+   "node_id": "154",
+   "node_type": "contract",
+   "contract_id": "154",
+   "contract_type": "Freeform",
+   "title": "Will the Democratic Party win the U.S. Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "description": "Resolves YES if the Democratic Party wins majority control of the U.S. Senate in the November 3, 2026 U.S. midterm elections, and NO otherwise. Control is determined by the party holding the majority of seats when the new Congress is seated; the market is settled manually once major news organizations have called control of the chamber.",
+    "contractType": "Freeform"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ },
+ "154": {
+  "root": {
+   "node_id": "155",
+   "node_type": "contract",
+   "contract_id": "155",
+   "contract_type": "Freeform",
+   "title": "Will the Republican Party win the U.S. Senate?",
+   "settlement_date": "2026-11-04T17:00:00.000Z",
+   "settled_with": null,
+   "contract_details": {
+    "description": "Resolves YES if the Republican Party wins majority control of the U.S. Senate in the November 3, 2026 U.S. midterm elections, and NO otherwise. Control is determined by the party holding the majority of seats when the new Congress is seated; the market is settled manually once major news organizations have called control of the chamber.",
+    "contractType": "Freeform"
+   }
+  },
+  "settlementDate": "2026-11-04T17:00:00.000Z"
+ }
+}

@@ -88,6 +88,13 @@ def polymarket_book(book, fetched_at, window=DEPTH_WINDOW):
     return _book("polymarket", bids, asks, timestamp, window)
 
 
+def excluded(row, venue):
+    """True if the market map excludes `venue` for this market: its resolution rules
+    differ from SIG's (column exclude_kalshi / exclude_polymarket, data/check_resolution.py,
+    TICKET-023)."""
+    return str(row.get(f"exclude_{venue}") or "").strip() in ("1", "true", "True", "yes")
+
+
 class OrderBooks:
     def __init__(self, map_path=MAP_PATH, kalshi_url=KALSHI_BASE_URL,
                  polymarket_url=POLYMARKET_CLOB_URL, timeout=15, window=DEPTH_WINDOW):
@@ -108,14 +115,15 @@ class OrderBooks:
         out = {r["sm_exchange_id"]: [] for r in rows}
         for venue, column, fetch in (("kalshi", "kalshi_ticker", self._fetch_kalshi),
                                      ("polymarket", "polymarket_token_yes", self._fetch_polymarket)):
-            keys = sorted({r[column] for r in rows if r.get(column)})
+            use = [r for r in rows if r.get(column) and not excluded(r, venue)]
+            keys = sorted({r[column] for r in use})
             try:
                 books = fetch(keys) if keys else {}
                 self.errors.pop(venue, None)
             except Exception as e:  # noqa: BLE001 - one venue down must not hide the other
                 self.errors[venue] = e
                 continue
-            for r in rows:
+            for r in use:
                 book = books.get(r.get(column))
                 if book:
                     out[r["sm_exchange_id"]].append(book)

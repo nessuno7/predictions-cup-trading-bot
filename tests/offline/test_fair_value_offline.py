@@ -56,6 +56,26 @@ def test_one_venue_down_keeps_the_other(tmp_path):
     assert "polymarket" in ob.errors
 
 
+def test_excluded_venue_is_not_fetched(tmp_path):
+    # TICKET-023: a venue whose resolution rules differ from SIG's never reaches the fv
+    path = tmp_path / "map.csv"
+    path.write_text("sm_exchange_id,kalshi_ticker,polymarket_token_yes,exclude_kalshi,"
+                    "exclude_polymarket\n959,K-1,tok1,1,\n960,K-2,tok2,1,1\n", encoding="utf-8")
+    ob = OrderBooks(map_path=path)
+    asked = {}
+
+    def fetch(venue):
+        def f(keys):
+            asked[venue] = keys
+            return {k: book(0.5, 0.52, venue=venue) for k in keys}
+        return f
+    ob._fetch_kalshi, ob._fetch_polymarket = fetch("kalshi"), fetch("polymarket")
+    got = ob.many(["959", "960"])
+    assert [b.venue for b in got["959"]] == ["polymarket"]
+    assert got["960"] == []
+    assert asked == {"polymarket": ["tok1"]}
+
+
 # ---------------------------------------------------------------- one venue
 
 def test_microprice_leans_away_from_the_heavy_side():
