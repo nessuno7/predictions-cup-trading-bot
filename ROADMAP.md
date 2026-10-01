@@ -3,13 +3,6 @@
 Ticket aperti. Fonti: `text-files/progress.md`, `text-files/ideas.txt`, `text-files/API-docs.md`.
 I ticket completati vengono spostati in CHANGELOG.md.
 
-## [TICKET-029] Backtest e componenti di errore condiviso per il pricing
-- **Stato:** In corso
-- **Priorità:** Alta
-- **Creato:** 2026-10-01
-- **Descrizione:** backtest leave-one-year-out 2018–2024 di `price_districts.py` (Brier, log loss, calibrazione, `eda_calibration.png`); errori condivisi in più (residuo della mappa nazionale, errore di stato, nazionale Student-t df 4); N implicito dai prezzi di mercato con relative_edge; nuovo default solo se la calibrazione non peggiora.
-- **Note:** fair_values attuali invariati fino al passo 4.
-
 ## [TICKET-025] Rate limiter lato client per l'API Super Market
 - **Stato:** Da fare
 - **Priorità:** Alta
