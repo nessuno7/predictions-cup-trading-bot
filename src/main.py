@@ -12,7 +12,8 @@ Wiring: SuperMarket(limiter) [-> DryRunClient in dry run] -> Executor; Inventory
 with the factor model and the relationship classes (relationship_classes.py);
 BlendedFairValue (FairValue + model blend); CapitalManager (cash every 60 s); SigBooks
 (bulk prices, budget-aware); one RealtimeFeed (user, tournament, violations) fanned out by
-FeedRouter; FairValueBot + RelationshipArbBot (skeleton). Logs: src/files/logs/. State
+FeedRouter; FairValueBot + RelationshipArbBot (skeleton) + DeleverageBot (capital
+schedule, daily liquidity check). Logs: src/files/logs/. State
 file (positions, E, committed capital, free cash, budget use per pool, last fair values)
 every 30 s at config state_path, for the dashboard. On exit: cancel all open orders unless
 --keep-orders, stop the feed.
@@ -36,6 +37,7 @@ if str(SRC) not in sys.path:
 from arb_bot import RelationshipArbBot  # noqa: E402
 from capital import CapitalManager  # noqa: E402
 from config import CONFIG  # noqa: E402
+from deleverage_bot import DeleverageBot  # noqa: E402
 from dry_run import DryRunClient  # noqa: E402
 from executor import Executor  # noqa: E402
 from factor_exposure import MAP_PATH, FactorModel  # noqa: E402
@@ -108,7 +110,11 @@ def build_state(app):
         "free_cash": cap.free_cash(),
         "committed": cap.committed(),
         "cap_limit": summary.get("phase_limit"),
+        "cap_share": summary.get("cap_share"),
         "phase": summary.get("phase"),
+        "excess": cap.excess(),
+        "deleverage": app["delev"].last_plan,
+        "liquidity": app["delev"].liquidity,
         "national_exposure": inv.national_exposure(),
         "national_exposure_with_resting": inv.national_exposure(include_resting=True),
         "open_orders": len(inv.orders()),
@@ -201,7 +207,8 @@ def build(args, limiter=None):
     bot = tb.FairValueBot(ex, inv, cap, fvs, factor, ids, books=books, limiter=lim)
     inv.attach_market(books.get, bot.last_fv.get)
     arb = RelationshipArbBot(ex, inv, cap, tournament_id=real.tournament_id, limiter=lim)
-    app = {"limiter": lim, "real": real, "client": client, "executor": ex, "inventory": inv,
+    delev = DeleverageBot(ex, inv, cap, client=client, limiter=lim)
+    app = {"delev": delev, "limiter": lim, "real": real, "client": client, "executor": ex, "inventory": inv,
            "capital": cap, "books": books, "bot": bot, "arb": arb, "factor": factor,
            "fvs": fvs, "titles": titles, "ids": ids, "live": args.live,
            "tournament": {k: tournament.get(k) for k in (
@@ -230,7 +237,8 @@ async def run(args):
 
     tasks = [asyncio.create_task(c, name=n) for n, c in (
         ("executor", ex.run()), ("inventory", inv.run()), ("cash", cash_loop(app["capital"])),
-        ("state", state_loop(app)), ("bot", bot.run(report=False)))]
+        ("state", state_loop(app)), ("bot", bot.run(report=False)),
+        ("delev", app["delev"].run()))]
     if not args.no_arb:
         tasks.append(asyncio.create_task(arb.run(), name="arb"))
 

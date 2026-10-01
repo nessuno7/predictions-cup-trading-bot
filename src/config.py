@@ -8,6 +8,7 @@ Times are Eastern: US daylight saving ends on 2026-11-01, so on 2026-11-03/04 ET
 from datetime import datetime, timedelta, timezone
 
 ET = timezone(timedelta(hours=-5), "EST")
+EDT = timezone(timedelta(hours=-4), "EDT")   # before 2026-11-01 02:00 local
 
 CONFIG = {
     # ------------------------------------------------------------ factor exposure (TICKET-030)
@@ -58,8 +59,18 @@ CONFIG = {
     "starting_balance": 100000.0,
     "phase_switch": datetime(2026, 11, 3, 18, 0, tzinfo=ET),   # election night starts
     "trading_close": datetime(2026, 11, 4, 12, 0, tzinfo=ET),
-    "committed_share_before": 0.60,   # committed capital / starting balance, before the switch
+    # committed-capital cap (share of starting_balance), TICKET-035: 80% until
+    # deleverage_start, linear down to 60% at phase_switch, 95% from there to trading_close
+    "deleverage_start": datetime(2026, 11, 1, 0, 0, tzinfo=EDT),   # 00:00 ET, still EDT
+    "committed_share_early": 0.80,
+    "committed_share_before": 0.60,   # at phase_switch, end of the ramp
     "committed_share_night": 0.95,    # ... from the switch to the close
+    # deleveraging (TICKET-035)
+    "deleverage_cross_hours": 6.0,    # last hours before phase_switch: may cross the spread
+    "deleverage_max_slippage": 0.02,  # ... at most this far from fv
+    "converged_tol": 0.01,            # |SIG mid - fv| below this: converged
+    "liquidity_band": 0.02,           # liquidity check: sellable within this of fv
+    "deleverage_seconds": 60.0,       # DeleverageBot loop
     "min_free_cash": 5000.0,
     # TICKET-002: if GET balance already excludes resting-order collateral, set True
     "cash_excludes_resting": False,

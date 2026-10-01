@@ -162,16 +162,16 @@ def test_order_capital_is_yes_denominated():
 
 def test_phase_limits():
     inv, cap = setup(clock=lambda: BEFORE)
-    assert cap.phase() == "before" and cap.phase_limit() == 60000
+    assert cap.phase() == "before" and cap.phase_limit() == 80000   # TICKET-035 schedule
     assert cap.phase(NIGHT) == "night" and cap.phase_limit(NIGHT) == 95000
     assert cap.phase(CLOSED) == "closed" and cap.phase_limit(CLOSED) == 0
     # the switch is 18:00 ET = 23:00 UTC (EST, DST ended 2026-11-01)
     switch = datetime(2026, 11, 3, 23, 0, tzinfo=timezone.utc).timestamp()
-    assert cap.phase(switch - 1) == "before" and cap.phase(switch) == "night"
+    assert cap.phase(switch - 1) == "ramp" and cap.phase(switch) == "night"
 
 
 def test_capital_check_shrinks_to_phase_limit():
-    inv, cap = setup(positions={"1": ("yes", 100000, 59000.0)})
+    inv, cap = setup(positions={"1": ("yes", 100000, 79000.0)})
     c = cap.check(OrderRequest.place("b", "3", "yes", "buy", 5000, 0.5))
     assert c["binding"] == "phase" and c["max_quantity"] == 2000 and not c["allowed"]
     c = cap.check(OrderRequest.place("b", "3", "yes", "buy", 5000, 0.5), NIGHT)

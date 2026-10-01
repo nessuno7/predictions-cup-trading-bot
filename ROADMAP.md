@@ -10,13 +10,6 @@ I ticket completati vengono spostati in CHANGELOG.md.
 - **Descrizione:** la simulazione ora ha un errore di stato condiviso (sd 3,7) oltre a quello nazionale; l'approssimazione a un fattore di `reservation_price` (usata quando si tengono contratti non House) non lo vede, e per distretti dello stesso stato sbaglia r fino a ~0,0014 contro penalità di ~0,002. Aggiungere un termine di stato (C_ij += cov di stato per distretti dello stesso stato) o usare la covarianza simulata per la parte House anche con posizioni miste.
 - **Note:** con sole posizioni House si usa già la covarianza simulata, quindi oggi il problema riguarda solo portafogli misti. Test 6b confronta solo coppie di stati diversi.
 
-## [TICKET-035] Calendario del capitale e deleveraging pre-elezioni
-- **Stato:** Da fare
-- **Priorità:** Alta
-- **Creato:** 2026-10-01
-- **Descrizione:** in `src/capital.py` sostituire i limiti fissi per fase con un cap sul capitale impegnato che dipende dal tempo (80% fino al 1/11 00:00 ET, poi lineare fino al 60% alle 18:00 ET del 3/11, 95% fino alla chiusura delle 12:00 ET del 4/11; sempre 5.000 liberi). Quando l'impegnato supera il cap: vendere prima le posizioni convergenti in utile, poi quelle con meno edge residuo per SUSQie, con limit al reservation price senza attraversare lo spread; solo nelle ultime 6 ore prima delle 18:00 ET del 3/11 attraversare con slippage massimo 0,02 dal fv. Mai vendere per liberare cash una posizione con edge residuo per SUSQie sopra la mediana (log se blocca). Check giornaliero di liquidità (quanto si vende entro 0,02 dal fv con la profondità SIG) con warning se non basta per il calendario.
-- **Note:** dipende da TICKET-003 (`remaining_edge`, `converged`, P&L non realizzato).
-
 ## [TICKET-002] Verificare i parser sul live appena apre il torneo
 - **Stato:** Bloccato
 - **Priorità:** Alta
