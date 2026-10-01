@@ -83,16 +83,22 @@ def load_titles(path=MAP_PATH):
 def build_state(app):
     inv, cap, lim = app["inventory"], app["capital"], app["limiter"]
     books, titles, bot = app["books"], app["titles"], app["bot"]
-    positions = []
+    positions, unrealized, locked = [], 0.0, 0.0
     for ex, sides in sorted(inv._pos.items()):
         bid, ask = books.get(ex)
+        pnl = inv.pnl(ex)
+        unrealized += pnl["unrealized"] or 0.0
+        locked += pnl["locked"]
         for side in ("yes", "no"):
             shares = sides.get(side, 0.0)
             if shares > 0:
                 positions.append({
                     "exchangeId": ex, "title": titles.get(ex), "side": side,
                     "shares": shares, "costBasis": inv._cost.get(ex, {}).get(side),
-                    "bid": bid, "ask": ask, "fv": bot.last_fv.get(ex)})
+                    "bid": bid, "ask": ask, "fv": bot.last_fv.get(ex),
+                    "unrealized": pnl["unrealized"], "realized": pnl["realized"],
+                    "locked": pnl["locked"], "remainingEdge": inv.remaining_edge(ex),
+                    "converged": inv.converged(ex)})
     summary = cap.summary()
     return {
         "time": datetime.now(timezone.utc).isoformat(),
@@ -106,6 +112,7 @@ def build_state(app):
         "national_exposure": inv.national_exposure(),
         "national_exposure_with_resting": inv.national_exposure(include_resting=True),
         "open_orders": len(inv.orders()),
+        "pnl": {"realized": inv.realized_pnl(), "unrealized": unrealized, "locked": locked},
         "positions": positions,
         "budget": lim.stats(),
         "books": {"requests": books.requests, "errors": books.errors,
@@ -192,6 +199,7 @@ def build(args, limiter=None):
     cap = CapitalManager(inv, client)
     books = SigBooks(client, lim, ids)
     bot = tb.FairValueBot(ex, inv, cap, fvs, factor, ids, books=books, limiter=lim)
+    inv.attach_market(books.get, bot.last_fv.get)
     arb = RelationshipArbBot(ex, inv, cap, tournament_id=real.tournament_id, limiter=lim)
     app = {"limiter": lim, "real": real, "client": client, "executor": ex, "inventory": inv,
            "capital": cap, "books": books, "bot": bot, "arb": arb, "factor": factor,

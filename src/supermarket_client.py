@@ -667,38 +667,90 @@ def position_rows(resp):
     return []
 
 
+# TODO TICKET-002: Position / Fill field names below come from the docs' schemas
+# (Appendix A) and have not been seen live. Every reader of a position or fill row goes
+# through these tuples (first key present wins); fix them here once real payloads are seen.
+POSITION_FIELDS = {
+    "exchange_id": ("exchangeId", "exchange_id"),
+    "quantity": ("quantity", "shares", "size", "position", "netQuantity"),  # +YES / -NO
+    "side": ("side", "outcome"),
+    "cost_basis": ("costBasis",),          # $ paid for the position
+    "avg_cost": ("avgCost",),              # $ per share
+    "lots": ("lots",),                     # [{side, quantity, entryPrice}]
+    "lot_side": ("side",),
+    "lot_quantity": ("quantity",),
+    "lot_entry_price": ("entryPrice",),
+}
+FILL_FIELDS = {
+    "id": ("fillId", "tradeId", "id"),
+    "price": ("price", "fillPrice"),       # YES-denominated per the docs (TICKET-002)
+    "quantity": ("quantity", "size", "shares", "filledQuantity"),   # negative for NO
+}
+# TICKET-002: are avgCost / lot entryPrice of a NO position YES prices (cost = 1 - p) or
+# what was paid per NO share? Assumed: what was paid per share of the row's own side.
+NO_COST_IS_YES_PRICE = False
+
+
+def field(row, name, fields=POSITION_FIELDS, numeric=False):
+    """First of fields[name] present in row (a number if numeric), else None."""
+    for key in fields[name]:
+        v = row.get(key) if isinstance(row, dict) else None
+        if v is None:
+            continue
+        if numeric and (isinstance(v, bool) or not isinstance(v, (int, float))):
+            continue
+        return v
+    return None
+
+
 def position_side_qty(p):
     """(side, shares) for one position row.
 
     Docs: `quantity` is signed, +YES / -NO. An explicit side/outcome field, if a
     row ever has one, wins and the quantity is taken as unsigned.
     """
-    qty = 0
-    for key in ("quantity", "shares", "size", "position", "netQuantity"):
-        v = p.get(key)
-        if isinstance(v, (int, float)) and not isinstance(v, bool):
-            qty = v
-            break
-    side = str(p.get("side") or p.get("outcome") or "").lower()
+    qty = field(p, "quantity", numeric=True) or 0
+    side = str(field(p, "side") or "").lower()
     if side not in ("yes", "no"):
         side = "no" if qty < 0 else "yes"
     return side, abs(qty)
 
 
-def position_cost(p):
-    """$ paid for one position row, or None if the row doesn't say.
+def _per_share(price, side):
+    return (1 - price) if side == "no" and NO_COST_IS_YES_PRICE else price
 
-    TICKET-002: `costBasis` and `avgCost` are in the docs' Position schema but have not
-    been seen live; in particular whether avgCost of a NO position is a YES or a NO price.
-    This is the only place that reads them.
-    """
-    v = p.get("costBasis")
-    if isinstance(v, (int, float)) and not isinstance(v, bool):
-        return abs(float(v))
-    avg = p.get("avgCost")
-    if isinstance(avg, (int, float)) and not isinstance(avg, bool):
-        return abs(float(avg)) * position_side_qty(p)[1]
+
+def position_costs_by_side(p):
+    """{side: $ paid} for the side(s) one position row reports, or None if it doesn't say.
+    lots (side, quantity, entryPrice) first, then costBasis, then avgCost x shares; the
+    last two go to the side of the signed quantity. This and position_cost are the only
+    places that read the cost fields (TICKET-002)."""
+    lots = field(p, "lots")
+    if isinstance(lots, list) and lots:
+        out = {}
+        for lot in lots:
+            side = str(field(lot, "lot_side") or "").lower()
+            q = field(lot, "lot_quantity", numeric=True)
+            price = field(lot, "lot_entry_price", numeric=True)
+            if side not in ("yes", "no") or q is None or price is None:
+                break
+            out[side] = out.get(side, 0.0) + abs(q) * _per_share(float(price), side)
+        else:
+            return out
+    side, qty = position_side_qty(p)
+    v = field(p, "cost_basis", numeric=True)
+    if v is not None:
+        return {side: abs(float(v))}
+    avg = field(p, "avg_cost", numeric=True)
+    if avg is not None:
+        return {side: _per_share(abs(float(avg)), side) * qty}
     return None
+
+
+def position_cost(p):
+    """$ paid for one position row (both sides), or None if the row doesn't say."""
+    c = position_costs_by_side(p)
+    return None if c is None else sum(c.values())
 
 
 if __name__ == "__main__":

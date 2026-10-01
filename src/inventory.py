@@ -29,9 +29,18 @@ Capital per class (TICKET-033): set_capital_caps(default, control, called) adds
     committed capital of the class (positions at cost + resting collateral + this order)
     <= cap (control: a class holding a chamber-control market; called: the order's contract
     is in `called`, election night), binding "capital_class".
-Position cost comes from our own fills at our limit price (a worst case for buys) and, on
-sync, from supermarket_client.position_cost (TICKET-002: not verified live). add_pending()
-counts an order that is on its way to the exchange until its accepted / rejected report.
+Cost basis and P&L (TICKET-003), per contract and per side (YES and NO kept apart):
+shares and total cost; a buy adds qty x the fill's own price (our limit price only if the
+fill has none), a sell removes cost in proportion to the shares sold (not the proceeds)
+and books realized P&L = proceeds - cost removed. On sync the cost comes from the REST
+Position (lots, costBasis, avgCost: supermarket_client.position_costs_by_side, field
+names in POSITION_FIELDS, TICKET-002). With attach_market(book, fv):
+    pnl(ex)              realized, unrealized at the best bid (NO: 1 - best YES ask),
+                         locked = min(YES, NO) pairs x (1 - average cost of a pair)
+    remaining_edge(ex)   (fv - SIG mid) in the position's direction
+    converged(ex)        |SIG mid - fv| < 0.01
+add_pending() counts an order that is on its way to the exchange until its accepted /
+rejected report.
 
 REST is the source of truth: sync() replaces local state; executor reports (fills, order
 updates) keep it current in between.
@@ -52,12 +61,13 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Optional
 
-from capital import order_capital
+from capital import edge_per_capital, order_capital
 from config import CONFIG
 from executor import OrderRequest, _item_order_id, _order_ids_in
 from factor_exposure import (factor_penalties, national_exposure, quotes, Reservation,
                              simulation_penalties)
-from supermarket_client import position_cost, position_rows, position_side_qty
+from supermarket_client import (FILL_FIELDS, field as row_field, position_costs_by_side,
+                                position_rows, position_side_qty)
 
 log = logging.getLogger("supermarket.inventory")
 
@@ -125,6 +135,9 @@ class InventoryManager:
 
         self._pos = {}               # exchange_id -> {"yes": float, "no": float}
         self._cost = {}              # exchange_id -> {"yes": $, "no": $} paid for those shares
+        self._realized = {}          # exchange_id -> realized P&L $ (sells: proceeds - cost)
+        self.book = None             # fn(ex) -> (best bid, best ask) YES (attach_market)
+        self.fv = None               # fn(ex) -> fair value or None
         self._verified_at = {}       # exchange_id -> time of last REST confirmation
         self._orders = {}            # order_id -> OrderRecord
         self._class_of = {}          # exchange_id -> class name
@@ -180,6 +193,10 @@ class InventoryManager:
         self._executor = executor
         executor.add_listener(self.on_report)
 
+    def attach_market(self, book, fv):
+        """book(ex) -> (best bid, best ask) YES on Super Market; fv(ex) -> fair value."""
+        self.book, self.fv = book, fv
+
     def attach_factor(self, model):
         """National-factor model (betas, sigma_N, gamma) for the NATIONAL cap and
         reservation_price."""
@@ -209,6 +226,75 @@ class InventoryManager:
         """$ paid for the YES and NO shares held (positions at cost)."""
         c = self._cost.get(str(exchange_id))
         return c["yes"] + c["no"] if c else 0.0
+
+    # ---- P&L (TICKET-003)
+
+    def realized_pnl(self, exchange_id=None):
+        if exchange_id is None:
+            return sum(self._realized.values())
+        return self._realized.get(str(exchange_id), 0.0)
+
+    def pnl(self, exchange_id, book=None):
+        """{yes, no, cost_yes, cost_no, realized, unrealized, locked, bid, ask} for one
+        contract. unrealized = shares at the best exit price - cost, per side (None for a
+        held side without a book); locked = min(YES, NO) x (1 - cost of one pair)."""
+        ex = str(exchange_id)
+        p = self._pos.get(ex, {"yes": 0.0, "no": 0.0})
+        c = self._cost.get(ex, {"yes": 0.0, "no": 0.0})
+        bid, ask = (book or self.book or (lambda e: (None, None)))(ex)
+        unreal = 0.0
+        for side, exit_price in (("yes", bid), ("no", None if ask is None else 1 - ask)):
+            if p[side] <= 0:
+                continue
+            if exit_price is None:
+                unreal = None
+                break
+            unreal += p[side] * exit_price - c[side]
+        pairs = min(p["yes"], p["no"])
+        locked = 0.0
+        if pairs > 0:
+            avg = c["yes"] / p["yes"] + c["no"] / p["no"]
+            locked = pairs * (1 - avg)
+        return {"yes": p["yes"], "no": p["no"], "cost_yes": c["yes"], "cost_no": c["no"],
+                "realized": self.realized_pnl(ex), "unrealized": unreal, "locked": locked,
+                "bid": bid, "ask": ask}
+
+    def mid(self, exchange_id):
+        if self.book is None:
+            return None
+        bid, ask = self.book(str(exchange_id))
+        return None if bid is None or ask is None else (bid + ask) / 2
+
+    def remaining_edge(self, exchange_id, fv=None, price=None):
+        """(fv - current price) in the position's direction: + if still worth holding.
+        Current price = SIG mid. None when flat or without fv / book."""
+        ex = str(exchange_id)
+        q = self.inventory(ex)
+        fv = self.fv(ex) if fv is None and self.fv is not None else fv
+        price = self.mid(ex) if price is None else price
+        if not q or fv is None or price is None:
+            return None
+        return (fv - price) if q > 0 else (price - fv)
+
+    def remaining_edge_per_capital(self, exchange_id, r=None, price=None):
+        """Edge per SUSQie committed of holding the position: edge_per_capital(r, price,
+        side held) (NO: (price - r) / (1 - price)); r defaults to the fair value."""
+        ex = str(exchange_id)
+        q = self.inventory(ex)
+        r = self.fv(ex) if r is None and self.fv is not None else r
+        price = self.mid(ex) if price is None else price
+        if not q or r is None or price is None:
+            return None
+        return edge_per_capital(r, price, "yes" if q > 0 else "no")
+
+    def converged(self, exchange_id, tol=0.01):
+        """|SIG mid - fv| < tol; None without both."""
+        ex = str(exchange_id)
+        fv = self.fv(ex) if self.fv is not None else None
+        mid = self.mid(ex)
+        if fv is None or mid is None:
+            return None
+        return abs(mid - fv) < tol
 
     def order_collateral(self, o):
         """Capital a resting order ties up: its cost if it fills (covered sells: 0)."""
@@ -535,7 +621,7 @@ class InventoryManager:
             rec.status = "done"  # filled or killed at once; fills still arrive by websocket
 
     def _apply_fill(self, order_id, item):
-        fid = item.get("fillId", item.get("tradeId", item.get("id")))
+        fid = row_field(item, "id", FILL_FIELDS)
         if fid is not None:
             key = (str(order_id), str(fid))
             if key in self._seen_fill_set:
@@ -546,7 +632,8 @@ class InventoryManager:
             self._seen_fill_set.add(key)
 
         rec = self._orders.get(str(order_id)) if order_id is not None else None
-        qty = _num(item, "quantity", "size", "shares", "filledQuantity")
+        qty = row_field(item, "quantity", FILL_FIELDS, numeric=True)
+        qty = None if qty is None else float(qty)
         # Docs: Fill.quantity is negative for NO. The direction comes from `action`,
         # so use the magnitude, and the sign only when nothing else names the side.
         sign_side = "no" if qty is not None and qty < 0 else ""
@@ -560,7 +647,10 @@ class InventoryManager:
             return
 
         p = self._pos.setdefault(str(ex), {"yes": 0.0, "no": 0.0})
-        self._apply_cost(str(ex), side, action, qty, rec.price if rec else None)
+        price = row_field(item, "price", FILL_FIELDS, numeric=True)   # the fill's own price
+        if price is None:
+            price = rec.price if rec else None                      # else our limit
+        self._apply_cost(str(ex), side, action, qty, price)
         p[side] += qty if action == "buy" else -qty
         if rec:
             rec.filled += qty
@@ -572,14 +662,21 @@ class InventoryManager:
         self._maybe_write_csv()
 
     def _apply_cost(self, ex, side, action, qty, price):
-        """Buys add qty at our limit price (worst case; fill prices are not parsed, TICKET-002),
-        sells remove cost in proportion to the shares sold."""
+        """Buys add qty x the YES-denominated fill price (NO: 1 - price); sells remove cost
+        in proportion to the shares sold and book proceeds - cost removed as realized."""
         c = self._cost.setdefault(ex, {"yes": 0.0, "no": 0.0})
         if action == "buy":
             c[side] += order_capital(side, "buy", qty, price)
-        else:
-            held = self.shares(ex, side)
-            c[side] *= max(held - qty, 0.0) / held if held > 0 else 0.0
+            return
+        held = self.shares(ex, side)
+        sold = min(qty, held) if held > 0 else 0.0
+        removed = c[side] * sold / held if held > 0 else 0.0
+        c[side] -= removed
+        if price is None:
+            log.info("sell fill on %s without a price: realized P&L not booked", ex)
+            return
+        per_share = price if side == "yes" else 1 - price
+        self._realized[ex] = self._realized.get(ex, 0.0) + sold * per_share - removed
 
     def _update_order(self, order_id, item, verified=False):
         if order_id is None:
@@ -720,6 +817,7 @@ class InventoryManager:
             "saved_at": time.time(),
             "positions": self._pos,
             "costs": self._cost,
+            "realized": self._realized,
             "verified_at": self._verified_at,
             "orders": [asdict(o) for o in self._orders.values()],
             "classes": self._members,
@@ -750,6 +848,7 @@ class InventoryManager:
             return False
         self._pos = state["positions"]
         self._cost = state.get("costs", {})
+        self._realized = state.get("realized", {})
         self._verified_at = state["verified_at"]
         self._orders = orders
         self._members, self._class_of = {}, {}
@@ -805,7 +904,7 @@ def _parse_positions(resp):
     """Docs: {positions: [{exchangeId, quantity (+YES / -NO), ...}], summary}."""
     out = {}
     for row in position_rows(resp):
-        ex = row.get("exchangeId", row.get("exchange_id"))
+        ex = row_field(row, "exchange_id")
         if ex is None:
             continue
         p = out.setdefault(str(ex), {"yes": 0.0, "no": 0.0})
@@ -821,15 +920,16 @@ def _parse_positions(resp):
 
 
 def _parse_position_costs(resp):
-    """{(exchange_id, side): $ paid} for the rows that report a cost (position_cost)."""
+    """{(exchange_id, side): $ paid} for the rows that report a cost (lots / costBasis /
+    avgCost, supermarket_client.position_costs_by_side)."""
     out = {}
     for row in position_rows(resp):
-        ex = row.get("exchangeId", row.get("exchange_id"))
-        cost = position_cost(row)
-        if ex is None or cost is None:
+        ex = row_field(row, "exchange_id")
+        costs = position_costs_by_side(row)
+        if ex is None or costs is None:
             continue
-        side, _ = position_side_qty(row)
-        out[(str(ex), side)] = out.get((str(ex), side), 0.0) + cost
+        for side, cost in costs.items():
+            out[(str(ex), side)] = out.get((str(ex), side), 0.0) + cost
     return out
 
 
