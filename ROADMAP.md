@@ -3,6 +3,13 @@
 Ticket aperti. Fonti: `text-files/progress.md`, `text-files/ideas.txt`, `text-files/API-docs.md`.
 I ticket completati vengono spostati in CHANGELOG.md.
 
+## [TICKET-031] Fattore di stato nell'approssimazione della reservation price
+- **Stato:** Da fare
+- **Priorità:** Media
+- **Creato:** 2026-10-01
+- **Descrizione:** la simulazione ora ha un errore di stato condiviso (sd 3,7) oltre a quello nazionale; l'approssimazione a un fattore di `reservation_price` (usata quando si tengono contratti non House) non lo vede, e per distretti dello stesso stato sbaglia r fino a ~0,0014 contro penalità di ~0,002. Aggiungere un termine di stato (C_ij += cov di stato per distretti dello stesso stato) o usare la covarianza simulata per la parte House anche con posizioni miste.
+- **Note:** con sole posizioni House si usa già la covarianza simulata, quindi oggi il problema riguarda solo portafogli misti. Test 6b confronta solo coppie di stati diversi.
+
 ## [TICKET-025] Rate limiter lato client per l'API Super Market
 - **Stato:** Da fare
 - **Priorità:** Alta
