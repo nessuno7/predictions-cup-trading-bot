@@ -21,7 +21,7 @@ Wiring: SuperMarket(limiter) [-> DryRunClient in dry run] -> Executor; Inventory
 with the factor model and the relationship classes (relationship_classes.py);
 BlendedFairValue (FairValue + model blend); CapitalManager (cash every 60 s); SigBooks
 (bulk prices, budget-aware); one RealtimeFeed (user, tournament, violations) fanned out by
-FeedRouter; FairValueBot + RelationshipArbBot (skeleton) + DeleverageBot (capital
+FeedRouter; FairValueBot + RelationshipArbBot (race arbitrage, TICKET-066) + DeleverageBot (capital
 schedule, daily liquidity check). Logs: src/files/logs/. State
 file (positions, E, committed capital, free cash, budget use per pool, last fair values)
 every 30 s at config state_path, for the dashboard. On exit: cancel all open orders unless
@@ -62,7 +62,7 @@ from fair_value import BlendedFairValue  # noqa: E402
 from inventory import InventoryManager  # noqa: E402
 from rate_limiter import POOLS, RateLimiter  # noqa: E402
 import ramp as ramp_mod  # noqa: E402
-from relationship_classes import apply_classes, build_classes, report  # noqa: E402
+from relationship_classes import apply_classes, build_classes, race_groups, report  # noqa: E402
 from sig_books import SigBooks  # noqa: E402
 from strategy_bot import FeedRouter  # noqa: E402
 from supermarket_client import SuperMarket  # noqa: E402
@@ -148,6 +148,7 @@ def build_state(app):
         "books": {"requests": books.requests, "errors": books.errors,
                   "dirty": len(books.dirty), "known": len(books.books)},
         "fair_values": {e: fv for e, fv in bot.last_fv.items() if fv is not None},
+        "arb": app["arb"].summary(),
     }
 
 
@@ -253,8 +254,16 @@ def build(args, limiter=None):
     books = SigBooks(client, lim, ids)
     bot = tb.FairValueBot(ex, inv, cap, fvs, factor, ids, books=books, limiter=lim)
     inv.attach_market(books.get, bot.last_fv.get)
-    arb = RelationshipArbBot(ex, inv, cap, tournament_id=real.tournament_id, limiter=lim)
+    arb = RelationshipArbBot(ex, inv, cap, tournament_id=real.tournament_id, limiter=lim,
+                             groups=race_groups(), client=client,
+                             # a dry run's fake pairs never reach the live ledger
+                             ledger_path="default" if args.live
+                             else ROOT / "src" / "files" / "arb_pairs_dryrun.json")
+    arb.attach_books(books)
+    cap.excluded = arb.committed           # arb pairs: own budget (TICKET-066)
+    bot.reserved = arb.reserved
     delev = DeleverageBot(ex, inv, cap, client=client, limiter=lim)
+    delev.reserved = arb.reserved
     # live: the stage file (only `--stage N` writes it); dry run: fixed, default 3
     ramp = (ramp_mod.Ramp(pause_path=tb.PAUSE_PATH) if args.live
             else ramp_mod.Ramp(fixed=3 if args.stage is None else args.stage))
@@ -408,7 +417,7 @@ def parse_args(argv=None):
                     help="don't cancel our open orders on exit")
     ap.add_argument("--duration", type=float, default=None, help="stop after SECONDS")
     ap.add_argument("--slug", default=DEFAULT_SLUG)
-    ap.add_argument("--no-arb", action="store_true", help="don't start the arbitrage skeleton")
+    ap.add_argument("--no-arb", action="store_true", help="don't start the arbitrage bot")
     ap.add_argument("--alerts", action="store_true",
                     help="phone alerts / healthcheck pings in a dry run too (live: always)")
     ap.add_argument("--stage", type=int, choices=ramp_mod.STAGES, default=None,

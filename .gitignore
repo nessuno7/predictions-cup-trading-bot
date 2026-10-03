@@ -20,6 +20,7 @@ src/files/*.jsonl
 src/files/PAUSED
 src/files/STAGE
 src/files/bot_state*.json
+src/files/arb_pairs*.json
 src/files/*.json.tmp
 src/files/snapshots/
 

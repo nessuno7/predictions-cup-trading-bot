@@ -145,7 +145,7 @@ CONFIG = {
                 "bots": ()},
             1: {"orders": True, "size_mult": 0.10, "max_markets": 20, "both_venues": True,
                 "no_disagreement": True, "quotes": False, "committed_share": 0.25,
-                "bots": ("mm", "delev")},
+                "bots": ("mm", "delev")},              # arb only from stage 2 (TICKET-066)
             2: {"orders": True, "size_mult": 0.5, "max_markets": None, "both_venues": False,
                 "no_disagreement": False, "quotes": True, "committed_share": None,
                 "bots": ("mm", "delev", "arb")},
@@ -153,6 +153,23 @@ CONFIG = {
                 "no_disagreement": False, "quotes": True, "committed_share": None,
                 "bots": ("mm", "delev", "arb")},
         },
+    },
+
+    # ------------------------------------------------------------ race arbitrage (TICKET-066)
+    # At most one party wins a race: when the YES bids of its markets sum above 1, buying
+    # NO on all of them locks in sum - 1 per unit. See src/arb_bot.py.
+    "arb": {
+        "min_edge": 0.01,             # locked-in profit per unit (sum of bids - 1)
+        "budget_share": 0.25,         # own committed-capital cap, share of starting balance
+        "max_quote_age": 30.0,        # s: both cached SIG quotes refreshed this recently
+        "max_unit_qty": 2000,         # units per attempt (one share of every leg = 1 unit)
+        "max_attempts_per_window": 3,  # each costs <= 3 books requests (2 orderbooks + order)
+        "window_seconds": 60.5,
+        "cooldown_seconds": 60.0,     # per race, after any attempt
+        "fill_wait_seconds": 5.0,     # wait for WS fills when the reply has no fill counts
+        "prune_after": 300.0,         # s a new pair stays in the ledger before held shares count
+        "loop_seconds": 2.0,
+        "ledger_path": "src/files/arb_pairs.json",
     },
 
     # ------------------------------------------------------------ election night (TICKET-034)

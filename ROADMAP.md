@@ -84,6 +84,7 @@ I ticket completati vengono spostati in CHANGELOG.md.
 - **Priorità:** Media
 - **Creato:** 2026-09-30
 - **Descrizione:** supportare `relationshipConstraint` (uuid di una relazione attiva a cui devono appartenere tutte le gambe). Verificare la regola "una gamba per exchange per torneo": `test_multi_leg` mette YES e NO sullo stesso exchange.
+- **Note:** 2026-10-03: GET /relationships e /relationships/constraints vuoti (torneo e globale), quindi oggi non c'è nessuna relazione da usare. Riprendere solo se compaiono.
 
 ## [TICKET-011] Parametri di query mancanti
 - **Stato:** Da fare

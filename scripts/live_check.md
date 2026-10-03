@@ -21,7 +21,7 @@ name to fix is in one place:
 | batch / multi-leg reply shape | `_split_batch_result`, `_order_ids_in`, `_item_error` in `src/executor.py` (and the fake replies in `src/dry_run.py`) |
 | order status values | `CLOSED_STATUSES` in `src/executor.py`, `_update_order` in `src/inventory.py` |
 | order rows from REST | `_parse_order` in `src/inventory.py` |
-| violation event / payload | `VIOLATION_EVENT`, `legs_from_violation` in `src/arb_bot.py` |
+| violation event / payload | `VIOLATION_EVENT` in `src/arb_bot.py` |
 | `bookDirty[]` items | `parse_book_dirty` in `src/sig_books.py` |
 | relationship classes | `src/relationship_classes.py` (interim) -> `GET /relationships` (TICKET-008) |
 | cash excludes resting orders | `CONFIG["cash_excludes_resting"]` in `src/config.py` |
@@ -87,8 +87,9 @@ python -c "import sys; sys.path.insert(0,'src'); from supermarket_client import 
       if they are MARKET ids, map them to exchange ids (one exchange per market here).
 - [ ] **Relationship-violation event name and payload** on `relationships:violations:{id}`:
       wait for one (they follow price moves; may take a while). Record the event name in
-      `arb_bot.VIOLATION_EVENT` and implement `legs_from_violation`. Until then the arb bot
-      only logs.
+      `arb_bot.VIOLATION_EVENT` and implement trading on it. Until then violation events
+      are only logged (the arb bot trades race pairs from the books, TICKET-066). On
+      2026-10-03 GET /relationships was empty, so none may ever come.
 
 **Fills (optional, costs at most ~1 SUSQie)**: to see a fill, a Position and the cost
 fields you need a trade. If you accept that, in terminal B buy 1 YES at the best ask and

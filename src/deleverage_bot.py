@@ -42,6 +42,7 @@ class DeleverageBot(StrategyBot):
         self.liquidity = None            # last completed check
         self._liq_partial = None         # {ex: (side, shares, cost/share, fv, result)}
         self._liq_due = 0.0
+        self.reserved = None             # (ex, side) -> shares held for arb pairs
 
     # ---- holdings
 
@@ -55,13 +56,16 @@ class DeleverageBot(StrategyBot):
             mid = None if bid is None or ask is None else (bid + ask) / 2
             conv = self.inv.converged(ex, self.cfg["converged_tol"])
             for side in ("yes", "no"):
-                shares = sides.get(side, 0.0)
+                held = sides.get(side, 0.0)
+                shares = held
+                if self.reserved is not None:      # arb pairs: own budget (TICKET-066)
+                    shares = max(held - self.reserved(ex, side), 0.0)
                 if shares <= 0:
                     continue
                 offered = sum(o.remaining for o in self.inv.orders(ex)
                               if o.side == side and o.action == "sell"
                               and o.bot_id != self.bot_id)
-                cost = self.inv._cost.get(ex, {}).get(side, 0.0)
+                cost = self.inv._cost.get(ex, {}).get(side, 0.0) * shares / held
                 exit_price = bid if side == "yes" else (None if ask is None else 1 - ask)
                 unreal = None if exit_price is None else shares * exit_price - cost
                 edge = None

@@ -212,6 +212,7 @@ class FairValueBot(StrategyBot):
         self._done = {}                 # exchange_id -> (fv, stale) when last processed
         self._carry = set()             # markets deferred by the budget
         self.stage = None               # ramp.Stage of the current loop (TICKET-043)
+        self.reserved = None            # (ex, side) -> shares held for arb pairs, not sold
         factor.gamma = self.cfg["gamma"]
         inventory.attach_factor(factor)
         inventory.set_limit(NATIONAL, self.cfg["national_limit"])
@@ -288,6 +289,13 @@ class FairValueBot(StrategyBot):
                 books[e] = await asyncio.to_thread(self._book, e)
         return self.decide(markets, books, night, now)
 
+    def free_shares(self, e, side):
+        """Held shares this bot may sell: minus those reserved for arb pairs (TICKET-066)."""
+        held = self.inv.shares(e, side)
+        if self.reserved is not None:
+            held = max(held - self.reserved(e, side), 0.0)
+        return held
+
     def book_priority(self, e):
         """(|position|, open orders, |fv - SIG mid|) for SigBooks' refresh order."""
         fv = self.last_fv.get(e)
@@ -326,8 +334,8 @@ class FairValueBot(StrategyBot):
             r = rs[e] = res.r if res else None
             bid, ask = books.get(e, (None, None))
             skip, cancel_market, orders = market_plan(
-                m, r, bid, ask, self.inv.shares(e, "yes"), night, self.cfg,
-                held_no=self.inv.shares(e, "no"))
+                m, r, bid, ask, self.free_shares(e, "yes"), night, self.cfg,
+                held_no=self.free_shares(e, "no"))
             if not skip:
                 skip, orders = self._ramp_filter(m, orders)
             mine = self.inv.orders(e, bot_id=self.bot_id)   # pending ones match, can't cancel

@@ -1,11 +1,10 @@
-"""Strategy bot base class, FairValueBot on fake books, arbitrage skeleton (TICKET-004)."""
+"""Strategy bot base class, FairValueBot on fake books (TICKET-004). Arbitrage: test_arb_offline.py."""
 import asyncio
 from datetime import datetime, timezone
 from types import SimpleNamespace
 
 import pytest
 
-import arb_bot
 import trading_bot as tb
 from capital import CapitalManager
 from executor import ExecutionReport, OrderRequest
@@ -13,7 +12,6 @@ from factor_exposure import FactorModel
 from fair_value import MarketFV
 from inventory import InventoryManager
 from rate_limiter import RateLimiter
-from relationship_classes import apply_classes, build_classes
 from sig_books import SigBooks
 from strategy_bot import FeedRouter, StrategyBot
 from supermarket_realtime import Event
@@ -201,38 +199,3 @@ async def test_fair_value_bot_waits_for_replies_in_its_loop(tmp_path):
     task.cancel()
     assert len(ex.sent) == 2                         # nothing re-sent: quotes now resting
     assert {o.order_id for o in inv.orders()} == {"o1", "o2"}
-
-
-# ---------------------------------------------------------------------- arbitrage skeleton
-
-async def test_arb_bot_subscribes_and_trades_nothing_until_the_format_is_known():
-    inv, cap, ex = rig()
-    b = arb_bot.RelationshipArbBot(ex, inv, cap, tournament_id="T1")
-    feed = SimpleNamespace(subs=[], subscribe_violations=lambda t: feed.subs.append(t))
-    b.subscribe(feed)
-    assert feed.subs == ["T1"]
-    b.on_event(Event("market", "tournament:T1", "market_batch"))   # not wanted
-    b.on_event(Event("violation", "relationships:violations:T1", "violation", {"x": 1}))
-    assert b.events.qsize() == 1
-    assert await b.step() == [] and ex.sent == []
-    assert arb_bot.VIOLATION_EVENT is None
-
-
-async def test_arb_bot_sizes_legs_with_max_exposure_and_capital(monkeypatch):
-    inv, cap, ex = rig()
-    apply_classes(inv, {"house:PA-07": {"1": 1, "2": -1}})
-    inv._pos["1"] = {"yes": 900.0, "no": 0.0}        # class at 900 of 1000
-    b = arb_bot.RelationshipArbBot(ex, inv, cap, tournament_id="T1")
-    legs = [{"exchange_id": "1", "side": "yes", "action": "buy", "quantity": 400, "price": 0.4},
-            {"exchange_id": "3", "side": "yes", "action": "buy", "quantity": 400, "price": 0.4}]
-    req = b.size_legs(legs, BEFORE)
-    assert [l["quantity"] for l in req.params["legs"]] == [100, 100]    # class cap: x0.25
-    cap.set_cash(5000.0 + 40.0)                      # 40 spendable: 50 units of 0.8
-    req = b.size_legs(legs, BEFORE)
-    assert [l["quantity"] for l in req.params["legs"]] == [50, 50]
-    monkeypatch.setattr(arb_bot, "VIOLATION_EVENT", "violation")
-    monkeypatch.setattr(b, "legs_from_violation", lambda ev: legs)
-    b.on_event(Event("violation", "relationships:violations:T1", "violation"))
-    sent = await b.step(BEFORE)
-    assert sent[0].op == "multi_leg" and ex.sent == sent
-    assert (await b.wait_replies(sent, timeout=2))[sent[0].request_id].kind == "accepted"

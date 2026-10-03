@@ -99,6 +99,8 @@ class CapitalManager:
         self.cash = None              # last REST cash balance
         self.cash_at = None
         self.share_cap = None         # go-live ramp cap on the schedule share (TICKET-043)
+        # capital with its own budget, outside the caps here (arb pairs, TICKET-066)
+        self.excluded = None          # () -> SUSQies
 
     # ---- inputs
 
@@ -120,7 +122,11 @@ class CapitalManager:
         return self.inv.resting_collateral()
 
     def committed(self):
-        return self.inv.committed_capital()
+        """Committed capital under this manager's caps: everything minus `excluded`."""
+        out = self.inv.committed_capital()
+        if self.excluded is not None:
+            out = max(out - self.excluded(), 0.0)
+        return out
 
     def free_cash(self):
         if self.cash is None:

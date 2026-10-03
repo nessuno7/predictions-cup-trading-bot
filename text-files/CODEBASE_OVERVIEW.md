@@ -88,7 +88,7 @@ src/                       the trading engine (all runtime code)
   sig_books.py             SIG top of book via bulk /exchanges/prices, budget-aware
   strategy_bot.py          StrategyBot base class + FeedRouter
   trading_bot.py           FairValueBot: the main strategy (take + make), kill switch
-  arb_bot.py               RelationshipArbBot: SKELETON, logs only
+  arb_bot.py               RelationshipArbBot: race arbitrage (Σ YES bids > 1 → NO on all)
   deleverage_bot.py        sells down when committed capital is above the schedule
   ramp.py                  go-live stages 0-3 (size multipliers, market limits)
   book_recorder.py         snapshots SIG + external books every 60 s to parquet
@@ -164,7 +164,7 @@ its own thread.
 | `bot` | `FairValueBot.run()`: one loop every 5 s. |
 | `delev` | `DeleverageBot.run()`: every 60 s, plus a daily liquidity check. |
 | `recorder` | `BookRecorder.run()`: every 60 s. |
-| `arb` | `RelationshipArbBot.run()`: waits on violation events, only logs. Skipped with `--no-arb`. |
+| `arb` | `RelationshipArbBot.run()`: every 2 s scans the cached SIG books for races whose YES bids sum above 1 + 1¢ and buys NO on every leg with one multi-leg (stage ≥ 2, own 25% budget). Violation events are only logged. Skipped with `--no-arb`. |
 
 On exit (Ctrl+C, SIGTERM or `--duration`) the bot cancels all open orders (unless
 `--keep-orders`), writes the final state, flushes the recorder and stops the feed.
@@ -344,8 +344,14 @@ On exit (Ctrl+C, SIGTERM or `--duration`) the bot cancels all open orders (unles
   `python src/trading_bot.py kill | resume | sizes`.
 - `DeleverageBot` applies `deleverage_plan` every 60 s and replaces or cancels its own
   sells. Once a day it runs a liquidity check using depth books.
-- `RelationshipArbBot` would trade relationship violations as multi-leg orders, but the
-  event name and payload are unknown, so it only logs (TICKET‑002/004/010).
+- `RelationshipArbBot` (TICKET‑066): at most one party wins a race, so when the YES bids
+  of a race's markets sum above 1 + `min_edge`, buying NO on all of them at those bids
+  locks in Σbid − 1 per unit. Detection reads the `SigBooks` cache (0 requests); each
+  attempt confirms with one orderbook per leg, then one multi-leg, at most 3 attempts per
+  window. Own budget (25% of the starting balance) kept out of `CapitalManager.committed()`
+  via `excluded`; its shares (`reserved()`, ledger `src/files/arb_pairs.json`) are never
+  sold by the fair-value or deleverage bots. Stage 2 and 3 only. No ALL relationships
+  exist (GET /relationships empty), so violation events are only logged.
 
 ### 6.9 `ramp.py`: go-live stages (TICKET‑043)
 The stage is stored in `src/files/STAGE`. Only `python -m src.main --stage N` writes it,
@@ -441,7 +447,7 @@ rate limit is per key.
 - Resting quotes tie up nearly all capital (TICKET‑040).
 - Parameters are uncalibrated (TICKET‑023).
 - Relationship classes are interim (TICKET‑008).
-- The arbitrage bot is a skeleton.
+- The arbitrage bot only trades race pairs; the relationship-violation payload is still unknown.
 - The reservation price is missing the state factor for mixed portfolios (TICKET‑031).
 
 ---

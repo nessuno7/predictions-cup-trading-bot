@@ -87,6 +87,19 @@ def build_classes(map_path=MAP_PATH, markets_path=MARKETS_PATH):
     return classes, unassigned
 
 
+def race_groups(map_path=MAP_PATH):
+    """{race name: [exchange_id, ...]} of every race with two or more party markets in the
+    map (TICKET-066). At most one of them resolves YES; no D / R completeness needed."""
+    races = defaultdict(list)
+    for r in _read(map_path):
+        race = r.get("race") or ""
+        if race and (r.get("party") or "") in SIGNS:
+            races[class_name(race, r.get("state") or "", r.get("district"))].append(
+                str(r["sm_exchange_id"]))
+    return {name: sorted(exs, key=int) for name, exs in sorted(races.items())
+            if len(set(exs)) >= 2}
+
+
 def apply_classes(inventory, classes):
     for name, members in classes.items():
         inventory.assign_class(name, members)
