@@ -94,7 +94,7 @@ CONFIG = {
     # ------------------------------------------------------------ rate limit (TICKET-025)
     "rate_limit": {
         "limit": 100,             # requests per fixed window per API key (measured 2026-09-30)
-        "margin": 5,              # kept unused: 95 usable
+        "margin": 20,             # kept unused: 80 usable (TICKET-067: 5 gave a 429 every window)
         "window_seconds": 60.5,   # server resets ~60.2 s after the first request
         "cancel_reserve": 20,     # cancels: reserved, may borrow from the others
         "sync_cap": 10,           # positions / orders / balance / account / token

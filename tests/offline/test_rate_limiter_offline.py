@@ -31,13 +31,21 @@ class Clock:
 
 
 def limiter(clock=None, **kw):
+    """Limiter with margin 5 (95 usable): the pool arithmetic below is written for it,
+    whatever margin the config uses."""
     clock = clock or Clock()
+    kw.setdefault("margin", 5)
     return RateLimiter(clock=clock, sleep=clock.sleep, **kw), clock
 
 
 # ---------------------------------------------------------------------- limiter
 
 def test_pools_from_the_config():
+    cfg = CONFIG["rate_limit"]
+    lim = RateLimiter()
+    assert lim.usable == cfg["limit"] - cfg["margin"]
+    assert lim.caps == {CANCEL: cfg["cancel_reserve"], SYNC: cfg["sync_cap"],
+                        BOOKS: lim.usable - cfg["cancel_reserve"] - cfg["sync_cap"]}
     lim, _ = limiter()
     assert lim.usable == 95
     assert lim.caps == {CANCEL: 20, SYNC: 10, BOOKS: 65}

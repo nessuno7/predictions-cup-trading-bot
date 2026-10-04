@@ -139,3 +139,10 @@ I ticket completati vengono spostati in CHANGELOG.md.
 - **Creato:** 2026-10-01
 - **Descrizione:** per i distretti senza Kalshi/Polymarket liquidi, un nuovo sondaggio come osservazione rumorosa in logit (peso da campione e qualità del sondaggista), mai sopra prezzi esterni liquidi.
 - **Note:** oggi un solo mercato è senza fv esterno (968) e c'è già il blend con p_model (TICKET-032). Lo scraping degli aggregatori è fragile: solo se TICKET-062 mostra profitto perso proprio lì.
+
+## [TICKET-068] Meno cancel del mm e finestra allineata al server
+- **Stato:** Da fare
+- **Priorità:** Alta
+- **Creato:** 2026-10-04
+- **Descrizione:** nel live di stage 2 il mm usa ~30 cancel per finestra (riserva 20) e il server dava un 429 in ogni finestra anche con il nostro conteggio sotto 95. Un 429 del server blocca anche le cancel per 60 s: quote ferme durante i movimenti. (1) Ridurre il churn del mm: requote solo se il prezzo cambia di almeno un tick utile / l'fv si muove davvero, modificare invece di cancel+place se l'API lo permette. (2) Allineare la finestra locale a quella del server (es. riaprirla dal momento del 429 + Retry-After, o contare a fine richiesta invece che all'invio).
+- **Note:** TICKET-067 ha alzato margin a 5 → 20 come tampone. Dopo questo ticket valutare se tornare a un margin più basso. Log di riferimento: `src/files/logs/main_20261004_144653.log` (righe "rate budget window").
