@@ -17,7 +17,9 @@ Rate budget (100 requests / 60 s per key, shared, RateLimiter):
 
 Capital: own budget (budget_share of the starting balance), kept apart from the stage /
 schedule cap of the other bots: CapitalManager.excluded and the reserved() shares, which
-the fair-value and deleverage bots don't sell. The pairs are in a JSON ledger.
+the fair-value, deleverage and rotation bots don't sell. The pairs are in a JSON ledger.
+When free cash alone cuts a confirmed race, the shortfall is a rotation demand (TICKET-069)
+at gain edge / cost per unit.
 Orders only where the go-live stage lists "arb" (stage 2 and 3).
 
 The relationship-violation channel stays subscribed: no ALL relationship exists in the
@@ -234,17 +236,24 @@ class RelationshipArbBot(StrategyBot):
 
     # ---- sizing
 
-    def size_legs(self, legs, now=None):
+    def size_legs(self, legs, now=None, key=None):
         """The multi-leg OrderRequest scaled to fit max_exposure, free cash and the arb
-        budget, or None if not even one unit of every leg fits."""
+        budget, or None if not even one unit of every leg fits. With `key`, the capital
+        free cash alone kept out is registered as a rotation demand (TICKET-069)."""
         req = OrderRequest.multi_leg(self.bot_id, legs, self.tournament_id)
         scale = min(self.inv.max_exposure(req)["max_scale"], 1.0)
         need = sum(order_capital(l["side"], l["action"], l["quantity"], l.get("price"),
                                  self.inv.shares(l["exchange_id"], l["side"])) for l in legs)
         if need > 0:
-            spend = self.cap.spendable()
-            room = min(spend if spend is not None else 0.0, self.room())
-            scale = min(scale, room / need)
+            spend = self.cap.spendable(demand=True)     # may use cash held back for demands
+            spend = spend if spend is not None else 0.0
+            wanted = min(need * scale, self.room())     # what the other limits allow
+            if key is not None:
+                n, total = len(legs), sum(l["price"] for l in legs)
+                gain = (total - 1) / (n - total) if n > total else 0.0
+                self.cap.demand(key, gain, wanted - spend, now,
+                                ttl=self.cfg["cooldown_seconds"] + 15.0)
+            scale = min(scale, min(spend, self.room()) / need)
         sized = [dict(l, quantity=int(math.floor(l["quantity"] * scale + 1e-9))) for l in legs]
         if any(l["quantity"] < 1 for l in sized):
             return None
@@ -311,11 +320,12 @@ class RelationshipArbBot(StrategyBot):
         edge = sum(b for _, b, _ in live) - 1
         if edge < self.cfg["min_edge"] - 1e-9:
             log.info("ARB %s gone on the live books (edge %.3f)", race, edge)
+            self.cap.clear_demand(f"arb:{race}")
             return None
         units = min(min(q for _, _, q in live), self.cfg["max_unit_qty"])
         order_legs = [{"exchange_id": e, "side": "no", "action": "buy",
                        "quantity": int(units), "price": b} for e, b, _ in live]
-        req = self.size_legs(order_legs, now)
+        req = self.size_legs(order_legs, now, key=f"arb:{race}")
         if req is None:
             log.info("ARB %s: no room under the caps", race)
             return None

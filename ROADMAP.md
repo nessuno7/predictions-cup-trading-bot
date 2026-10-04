@@ -146,3 +146,10 @@ I ticket completati vengono spostati in CHANGELOG.md.
 - **Creato:** 2026-10-04
 - **Descrizione:** nel live di stage 2 il mm usa ~30 cancel per finestra (riserva 20) e il server dava un 429 in ogni finestra anche con il nostro conteggio sotto 95. Un 429 del server blocca anche le cancel per 60 s: quote ferme durante i movimenti. (1) Ridurre il churn del mm: requote solo se il prezzo cambia di almeno un tick utile / l'fv si muove davvero, modificare invece di cancel+place se l'API lo permette. (2) Allineare la finestra locale a quella del server (es. riaprirla dal momento del 429 + Retry-After, o contare a fine richiesta invece che all'invio).
 - **Note:** TICKET-067 ha alzato margin a 5 → 20 come tampone. Dopo questo ticket valutare se tornare a un margin più basso. Log di riferimento: `src/files/logs/main_20261004_144653.log` (righe "rate budget window").
+
+## [TICKET-069] Rotazione del capitale: vendere ciò che rende meno per un trade migliore
+- **Stato:** Fatto (da verificare in live)
+- **Priorità:** Alta
+- **Creato:** 2026-10-04
+- **Descrizione:** tenere una posizione fino alla risoluzione ha un costo opportunità quando la cassa libera blocca altri trade. Le take del mm e gli arb confermati bloccati dalla cassa registrano una domanda (`CapitalManager.demand`, guadagno = edge per SUSQie, fill dato per certo; le quote non contano). `RotationBot` (bot id `rot`, stage 2 e 3) vende al bid le posizioni con hold rate (v − x) / x più basso se guadagno − hold rate ≥ 1%; vendibili solo se la vendita è al massimo 1% sotto il costo, il profitto atteso rinunciato è sotto l'1% e (vincenti) metà del profitto è già realizzata; mai con fv del nostro lato ≥ 90% né le quote arb riservate.
+- **Note:** le coppie arb non vengono vendute (uscita anticipata delle coppie: da fare a parte). Un arb da 1,5% può liberare cassa solo da posizioni che rinunciano a meno dello 0,5%.

@@ -9,6 +9,7 @@ kept here and merged into get_open_orders(), so the inventory sees the quotes it
 (a sync would otherwise close them every 30 s and the bot would re-place them).
 """
 import itertools
+import time
 import logging
 
 from rate_limiter import BOOKS, CANCEL
@@ -26,6 +27,9 @@ class DryRunClient:
         self.open = {}                  # fake order id -> order row (GET /orders shape)
         self.sent = []                  # (kind, payload) of everything that would be sent
         self._ids = itertools.count(1)
+        # unique per run: the dry-run inventory state keeps the closed orders of earlier
+        # runs, and a reused id would hit one of them and stay invisible to the bots
+        self._run = format(int(time.time() * 1000), "x")
 
     def __getattr__(self, name):        # reads: the real client
         return getattr(self.real, name)
@@ -37,7 +41,7 @@ class DryRunClient:
             self.limiter.acquire(pool)
 
     def _order(self, exchange_id, side, action, quantity, price):
-        oid = f"dry-{next(self._ids)}"
+        oid = f"dry-{self._run}-{next(self._ids)}"
         resting = price is not None
         row = {"id": oid, "exchangeId": str(exchange_id), "side": side, "action": action,
                "quantity": quantity, "priceLimit": wire_price(price, side, action),

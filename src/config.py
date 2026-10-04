@@ -148,10 +148,10 @@ CONFIG = {
                 "bots": ("mm", "delev")},              # arb only from stage 2 (TICKET-066)
             2: {"orders": True, "size_mult": 0.5, "max_markets": None, "both_venues": False,
                 "no_disagreement": False, "quotes": True, "committed_share": None,
-                "bots": ("mm", "delev", "arb")},
+                "bots": ("mm", "delev", "arb", "rot")},
             3: {"orders": True, "size_mult": 1.0, "max_markets": None, "both_venues": False,
                 "no_disagreement": False, "quotes": True, "committed_share": None,
-                "bots": ("mm", "delev", "arb")},
+                "bots": ("mm", "delev", "arb", "rot")},
         },
     },
 
@@ -170,6 +170,22 @@ CONFIG = {
         "prune_after": 300.0,         # s a new pair stays in the ledger before held shares count
         "loop_seconds": 2.0,
         "ledger_path": "src/files/arb_pairs.json",
+    },
+
+    # ------------------------------------------------------------ capital rotation (TICKET-069)
+    # When free cash blocks a near-certain trade (a fair-value take, a confirmed arb), sell
+    # a held position only if it is cheap to let go: sold at most max_loss below cost, giving
+    # up under max_hold_rate of expected profit per SUSQie freed, never one our side has at
+    # fv >= protect_fv. The trade must earn `margin` more per SUSQie than what is given up.
+    # See capital.rotation_plan and src/rotation_bot.py.
+    "rotation": {
+        "margin": 0.01,               # gain - hold rate (per SUSQie) a swap needs
+        "max_hold_rate": 0.01,        # expected profit given up, per SUSQie freed: below this
+        "max_loss": 0.01,             # sell price at least (1 - this) x cost per share
+        "protect_fv": 0.90,           # fv of the held side at or above this: never sold
+        "min_captured": 0.5,          # a winner is sold only once it made this share of its profit
+        "demand_ttl": 30.0,           # s a blocked take stays a reason to sell
+        "loop_seconds": 5.0,
     },
 
     # ------------------------------------------------------------ election night (TICKET-034)

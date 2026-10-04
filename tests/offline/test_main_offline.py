@@ -56,6 +56,14 @@ def test_kill_flag_uses_the_existing_kill(monkeypatch, capsys):
     assert called == [1] and "cancel-all" in capsys.readouterr().out
 
 
+def test_dry_run_order_ids_differ_between_runs():
+    import time
+    first = DryRunClient(FakeReal()).place_order("1", "yes", "buy", 10, 0.4)["orderId"]
+    time.sleep(0.002)
+    second = DryRunClient(FakeReal()).place_order("1", "yes", "buy", 10, 0.4)["orderId"]
+    assert first != second and second.startswith("dry-")
+
+
 def test_dry_run_client_logs_counts_budget_and_sends_nothing():
     lim = RateLimiter(clock=lambda: 0.0, sleep=lambda s: None)
     c = DryRunClient(FakeReal(), lim)

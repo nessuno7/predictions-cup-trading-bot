@@ -366,7 +366,7 @@ class FairValueBot(StrategyBot):
         # sized order is added as pending, so the checks after it see the capital it uses.
         places.sort(key=lambda p: -_edge(p[2], p[1]))
         allow = self._warm_allowance(len(places))
-        out, short = [], []
+        out, short, blocked = [], [], set()
         for e, o, r in places:
             if len(out) >= allow:      # start-up warm-up: the rest waits for later loops
                 self._carry.add(e)
@@ -374,11 +374,17 @@ class FairValueBot(StrategyBot):
             req = OrderRequest.place(self.bot_id, e, o.side, o.action, o.quantity, o.price,
                                      urgent=o.kind == "take")
             room = min(o.quantity, self.inv.max_exposure(req)["max_quantity"])
-            qty = int(math.floor(min(room, self.cap.check(req, now)["max_quantity"]) + 1e-9))
+            check = self.cap.check(req, now)
+            qty = int(math.floor(min(room, check["max_quantity"]) + 1e-9))
             held = self.inv.shares(e, o.side)
             if qty < room:       # the capital check cut it: candidate for freeing capital
-                short.append(Candidate(req.request_id, _edge(r, o),
-                                       order_capital(o.side, o.action, room - qty, o.price, held)))
+                missing = order_capital(o.side, o.action, room - qty, o.price, held)
+                short.append(Candidate(req.request_id, _edge(r, o), missing))
+                if o.kind == "take" and check["binding"] == "cash_floor":
+                    # a near-certain fill free cash blocks: RotationBot may sell for it
+                    key = f"mm:{e}:{o.side}:{o.action}"
+                    self.cap.demand(key, _edge(r, o), missing, now)
+                    blocked.add(key)
             if qty < 1:
                 continue
             req.params["quantity"] = qty
@@ -386,6 +392,10 @@ class FairValueBot(StrategyBot):
             out.append(req)
         if self.ramp is not None and out:
             self.ramp.warm_sent(len(out))
+        for e in markets:    # takes no longer blocked in the markets just processed
+            for key in [k for k in self.cap.demands if k.startswith(f"mm:{e}:")]:
+                if key not in blocked and e not in self._carry:
+                    self.cap.clear_demand(key)
 
         if short:   # cancel lower-edge resting orders so these go out on a later loop
             resting = [Resting(o.order_id, _edge(rs[o.exchange_id], o), self.inv.order_collateral(o))

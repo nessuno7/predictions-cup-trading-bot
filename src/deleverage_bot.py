@@ -31,6 +31,61 @@ log = logging.getLogger("supermarket.deleverage")
 DAY = 24 * 3600.0
 
 
+def held_positions(inv, cfg=CONFIG, reserved=None, bot_id=None):
+    """capital.Holding per held side: shares minus those reserved for arb pairs and those
+    already offered by other bots' resting sells (`bot_id`'s own don't count)."""
+    out = []
+    for ex, sides in inv._pos.items():
+        bid, ask = inv.book(ex) if inv.book else (None, None)
+        fv = inv.fv(ex) if inv.fv else None
+        res = inv.reservation_price(ex) if fv is not None else None
+        r = res.r if res else fv
+        mid = None if bid is None or ask is None else (bid + ask) / 2
+        conv = inv.converged(ex, cfg["converged_tol"])
+        for side in ("yes", "no"):
+            held = sides.get(side, 0.0)
+            shares = held
+            if reserved is not None:      # arb pairs: own budget (TICKET-066)
+                shares = max(held - reserved(ex, side), 0.0)
+            if shares <= 0:
+                continue
+            offered = sum(o.remaining for o in inv.orders(ex)
+                          if o.side == side and o.action == "sell"
+                          and o.bot_id != bot_id)
+            cost = inv._cost.get(ex, {}).get(side, 0.0) * shares / held
+            exit_price = bid if side == "yes" else (None if ask is None else 1 - ask)
+            unreal = None if exit_price is None else shares * exit_price - cost
+            edge = None
+            if r is not None and mid is not None:
+                edge = edge_per_capital(r, mid, side)
+            out.append(Holding(ex, side, max(shares - offered, 0.0), cost / shares,
+                               r, fv, bid, ask, edge, conv, unreal))
+    return out
+
+
+def replace_sells(bot_id, mine, orders):
+    """(cancels, places) turning `bot_id`'s resting orders `mine` into the SellOrders
+    `orders`: one kept when its price matches and it still covers the quantity, the rest
+    cancelled (pending ones are left to their reply)."""
+    want = {(o.exchange_id, o.side): o for o in orders}
+    cancels, keep = [], set()
+    for o in mine:
+        w = want.get((o.exchange_id, o.side))
+        if (w is not None and o.price is not None and abs(o.price - w.price) < 1e-9
+                and o.remaining >= w.quantity):
+            keep.add((o.exchange_id, o.side))
+        elif not o.order_id.startswith(PENDING):
+            cancels.append(OrderRequest.cancel(bot_id, o.order_id))
+    places = []
+    for key, w in want.items():
+        if key in keep or any(o.exchange_id == key[0] and o.side == key[1]
+                              and o.order_id.startswith(PENDING) for o in mine):
+            continue
+        places.append(OrderRequest.place(bot_id, w.exchange_id, w.side, "sell",
+                                         w.quantity, w.price, urgent=w.crossing))
+    return cancels, places
+
+
 class DeleverageBot(StrategyBot):
     def __init__(self, executor, inventory, capital, client=None, bot_id="delev",
                  limiter=None, clock=time.time, config=None, depth=200):
@@ -47,33 +102,7 @@ class DeleverageBot(StrategyBot):
     # ---- holdings
 
     def holdings(self):
-        out = []
-        for ex, sides in self.inv._pos.items():
-            bid, ask = self.inv.book(ex) if self.inv.book else (None, None)
-            fv = self.inv.fv(ex) if self.inv.fv else None
-            res = self.inv.reservation_price(ex) if fv is not None else None
-            r = res.r if res else fv
-            mid = None if bid is None or ask is None else (bid + ask) / 2
-            conv = self.inv.converged(ex, self.cfg["converged_tol"])
-            for side in ("yes", "no"):
-                held = sides.get(side, 0.0)
-                shares = held
-                if self.reserved is not None:      # arb pairs: own budget (TICKET-066)
-                    shares = max(held - self.reserved(ex, side), 0.0)
-                if shares <= 0:
-                    continue
-                offered = sum(o.remaining for o in self.inv.orders(ex)
-                              if o.side == side and o.action == "sell"
-                              and o.bot_id != self.bot_id)
-                cost = self.inv._cost.get(ex, {}).get(side, 0.0) * shares / held
-                exit_price = bid if side == "yes" else (None if ask is None else 1 - ask)
-                unreal = None if exit_price is None else shares * exit_price - cost
-                edge = None
-                if r is not None and mid is not None:
-                    edge = edge_per_capital(r, mid, side)
-                out.append(Holding(ex, side, max(shares - offered, 0.0), cost / shares,
-                                   r, fv, bid, ask, edge, conv, unreal))
-        return out
+        return held_positions(self.inv, self.cfg, self.reserved, self.bot_id)
 
     # ---- loop
 
@@ -95,23 +124,9 @@ class DeleverageBot(StrategyBot):
                      "%.0f left", self.cap.committed(), self.cap.schedule_limit(now), excess,
                      len(resting_cancels), len(orders), sell_excess, info["freed"],
                      info["left"])
-        want = {(o.exchange_id, o.side): o for o in orders}
-        mine = [o for o in self.inv.orders(bot_id=self.bot_id)]
-        cancels, keep = list(resting_cancels), set()
-        for o in mine:
-            w = want.get((o.exchange_id, o.side))
-            if (w is not None and o.price is not None and abs(o.price - w.price) < 1e-9
-                    and o.remaining >= w.quantity):
-                keep.add((o.exchange_id, o.side))
-            elif not o.order_id.startswith(PENDING):
-                cancels.append(OrderRequest.cancel(self.bot_id, o.order_id))
-        places = []
-        for key, w in want.items():
-            if key in keep or any(o.exchange_id == key[0] and o.side == key[1]
-                                  and o.order_id.startswith(PENDING) for o in mine):
-                continue
-            places.append(OrderRequest.place(self.bot_id, w.exchange_id, w.side, "sell",
-                                             w.quantity, w.price, urgent=w.crossing))
+        cancels, places = replace_sells(self.bot_id, self.inv.orders(bot_id=self.bot_id),
+                                        orders)
+        cancels = list(resting_cancels) + cancels
         if self.limiter is not None:
             while cancels and not self.limiter.fits(cancel=len(cancels)):
                 cancels.pop()

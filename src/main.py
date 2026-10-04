@@ -22,7 +22,8 @@ with the factor model and the relationship classes (relationship_classes.py);
 BlendedFairValue (FairValue + model blend); CapitalManager (cash every 60 s); SigBooks
 (bulk prices, budget-aware); one RealtimeFeed (user, tournament, violations) fanned out by
 FeedRouter; FairValueBot + RelationshipArbBot (race arbitrage, TICKET-066) + DeleverageBot (capital
-schedule, daily liquidity check). Logs: src/files/logs/. State
+schedule, daily liquidity check) + RotationBot (sells what earns least for a better trade
+free cash blocks, TICKET-069). Logs: src/files/logs/. State
 file (positions, E, committed capital, free cash, budget use per pool, last fair values)
 every 30 s at config state_path, for the dashboard. On exit: cancel all open orders unless
 --keep-orders, stop the feed.
@@ -55,6 +56,7 @@ from book_recorder import BookRecorder  # noqa: E402
 from capital import CapitalManager  # noqa: E402
 from config import CONFIG  # noqa: E402
 from deleverage_bot import DeleverageBot  # noqa: E402
+from rotation_bot import RotationBot  # noqa: E402
 from dry_run import DryRunClient  # noqa: E402
 from executor import Executor  # noqa: E402
 from factor_exposure import MAP_PATH, FactorModel  # noqa: E402
@@ -135,6 +137,7 @@ def build_state(app):
         "excess": cap.excess(),
         "deleverage": app["delev"].last_plan,
         "liquidity": app["delev"].liquidity,
+        "rotation": app["rot"].last_plan,
         "national_exposure": inv.national_exposure(),
         "national_exposure_with_resting": inv.national_exposure(include_resting=True),
         "open_orders": len(inv.orders()),
@@ -264,12 +267,14 @@ def build(args, limiter=None):
     bot.reserved = arb.reserved
     delev = DeleverageBot(ex, inv, cap, client=client, limiter=lim)
     delev.reserved = arb.reserved
+    rot = RotationBot(ex, inv, cap, limiter=lim)    # capital rotation (TICKET-069)
+    rot.reserved = arb.reserved
     # live: the stage file (only `--stage N` writes it); dry run: fixed, default 3
     ramp = (ramp_mod.Ramp(pause_path=tb.PAUSE_PATH) if args.live
             else ramp_mod.Ramp(fixed=3 if args.stage is None else args.stage))
     if args.live:
         real.place_guard = lambda: not ramp.halted()   # TICKET-057
-    for b in (bot, arb, delev):
+    for b in (bot, arb, delev, rot):
         b.ramp = ramp
         b.wait_first_sync = True   # no decisions on the stale state loaded from disk
     start = tournament.get("startDate")
@@ -279,7 +284,7 @@ def build(args, limiter=None):
         start_at = None
     recorder = BookRecorder(books, fvs, bot, inv, ids, limiter=lim,
                             interval=CONFIG["recorder_seconds"], start_at=start_at)
-    app = {"recorder": recorder, "ramp": ramp, "delev": delev, "limiter": lim, "real": real, "client": client, "executor": ex, "inventory": inv,
+    app = {"recorder": recorder, "ramp": ramp, "delev": delev, "rot": rot, "limiter": lim, "real": real, "client": client, "executor": ex, "inventory": inv,
            "capital": cap, "books": books, "bot": bot, "arb": arb, "factor": factor,
            "fvs": fvs, "titles": titles, "ids": ids, "live": args.live,
            "tournament": {k: tournament.get(k) for k in (
@@ -315,7 +320,8 @@ async def run(args, alerter=None):
     tasks = [asyncio.create_task(c, name=n) for n, c in (
         ("executor", ex.run()), ("inventory", inv.run()), ("cash", cash_loop(app["capital"])),
         ("state", state_loop(app)), ("bot", bot.run(report=False)),
-        ("delev", app["delev"].run()), ("recorder", app["recorder"].run()))]
+        ("delev", app["delev"].run()), ("rot", app["rot"].run()),
+        ("recorder", app["recorder"].run()))]
     if not args.no_arb:
         tasks.append(asyncio.create_task(arb.run(), name="arb"))
 

@@ -19,6 +19,11 @@ Deleveraging when committed capital is above the cap (deleverage_plan, Deleverag
     free cash (logged if that keeps us above the cap). Resting sell limits at the
     reservation price that never cross the SIG spread; only in the last
     deleverage_cross_hours before phase_switch, marketable limits at fv -+ 0.02 at worst.
+Rotation (TICKET-069, rotation_plan, RotationBot): a near-certain trade that free cash
+blocks registers a demand (CapitalManager.demand); held positions cheap to let go (sold
+at most 1% below cost, under 1% of expected profit given up per SUSQie freed, our side's
+fv under 90%) whose hold rate is at least `margin` (1%) below the trade's gain are sold
+at the bid to fund it.
 liquidity(): what each held position could sell within liquidity_band of fv given the
 SIG depth, against what the schedule needs freed by phase_switch.
 
@@ -74,6 +79,14 @@ class Candidate(NamedTuple):
     capital: float       # capital it commits
 
 
+class Demand(NamedTuple):
+    key: str             # one per opportunity ("mm:<ex>:<side>", "arb:<race>")
+    gain: float          # edge per capital, fill taken as certain
+    capital: float       # cash it could not get
+    t: float             # when registered
+    ttl: float           # s it stays open without being registered again
+
+
 class Resting(NamedTuple):
     order_id: str
     edge: float          # edge per capital at today's reservation price
@@ -101,6 +114,7 @@ class CapitalManager:
         self.share_cap = None         # go-live ramp cap on the schedule share (TICKET-043)
         # capital with its own budget, outside the caps here (arb pairs, TICKET-066)
         self.excluded = None          # () -> SUSQies
+        self.demands = {}             # key -> Demand: trades free cash blocked (TICKET-069)
 
     # ---- inputs
 
@@ -175,10 +189,16 @@ class CapitalManager:
         """Capital the phase limit still allows."""
         return max(self.phase_limit(now) - self.committed(), 0.0)
 
-    def spendable(self):
-        """Cash that can be committed without going under min_free_cash."""
+    def spendable(self, demand=False):
+        """Cash that can be committed without going under min_free_cash. Cash up to the
+        open rotation demands is held back for them (TICKET-069): only the near-certain
+        trades (`demand`: takes, arb, the rotation itself) may use it, so what a rotation
+        sale frees isn't taken by ordinary quotes first."""
         free = self.free_cash()
-        return None if free is None else max(free - self.cfg["min_free_cash"], 0.0)
+        if free is None:
+            return None
+        held = 0.0 if demand else self.earmarked()
+        return max(free - self.cfg["min_free_cash"] - held, 0.0)
 
     def cash_bound(self, now=None):
         """True when free cash, not the phase limit, is what stops new orders."""
@@ -190,6 +210,30 @@ class CapitalManager:
                 "cash": self.cash, "committed": self.committed(),
                 "resting_collateral": self.resting_collateral(), "free_cash": self.free_cash(),
                 "phase_limit": self.phase_limit(now), "headroom": self.headroom(now)}
+
+    # ---- rotation demands (TICKET-069)
+
+    def demand(self, key, gain, capital, now=None, ttl=None):
+        """Register (or refresh) a trade free cash blocked; capital <= 0 clears it."""
+        if capital <= 0:
+            self.demands.pop(key, None)
+            return
+        now = self.clock() if now is None else now
+        ttl = self.cfg["rotation"]["demand_ttl"] if ttl is None else ttl
+        self.demands[key] = Demand(key, gain, capital, now, ttl)
+
+    def earmarked(self, now=None):
+        """Cash held back for the open demands (their total capital)."""
+        return sum(d.capital for d in self.open_demands(now))
+
+    def clear_demand(self, key):
+        self.demands.pop(key, None)
+
+    def open_demands(self, now=None):
+        """The demands registered within their ttl (expired ones dropped)."""
+        now = self.clock() if now is None else now
+        self.demands = {k: d for k, d in self.demands.items() if now - d.t <= d.ttl}
+        return list(self.demands.values())
 
     # ---- checks
 
@@ -207,7 +251,7 @@ class CapitalManager:
             return dict(out, max_quantity=0.0, allowed=False, binding="closed")
         if need <= 0:   # covered sell: frees capital
             return out
-        spend = self.spendable()
+        spend = self.spendable(demand=order.urgent)    # takes may use the held-back cash
         if spend is None:
             return dict(out, max_quantity=0.0, allowed=False, binding="no_cash")
         room = {"phase": self.headroom(now), "cash_floor": spend}
@@ -381,6 +425,102 @@ def deleverage_plan(holdings, excess, now, cfg=CONFIG):
                     "edge per SUSQie above the median %.4f: %s", info["left"],
                     len(info["blocked"]), med if med is not None else float("nan"),
                     ", ".join(info["blocked"]))
+    return orders, info
+
+
+# ---------------------------------------------------------------------- rotation (TICKET-069)
+
+def exit_price(h):
+    """(YES limit price of a sell now, cash per share it frees) or (None, None)."""
+    if h.side == "yes":
+        return (h.bid, h.bid) if h.bid is not None and h.bid > 0 else (None, None)
+    return (h.ask, 1 - h.ask) if h.ask is not None and h.ask < 1 else (None, None)
+
+
+def hold_value(h):
+    """Value per share at settlement: r (fv if no r) for YES, 1 - r for NO."""
+    v = h.r if h.r is not None else h.fv
+    if v is None:
+        return None
+    return v if h.side == "yes" else 1 - v
+
+
+def hold_rate(h):
+    """What a held share still earns per SUSQie its sale frees now: (v - x) / x."""
+    _, x = exit_price(h)
+    v = hold_value(h)
+    return None if x is None or v is None else (v - x) / x
+
+
+def captured(h):
+    """Share of the expected profit (v - cost) a sale now realises: (x - cost) / (v - cost);
+    None when nothing was expected (v <= cost)."""
+    _, x = exit_price(h)
+    v = hold_value(h)
+    if x is None or v is None or v <= h.cost_per_share + 1e-9:
+        return None
+    return (x - h.cost_per_share) / (v - h.cost_per_share)
+
+
+def rotation_eligible(h, cfg=CONFIG):
+    """Cheap to let go: our side's fv under protect_fv (almost sure winners are never
+    sold), sold at most max_loss below cost, under max_hold_rate of expected profit given
+    up per SUSQie freed, and a winner only once it made min_captured of its profit."""
+    rc = cfg["rotation"]
+    _, x = exit_price(h)
+    rate = hold_rate(h)
+    if x is None or h.shares < 1 or rate is None:
+        return False
+    if h.fv is None or (h.fv if h.side == "yes" else 1 - h.fv) >= rc["protect_fv"] - 1e-9:
+        return False
+    if x < h.cost_per_share * (1 - rc["max_loss"]) - 1e-9:
+        return False
+    if rate >= rc["max_hold_rate"] - 1e-9:
+        return False
+    if x < h.cost_per_share - 1e-9:
+        return True                        # small loss, within max_loss
+    c = captured(h)
+    return c is None or c >= rc["min_captured"] - 1e-9
+
+
+def rotation_plan(holdings, demands, need, cfg=CONFIG):
+    """(sell orders, info) freeing up to `need` cash for `demands`, best gain first, each
+    from the positions with the lowest hold rate whose hold rate + margin <= its gain.
+    Sells cross at the bid (YES) / ask (NO): the spread is in the hold rate already."""
+    margin = cfg["rotation"]["margin"]
+    pool = sorted((h for h in holdings if rotation_eligible(h, cfg)),
+                  key=lambda h: (hold_rate(h), -h.shares * exit_price(h)[1]))
+    left = {(h.exchange_id, h.side): math.floor(h.shares) for h in pool}
+    sold, freed_by = {}, {}
+    info = {"need": need, "freed": 0.0, "demands": len(demands), "swaps": []}
+    budget = need
+    for d in sorted(demands, key=lambda d: -d.gain):
+        want = min(d.capital, budget)
+        for h in pool:
+            if want <= 1e-9:
+                break
+            key = (h.exchange_id, h.side)
+            if left[key] < 1:
+                continue
+            rate = hold_rate(h)
+            if d.gain - rate < margin - 1e-9:
+                break                      # sorted by hold rate: none further qualifies
+            price, x = exit_price(h)
+            qty = int(min(left[key], math.ceil(want / x - 1e-9)))
+            left[key] -= qty
+            sold[key] = sold.get(key, 0) + qty
+            freed_by[key] = freed_by.get(key, 0.0) + qty * x
+            want -= qty * x
+            budget -= qty * x
+            info["swaps"].append((d.key, h.exchange_id, h.side, qty, round(d.gain, 4),
+                                  round(rate, 4)))
+        if budget <= 1e-9:
+            break
+    price_of = {(h.exchange_id, h.side): exit_price(h)[0] for h in pool}
+    orders = [SellOrder(ex, side, qty, price_of[(ex, side)], "rotation", True,
+                        freed_by[(ex, side)])
+              for (ex, side), qty in sold.items()]
+    info["freed"] = sum(o.capital for o in orders)
     return orders, info
 
 
